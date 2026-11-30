@@ -2,7 +2,7 @@
 
 A production-grade Flutter weather app built on the [OpenWeather](https://openweathermap.org/api) free APIs. It doubles as a **reference template for future Flutter projects**: each feature exists to demonstrate a reusable pattern.
 
-> **Status:** planning/scaffold stage. The project docs are written, but `lib/main.dart` is still the default Flutter template. Features below are the v1 plan, not what is implemented today.
+> **Status:** Phase 1 (project setup) done: flavors, env config, locked packages, lints and folder skeleton. No features yet. Features below are the v1 plan. Progress per phase is tracked in [`specs/`](specs/).
 
 ## Planned features
 
@@ -34,20 +34,43 @@ Clean Architecture (feature-first: `data / domain / presentation`), BLoC/Cubit, 
 
 Requires Flutter with Dart SDK `^3.13.5`.
 
+1. Copy `env/example.json` to `env/dev.json` and `env/prod.json` and set your `OPENWEATHER_API_KEY`. The real env files are gitignored; never commit an API key. The app refuses to start if a key is missing.
+2. Install the test runner once: `dart pub global activate very_good_cli` (and add `$HOME/.pub-cache/bin` to `PATH`).
+3. Run a flavor. There is no plain `lib/main.dart`; always pass the flavor, entry point and env file:
+
 ```bash
 flutter pub get
-flutter analyze
-flutter test
-flutter run
+flutter run --flavor dev  -t lib/main_dev.dart  --dart-define-from-file=env/dev.json
+flutter run --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json
 ```
 
-Once flavors and env config are set up (see the build phases in the overview), run with:
+VS Code users can pick **dev** or **prod** from the Run and Debug menu (`.vscode/launch.json`).
+
+Quality gates (same order as CI):
 
 ```bash
-flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json
+dart format --set-exit-if-changed lib test integration_test
+flutter analyze
+very_good test --coverage --min-coverage 80 --test-randomize-ordering-seed random
 ```
 
-Copy `env/example.json` to `env/dev.json` and `env/prod.json` and add your `OPENWEATHER_API_KEY`. The real env files are gitignored; never commit an API key.
+### Flavors
+
+| | dev | prod |
+|---|---|---|
+| App name | Weather Dev | Weather |
+| Android ID | `com.aniketvishal.weather_app.dev` | `com.aniketvishal.weather_app` |
+| iOS bundle ID | `com.aniketvishal.weatherApp.dev` | `com.aniketvishal.weatherApp` |
+| iOS scheme / configs | `dev` / `Debug-dev`, `Release-dev`, `Profile-dev` | `prod` / `Debug-prod`, `Release-prod`, `Profile-prod` |
+
+Android flavor resources live in `android/app/src/<flavor>/`. iOS flavor settings live in `ios/Flutter/<flavor>.xcconfig`.
+
+### Firebase (Crashlytics)
+
+The per-flavor slots are wired but empty until the Firebase projects exist. Builds work without them. To connect Firebase, install the FlutterFire CLI and run `flutterfire configure` once per flavor. Write the output to:
+
+- `android/app/src/<flavor>/google-services.json` (the Gradle plugins switch on automatically once a file is present)
+- `ios/config/<flavor>/GoogleService-Info.plist` (copied into the app by the "Copy GoogleService-Info.plist" build phase)
 
 ## App identity
 
