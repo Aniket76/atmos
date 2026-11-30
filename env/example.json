@@ -1,0 +1,4 @@
+{
+  "OPENWEATHER_API_KEY": "your-openweather-api-key",
+  "OPENWEATHER_BASE_URL": "https://api.openweathermap.org"
+}

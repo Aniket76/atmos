@@ -1,0 +1,8 @@
+// Flavor settings for "dev" (project-overview §12).
+// Included by Debug-dev, Release-dev and Profile-dev.
+
+// Selects ios/config/$(APP_FLAVOR)/GoogleService-Info.plist in the
+// "Copy GoogleService-Info.plist" build phase.
+APP_FLAVOR = dev
+APP_DISPLAY_NAME = Weather Dev
+PRODUCT_BUNDLE_IDENTIFIER = com.aniketvishal.weatherApp.dev

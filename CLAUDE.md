@@ -138,6 +138,33 @@ Pyramid: unit → bloc → widget → golden → integration. Tests mirror `lib/
 - Public APIs get short `///` doc comments. Explain *why* in comments, not *what*.
 - Logging through Talker (`AppLogger`) only; no `print`/`debugPrint`. Crashes go through the `CrashReporter` abstraction, never Crashlytics directly.
 - Device/platform access only through abstractions: `NetworkInfo`, `LocationService`, `CrashReporter`.
+## Dependencies (`pubspec.yaml`)
+ 
+Group packages by purpose. Every group starts with a one-line comment saying what it's for. Packages are A–Z **inside** a group, groups are separated by one blank line, and the order below is fixed. (`sort_pub_dependencies` is turned off in `analysis_options.yaml` for this.)
+ 
+| Section | Group (comment starts with) | Packages |
+|---|---|---|
+| `dependencies` | `# Flutter SDK:` | flutter |
+| | `# State management:` | bloc, bloc_concurrency, flutter_bloc, stream_transform |
+| | `# Dependency injection:` | get_it, injectable |
+| | `# Networking:` | connectivity_plus, dio, dio_smart_retry, retrofit |
+| | `# Models:` | freezed_annotation, json_annotation |
+| | `# Routing:` | auto_route |
+| | `# Local storage:` | drift, drift_flutter, shared_preferences |
+| | `# Device services:` | geolocator |
+| | `# UI & assets:` | flutter_native_splash, flutter_svg, lottie, skeletonizer |
+| | `# Localization:` | flutter_localizations, intl |
+| | `# Logging:` | talker_* |
+| | `# Firebase:` | every `firebase_*` package |
+| `dev_dependencies` | `# Testing:` | alchemist, bloc_test, flutter_test, http_mock_adapter, integration_test, mocktail |
+| | `# Code generation:` | build_runner and every `*_generator` / `*_dev` / `*_runner` / freezed / json_serializable |
+| | `# App assets tooling:` | flutter_launcher_icons |
+| | `# Linting:` | very_good_analysis |
+ 
+When adding a package (only after it's approved; see Don'ts):
+1. `flutter pub add <pkg>` (or `dev:<pkg>`) to get the latest compatible version. pub inserts it alphabetically, so **move it into its group** right away.
+2. If no group fits, add a new group with its own one-line comment in a sensible place, and mention it in your summary.
+3. Keep `.claude/docs/tech-stack.md` in sync when the locked list changes.
 ## Don'ts
  
 - Don't add packages outside `.claude/docs/tech-stack.md`. In particular, never use: go_router, equatable, hive/isar, hydrated_bloc, flutter_secure_storage, permission_handler, flutter_flavorizr, envied/flutter_dotenv, google_fonts, fpdart/dartz. If you think a new package is needed, ask first.
