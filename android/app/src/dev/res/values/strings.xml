@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher label for the dev flavor (project-overview §12). -->
+    <string name="app_name" translatable="false">Weather Dev</string>
+</resources>

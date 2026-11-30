@@ -4,6 +4,16 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase config is per flavor (src/<flavor>/google-services.json, written by
+// `flutterfire configure`). The plugins fail the build when that file is
+// missing, so they are applied only once at least one flavor has one.
+val flavorNames = listOf("dev", "prod")
+val hasFirebaseConfig = flavorNames.any { file("src/$it/google-services.json").exists() }
+if (hasFirebaseConfig) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 android {
     namespace = "com.aniketvishal.weather_app"
     compileSdk = flutter.compileSdkVersion
@@ -15,7 +25,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.aniketvishal.weather_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -27,6 +36,19 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Flavor names must match the Dart entry points (lib/main_<flavor>.dart),
+    // env files (env/<flavor>.json) and the iOS schemes.
+    flavorDimensions += "flavor"
+    productFlavors {
+        create("dev") {
+            dimension = "flavor"
+            applicationIdSuffix = ".dev"
+        }
+        create("prod") {
+            dimension = "flavor"
+        }
     }
 
     buildTypes {
