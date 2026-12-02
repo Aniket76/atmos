@@ -95,5 +95,49 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Assets and bundled fonts are declared in Phase 2, once the files exist
-  # (Flutter fails on declared asset folders that are empty).
+
+  # Only folders that contain files: Flutter fails on empty asset folders.
+  # Reference assets through flutter_gen (`Assets.…`), never string paths.
+  assets:
+    - assets/fonts/licenses/
+    - assets/icons/weather/
+
+  # Atmos type (DESIGN.md §3.4). Anek ships upstream as a variable font; these
+  # are static instances (wdth 100) so `FontWeight` selects a real face.
+  fonts:
+    - family: Anek Latin
+      fonts:
+        - asset: assets/fonts/AnekLatin-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/AnekLatin-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/AnekLatin-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/AnekLatin-Bold.ttf
+          weight: 700
+    - family: Anek Devanagari
+      fonts:
+        - asset: assets/fonts/AnekDevanagari-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/AnekDevanagari-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/AnekDevanagari-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/AnekDevanagari-Bold.ttf
+          weight: 700
+    - family: Mukta
+      fonts:
+        - asset: assets/fonts/Mukta-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Mukta-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Mukta-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Mukta-Bold.ttf
+          weight: 700
+
+# flutter_gen: typed asset and font-family constants in lib/gen/.
+flutter_gen:
+  output: lib/gen/
+  integrations:
+    flutter_svg: true
