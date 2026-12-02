@@ -2,15 +2,15 @@
 
 > Source: `project-overview.md` §15 phase 2; `DESIGN.md` §0 ("Building the theme (Phase 2, Core) → §2, §3, §4"), §3.8; `tech-stack.md`.
 > Visual reference: "Weather App — UI" canvas and the Atmos design-system artifact (links in DESIGN.md §0).
-> Status: slice A done (PR #2, follow-ups PR #3). Slice B built 2026-12-02 on `feat/phase-2-errors-di`, awaiting review. Slices C–E specified below, not started.
+> Status: slice A done (PR #2, follow-ups PR #3). Slice B done (PR #4). Slice C built 2026-12-02 on `feat/phase-2-networking`, awaiting review. Slices D–E specified below, not started.
 
 Phase 2 is large, so it ships in slices, each with its own review stop:
 
 | Slice | Scope | Status |
 |---|---|---|
 | **A. Design foundation** | Tokens, typography + bundled fonts, theme extensions, `AppTheme` light/dark with component themes, weather SVGs + `WeatherIconMapper` | **Done** (PR #2) |
-| **B. Errors & DI** | `Result`, `Failure`, exceptions, `guardResult`, get_it + injectable (`register_module.dart` moves to C, see P2.B6) | **Built**, awaiting review |
-| C. Networking & logging | `register_module.dart`, Dio, interceptors (ApiKey → Retry → Talker → ErrorMapper), Talker `AppLogger`, `CrashReporter`, `AppBlocObserver`, global error handlers. Retrofit clients are per feature and arrive with their DTOs (Q2-C1) | Specified |
+| **B. Errors & DI** | `Result`, `Failure`, exceptions, `guardResult`, get_it + injectable (`register_module.dart` moves to C, see P2.B6) | **Done** (PR #4) |
+| **C. Networking & logging** | `register_module.dart`, Dio, interceptors (ApiKey → Retry → Talker → ErrorMapper), Talker `AppLogger`, `CrashReporter`, `AppBlocObserver`, global error handlers. Retrofit clients are per feature and arrive with their DTOs (Q2-C1) | **Built**, awaiting review |
 | D. l10n scaffold | ARB files (EN + HI), `flutter gen-l10n`, locale wiring | Specified |
 | E. Shared widgets | `AppButton`, `AppIconButton`, `AppLoader`, `AppErrorView`, `EmptyStateView`, `OfflineBanner`, `FlavorBanner`, `SectionHeader`, `AppSnackBar`, `OptionSheet`, `ConfirmDialog`, goldens. Needs D for copy | Specified |
 
@@ -127,7 +127,7 @@ Phase 1 leftovers and project inputs (answered 2026-12-02):
 
 ---
 
-## Slice C — networking and logging (specified, not started)
+## Slice C — networking and logging
 
 > Source: project-overview §11 (remote, interceptor order), §12 (Talker level per flavor), F1 (error handlers), F8 (dev logs); CLAUDE.md "Data", "Code style".
 
@@ -151,10 +151,56 @@ Phase 1 leftovers and project inputs (answered 2026-12-02):
   - **Search reaches geocoding through a domain contract.** It can't import `location/data/`, so the `SearchCities` use case (in `search/domain/usecases/`) depends on location's domain contract `GeocodingRepository`, as CLAUDE.md allows ("share through core or a domain contract"). Recent searches stay in search's own data layer.
   - The new file suffix `_api` is added to CLAUDE.md. project-overview §11 and §13 and the CLAUDE.md data chain are updated.
   - Slice C ships Dio, the interceptors and their tests (against `http_mock_adapter` routes, with no Retrofit client). Each client arrives with its DTOs in the phase that first calls it.
-- **Q2-C2 [non-blocking]:** retry policy as above (2 retries, no 429). Default: as written.
+- **Q2-C2 [non-blocking]:** retry policy as above (2 retries, no 429). Built as written (`NetworkPolicy`).
+- **Q2-C3 [non-blocking]: a bug thrown inside a Bloc event handler is reported twice.** bloc 9 calls `onError`, so `AppBlocObserver` reports it as non-fatal. Then it **rethrows**, so `PlatformDispatcher.onError` reports it again as fatal. This only happens for real bugs: Blocs never `try/catch`, and use cases return `Result`. Options: (1) accept the duplicate (current); (2) have `AppBlocObserver` report only errors that aren't rethrown, which bloc doesn't expose, so it would mean dropping its report entirely and relying on the global handler (but then `addError` calls go unreported). Default: (1).
+
+### Decisions taken (while building)
+
+| # | Decision | Why |
+|---|---|---|
+| P2.C1 | **`LogOnlyCrashReporter` has its own file** (`log_only_crash_reporter.dart`), next to the `CrashReporter` interface. | CLAUDE.md: one public class per file. |
+| P2.C2 | **A reporter only reports; callers log.** The global handlers and `AppBlocObserver` log the error through Talker themselves, then call `CrashReporter`. `LogOnlyCrashReporter` adds only a *debug* trace ("Crash report not sent (fatal): …"). | Otherwise every crash is logged twice with the log-only reporter. When Crashlytics replaces it, crashes still show in the dev log viewer, because logging never depended on the reporter. |
+| P2.C3 | `setCollectionEnabled({required bool enabled})` takes a **named** bool. Every method returns `Future<void>`. | `very_good_analysis` forbids positional bool parameters. Crashlytics' calls are async, so its implementation will fit as is. |
+| P2.C4 | **`TalkerLogInterceptor` instead of `TalkerDioLogger`.** It writes talker_dio_logger's own `DioRequestLog` / `DioResponseLog` / `DioErrorLog` entries, but with redacted text. | `TalkerDioLogger` builds its message from `options.uri` internally, with no hook to redact. Reusing its log classes keeps the viewer's formatting and the package (tech-stack unchanged). |
+| P2.C5 | **`redactApiKey`** (`core/network/redaction.dart`) hides every `appid=` value. It's applied to logged URLs, to Dio error messages and to the retry warnings. | Platform errors such as `HttpException` quote the full URL, so redacting only the URL wasn't enough. Tested end to end: no log entry contains the key. |
+| P2.C6 | **The final error of a retried request is logged once**, and every attempt's request is logged. A flag on the shared `RequestOptions` does this, and each new request clears it. | dio_smart_retry sends a retry through the whole chain again. Without the flag, the last error was logged once per attempt (3 times). |
+| P2.C7 | **`createDio`** (`core/network/dio_factory.dart`) builds the chain, and `RegisterModule.dio` only calls it. Timeouts and retry rules live in **`NetworkPolicy`**. `createDio` takes `retryDelays`, which only tests change (to zero). | The chain is tested exactly as the app builds it, without 4 s of real delays per retry test. One place holds the numbers. |
+| P2.C8 | **`DioExceptionType.transformTimeout`** (new in dio 5.11, not in the mapping above) → `ServerException`, not retried. Dio's catch-all `unknown` → `ServerException` too. | Both mean the body arrived but couldn't be read, which `ServerException` already covers ("a payload that couldn't be parsed"). The switches are exhaustive, so the next new type will be a compile error. |
+| P2.C9 | `ApiKeyInterceptor` also **removes `lang`** and **overwrites `units`** if a caller passes them. | It enforces D2 and D3 at the one place every request goes through. |
+| P2.C10 | The shared data-source helper is **`guardRequest`** (`core/network/guard_request.dart`). It rethrows the mapped `AppException` and **keeps the original stack trace**. It doesn't catch anything except `DioException`. | It's the counterpart of `guardResult` one layer down. |
+| P2.C11 | The log level is set with `TalkerLoggerSettings(level:)`, which filters both the console and the in-app history. `AppLogger` has its own console sink, the same as talker_flutter's (`developer.log` on Apple platforms, `debugPrint` elsewhere). That sink is the only place that writes to the console. | `TalkerFlutter.init` can't take a log level. Its default `print` output shows ANSI codes in Xcode. |
+| P2.C12 | `AppLogger.talker` is public, for the integrations that need the raw Talker (Dio logger, Bloc observer, the Phase 4 log viewer). `RegisterModule` also registers `Talker` itself, as the spec says. | One Talker, shared and tested (`getIt<AppLogger>().talker` is `getIt<Talker>()`). |
+| P2.C13 | `@InjectableInit(ignoreUnregisteredTypes: [AppConfig])`. | `AppConfig` is registered by hand, so the generator's "unregistered type" warning was noise. |
+| P2.C14 | Both global handlers report **fatal**. `PlatformDispatcher.onError` returns `true` (handled). `FlutterError.presentError` isn't called. | This follows Crashlytics' recommended setup. The error is already in the Talker log, so presenting it again would print it twice. |
+
+### Deferred to the phase that adds the first DTOs (Phase 5)
+- **A payload with the wrong shape isn't a `DioException`.** Retrofit's generated code calls `fromJson` after Dio returns, so a missing or mistyped field throws a `TypeError` or `CheckedFromJsonException` outside the interceptors. `guardRequest` lets it through, and `guardResult` rethrows a `TypeError` (an `Error`) to the global handler instead of returning `ServerFailure`. Decide in Phase 5, with real DTOs, whether `guardRequest` should turn these into `ServerException`.
+
+### Deliverables
+- [x] `lib/core/monitoring/app_logger.dart`: `AppLogger` (`debug`/`info`/`warning`/`error`), `levelFor(Flavor)`, `createTalker(Flavor)`
+- [x] `lib/core/monitoring/crash_reporter.dart` + `log_only_crash_reporter.dart` (registered as `CrashReporter`, both flavors)
+- [x] `lib/core/monitoring/app_bloc_observer.dart`: extends `TalkerBlocObserver`, reports `onError`
+- [x] `lib/core/monitoring/global_error_handlers.dart`: `installGlobalErrorHandlers`
+- [x] `lib/core/network/interceptors/`: `api_key_interceptor.dart`, `talker_log_interceptor.dart`, `error_mapper_interceptor.dart`
+- [x] `lib/core/network/`: `network_policy.dart`, `dio_factory.dart`, `redaction.dart`, `guard_request.dart`
+- [x] `lib/core/di/register_module.dart`: `Talker`, `Dio` (+ regenerated `injection.config.dart`)
+- [x] `lib/bootstrap.dart`: handlers and `Bloc.observer` installed right after DI registration, before anything else resolves and before `runApp`
 
 ### Tests
-`http_mock_adapter` against the real Dio + interceptor chain: `appid` / `units` added and `lang` absent; each status and connection error → the right `AppException`; retry count on 5xx and none on 401/404/429; the logged URL never contains the key; `AppLogger` levels per flavor; `LogOnlyCrashReporter` forwards; `AppBlocObserver` reports errors; the global handlers forward to `CrashReporter`.
+`http_mock_adapter` against the real Dio + interceptor chain.
+- [x] `test/core/network/dio_factory_test.dart`: base URL and timeouts; interceptor order; default retry policy; `appid` / `units` added and `lang` absent; 401/404/429/400 → their exception with **no retry**; 5xx, connection error and timeout → **2 retries** then the right exception; success on a retry; every attempt logged and the final error once; **no log entry contains the key**, even when the error quotes the URL
+- [x] `test/core/network/interceptors/`: one file per interceptor (mapping table for every `DioExceptionType` and status, pass-through of mapped and cancelled errors, redacted request/response/error entries, an unmodifiable query map)
+- [x] `test/core/network/network_policy_test.dart`, `redaction_test.dart`, `guard_request_test.dart`
+- [x] `test/core/monitoring/app_logger_test.dart`: levels per method, error and stack kept, level per flavor (prod drops everything below error), console sink per platform
+- [x] `test/core/monitoring/log_only_crash_reporter_test.dart`, `app_bloc_observer_test.dart`, `global_error_handlers_test.dart` (both handlers log, report fatal, and `PlatformDispatcher.onError` returns true)
+- [x] `test/core/di/injection_test.dart`: one shared Talker, `LogOnlyCrashReporter` as `CrashReporter`, one Dio on the configured base URL, the Bloc observer, the prod log level
+
+### Done when
+- [x] `dart run build_runner build --delete-conflicting-outputs` produces no diff
+- [x] `dart format --set-exit-if-changed lib test integration_test` passes
+- [x] `flutter analyze` reports zero issues
+- [x] `very_good test --coverage --min-coverage 80` passes (226 tests; every new file 100 %)
+- [x] `flutter build apk --debug --flavor dev -t lib/main_dev.dart` succeeds
 
 ---
 
