@@ -51,8 +51,10 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 - The splash is removed, then the router decides the start screen: Onboarding on first launch, otherwise the main shell.
 ### F2. Onboarding and location permission (first launch only)
 - One screen explains why location is needed, with two buttons: **"Use my location"** and **"Search a city instead"**.
-- Permission granted: onboarding is marked complete and the user goes to Home with GPS weather.
-- "Search a city instead": opens Search. The selected city becomes the **home city**, onboarding completes, and the user goes to Home.
+- Permission granted: onboarding is marked complete and the user goes to the main shell. Home gets the GPS position itself (F3); onboarding takes no fix.
+- Location services are checked before the prompt. If they are off, a bottom sheet offers to turn them on, with search as the fallback.
+- Permission denied (can ask again): the screen goes back to idle with nothing shown, and the next tap asks again.
+- "Search a city instead": opens Search in pick mode, which returns the picked `City`. Onboarding saves it as the **home city**, completes, and the user goes to the main shell.
 - Permission permanently denied: a bottom sheet offers to open system settings, with search as the fallback.
 - **Pattern:** auto_route `OnboardingGuard` using `redirectUntil`, so navigation continues to Home once onboarding is done.
 ### F3. Home (current location weather)
@@ -76,7 +78,7 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 - A search field with a **debounce of about 400 ms** and **restartable** events, so older requests are cancelled when a new one starts.
 - Results come from OpenWeather direct geocoding: city, state, country.
 - An empty query shows **recent searches** (last 10, stored in Drift) with a "Clear all" option.
-- Tapping a result saves it to recents, then opens City weather (F4). During onboarding or when changing the home city, it sets the home city instead.
+- Tapping a result saves it to recents, then opens City weather (F4). During onboarding or when changing the home city, it returns the picked city to the caller, which saves it as the home city.
 - States: idle (recents), loading, results, no results, error.
 ### F7. Favorites (tab)
 - A list of saved cities, each showing its cached current temperature and condition. Pull to refresh updates all of them.
@@ -164,7 +166,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 ## 8. Domain model
  
 ### Entities (freezed, pure Dart)
-- `City`: name, state, country, lat, lon
+- `City`: name, state (nullable), country (ISO 3166 alpha-2 code), lat, lon
 - `CurrentWeather`: temp, feelsLike, tempMin, tempMax, humidity, pressure, windSpeed, windDeg, visibility, clouds, condition, sunrise, sunset, timezoneOffset
 - `WeatherCondition`: code, group (clear, clouds, rain, drizzle, thunderstorm, snow, atmosphere)
 - `ForecastSlot`: time, temp, condition, pop, windSpeed, humidity
@@ -184,7 +186,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | Feature | Use cases |
 |---|---|
 | onboarding | `GetOnboardingStatus`, `CompleteOnboarding` |
-| location | `CheckLocationPermission`, `RequestLocationPermission`, `GetCurrentPosition`, `GetCityFromCoordinates` |
+| location | `CheckLocationPermission`, `RequestLocationPermission`, `GetCurrentPosition`, `GetCityFromCoordinates`, `OpenAppSettings`, `OpenLocationSettings` |
 | weather | `GetCachedWeather`, `FetchWeather` (current + forecast + AQI in parallel, then cached), `AggregateDailyForecast` |
 | search | `SearchCities`, `GetRecentSearches`, `SaveRecentSearch`, `ClearRecentSearches` |
 | favorites | `WatchFavorites`, `WatchIsFavorite`, `AddFavorite`, `RemoveFavorite`, `ReorderFavorites`, `RefreshFavoritesWeather` |
@@ -218,6 +220,8 @@ Main shell (AutoTabsRouter) ←────────────────�
 | `GET /geo/1.0/reverse` | Coordinates → city | `GeocodingApi` (location) |
 
 Each client lives in its feature's `data/datasources/`, with its DTOs in that feature's `data/models/`, so core never imports feature code. Search uses geocoding through location's domain contract (`GeocodingRepository`), not its data layer.
+
+Device location (service status, permission, system settings) goes through a separate contract, `LocationRepository`. `LocationRepositoryImpl` wraps core's `LocationService` directly, with no data source in between, because the service already is the device-side source and already throws typed exceptions.
  
 **Interceptor order:** ApiKey (adds `appid`, `units=metric`) → Retry (dio_smart_retry) → Talker logger → ErrorMapper
  
@@ -235,6 +239,8 @@ Each client lives in its feature's `data/datasources/`, with its DTOs in that fe
  
 ### Local: SharedPreferences
 `units`, `themeMode`, `locale`, `onboardingCompleted`, `homeCity` (JSON)
+
+`homeCity` is stored as `{"name", "country", "lat", "lon", "state"}` through settings' own `HomeCityDto`; `state` may be null. Never rename its fields.
 
 The keys are the `PreferenceKey` enum. `SharedPreferencesWithCache` loads them before `runApp` (allowlist = the enum), and data sources read and write through `PreferencesStore` (P3.1–P3.3).
  
@@ -291,10 +297,10 @@ weather_app/
 │   │   ├── l10n/        arb/app_en.arb, arb/app_hi.arb
 │   │   ├── utils/       unit_formatter.dart, date_formatter.dart, weather_icon_mapper.dart
 │   │   ├── extensions/
-│   │   └── widgets/     app_loader, app_error_view, empty_state_view, offline_banner, flavor_banner
+│   │   └── widgets/     app_loader, app_error_view, failure_copy, empty_state_view, offline_banner, flavor_banner
 │   └── features/
 │       ├── onboarding/  data/ domain/ presentation/
-│       ├── location/    data/ domain/  (GeocodingApi, GeocodingRepository)
+│       ├── location/    data/ domain/  (LocationRepository, GeocodingApi, GeocodingRepository)
 │       ├── weather/     data/ domain/ presentation/  (WeatherApi, home_page, city_weather_page, day_detail_page, widgets/)
 │       ├── search/      data/ domain/ presentation/
 │       ├── favorites/   data/ domain/ presentation/

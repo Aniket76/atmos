@@ -318,7 +318,7 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
 | `AppButton` | core/widgets | Variants `primary` (FilledButton), `secondary` (OutlinedButton, `border-strong`), `text` (TextButton). Height 52, `radius-full`, `label` style, optional leading icon 20. `isLoading` swaps label for 20 dp progress (keeps width). `expanded` = full width. |
 | `AppIconButton` | core/widgets | 48×48 hit area, 24 icon, required `tooltip`. Variant `tonal` = `surface-2` circle. |
 | `AppLoader` | core/widgets | Wraps child in `Skeletonizer`; skeleton base `surface-2`, highlight `surface-3`, `radius-sm` bones (still `surface-2` bones under reduce motion). Shows the real layout with fake data (`WeatherBundle.placeholder()`), not a spinner. Screen readers hear "Loading", not the placeholder values. |
-| `AppErrorView` | core/widgets | Centred column, max width 320: 56 `ink-muted` icon in a `surface-2` circle 120 (cloud-off; `search_off` for not found, `location_off` for location failures), `title` message, `body` detail (`ink-muted`), `AppButton.primary` (+ secondary where §8.3 lists two actions). Takes a `Failure` and an `onAction(ErrorAction)` callback: the view picks the copy and labels (§8.3), the screen decides what each action does. Dev flavor: extra `caption` dev hint (e.g. "Check OPENWEATHER_API_KEY in env/dev.json"). |
+| `AppErrorView` | core/widgets | Centred column, max width 320: 56 `ink-muted` icon in a `surface-2` circle 120 (cloud-off; `search_off` for not found, `location_off` for location failures), `title` message, `body` detail (`ink-muted`), `AppButton.primary` (+ secondary where §8.3 lists two actions). Takes a `Failure` and an `onAction(ErrorAction)` callback: the copy and labels come from `FailureCopy` (§8.3, shared with the onboarding location sheet), the screen decides what each action does. Dev flavor: extra `caption` dev hint (e.g. "Check OPENWEATHER_API_KEY in env/dev.json"). |
 | `EmptyStateView` | core/widgets | Same layout as error, with icon, title, body and up to two actions (primary + secondary), stacked full width. Scrolls instead of overflowing at large text scales. |
 | `OfflineBanner` | core/widgets | Full-width strip under the status bar, `offline` bg, `on-offline` text, cloud-off icon 18, `caption` "You're offline · Showing saved weather". Height 36 (grows with text scale). Slides down (`motion-base`). Announced with `SemanticsService.announce` once. |
 | `FlavorBanner` | core/widgets | `Banner(location: topEnd, message: 'DEV', color: dev-ribbon)` around the app in dev only. |
@@ -351,7 +351,7 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
 | `RecentSearchTile` | `ListTile`: history icon 20 `ink-muted`, city (`title`), "State, Country" (`body` muted), trailing `north_west` icon (fill field — optional). |
 | `CityResultTile` | `ListTile`: location icon, city name with **matched prefix in `label`-weight** (bold), "State, Country" (`body` muted), trailing 2-letter country code chip (`surface-2`, `radius-sm`, `caption`). No flag emoji. |
 | States | Idle (recents, or `EmptyStateView` "Search any city in the world" if no recents), Loading (3 skeleton tiles), Results, No results (`EmptyStateView` "No cities match "xyz"" + body "Check the spelling or try a nearby larger city"), Error (`AppErrorView` compact variant inline). |
-| Onboarding / home-city mode | Same page with `SearchPurpose.pickHomeCity`: app bar title "Choose your city" above the field and a `caption` helper "This city will be used when location is off". |
+| Onboarding / home-city mode | Same page with `SearchPurpose.pickHomeCity`: app bar title "Choose your city" above the field and a `caption` helper "This city will be used when location is off". Returns the picked `City`; the caller saves it as the home city. |
  
 ### 5.4 Favourites feature
  
@@ -388,8 +388,8 @@ Phone frame reference: 390 × 844 (iPhone 14/15). Every screen below is drawn on
 - `bg` scaffold, padding 24. Top 55 %: illustration area — hero-tint `clear-day` container, `radius-xl`, with the large 160 dp `partly_cloudy_day` icon (Lottie later in Phase 8; static SVG fallback).
 - `display` title: "Weather for where you are". `body-lg` muted: "Allow location access to see the forecast for your current spot. You can always search for any city instead."
 - Bottom: `AppButton.primary` (expanded, `my_location_rounded` icon) "Use my location"; `AppButton.secondary` (expanded) "Search a city instead". `caption` muted: "Your location is only sent to OpenWeather as coordinates to fetch weather."
-- Loading state on primary button while the permission dialog / GPS fix runs.
-- **Permission permanently denied sheet:** `OptionSheet`-style modal: location-off icon in `surface-2` circle, `title-lg` "Location access is off", `body` "Allow location for Weather in Settings, or search for a city instead.", primary "Open settings", secondary "Search a city".
+- Loading state on primary button while the location-services check and the permission dialog run. Onboarding takes no GPS fix; Home gets the position (F3).
+- **Permission permanently denied sheet:** `OptionSheet`-style modal: location-off icon 36 in a 72 `surface-2` circle, `title-lg` "Location access is off", `body` with the §8.3 copy ("Allow location for Weather in Settings, or search for a city."), primary "Open settings", secondary "Search a city". Copy and actions come from `FailureCopy`.
 - **Location services disabled:** same sheet, title "Location services are off", primary "Turn on location".
 ### 6.3 Main shell `/`
 - `AdaptiveScaffold` with 3 destinations. Home tab is the default. Offline banner sits above the tab content (below status bar), across all tabs.
@@ -412,7 +412,7 @@ Phone frame reference: 390 × 844 (iPhone 14/15). Every screen below is drawn on
 - App bar: back, title "Tuesday" (+ city as `caption` subtitle).
 - `DaySummaryHeader`, then `SectionHeader` "Every 3 hours", list of up to 8 `DayDetailSlotTile`s in a `radius-lg` card with dividers. No loading/error states (typed argument, no network).
 ### 6.7 Search `/search`
-- See §5.3. Keyboard open in the default state. Result tap → saves recent → pushes City weather (or sets home city in pick mode, then pops to Home).
+- See §5.3. Keyboard open in the default state. Result tap → saves recent → pushes City weather (or, in pick mode, pops with the picked city for the caller to save).
 - "Clear all" in the Recent header → `ConfirmDialog` "Clear recent searches?" / "This removes all {count} recent cities." / Cancel · Clear.
 ### 6.8 Favourites `/favorites`
 - Large title header "Favourites" + counter; list of `FavoriteCityTile`s; pull to refresh refreshes all; empty state; snackbar with Undo after delete.
@@ -549,3 +549,5 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
 - **v1.3 (2026-12-02):** Phase 2 l10n scaffold. `favoritesCount` takes the limit as a `{max}` placeholder instead of a literal 10, so D6 has one source. §8.2 points to `app_en.arb` for the full key list and names the §8.3 keys.
 
 - **v1.4 (2026-12-02):** Phase 2 shared widgets. §8.3 gains the `LocationPermissionDeniedFailure` row (new key `allowLocation`) and puts `CacheFailure` on the generic row. §5.1 states what was built: the error and empty layout uses the design system's measurements (56 icon in a 120 circle, max width 320), `AppErrorView` reports an `ErrorAction`, `AppLoader` reads "Loading" to screen readers, and the snackbar helper replaces rather than queues. §3.9 lists the snackbar display times.
+
+- **v1.5 (2026-12-03):** F2 onboarding. §6.2: the loading state covers the location-services check and the permission dialog (no GPS fix); the sheet body uses the §8.3 copy; the sheet icon well is 72 with a 36 icon. §5.1: `AppErrorView`'s copy now comes from `FailureCopy`, which the onboarding sheet shares. §5.3 and §6.7: in pick mode, Search returns the picked `City` and the caller saves it as the home city.

@@ -79,7 +79,7 @@ Clean Architecture, feature-first. Each feature: `data/ domain/ presentation/` (
 **Error handling**
 - Native Dart 3 sealed `Result<T>` (`Success` / `Err`) and sealed `Failure` in `core/error/`. Use exhaustive `switch`, never `is` chains with a default fallback.
 - No fpdart/dartz. No `try/catch` in Blocs or widgets.
-- Failure → user copy mapping is in `DESIGN.md` §8.3 and lives in one place (`AppErrorView`).
+- Failure → user copy mapping is in `DESIGN.md` §8.3 and lives in one place (`FailureCopy`, used by `AppErrorView` and the location sheet).
 **State management**
 - Cubit for simple state, Bloc for event-driven flows; exact list in `project-overview.md` §10. Don't add Blocs that aren't in that table without asking.
 - States and events are freezed (sealed unions). No equatable.
@@ -108,7 +108,7 @@ Clean Architecture, feature-first. Each feature: `data/ domain/ presentation/` (
  
 - **No raw values in widgets.** Never write `Color(0x…)`, `EdgeInsets.all(16)`, `BorderRadius.circular(12)`, a font size or a `Duration` in a widget. Use `context.colors`, `context.conditions`, `context.aqi`, `context.text`, `AppSpacing`, `AppRadius`, `AppDurations`, `AppBreakpoints`.
 - Prefer component themes set in `AppTheme` over per-widget styling.
-- Condition tint appears **only** in the hero, Day summary header and favourite icon wells. Solid fills only: no gradients, blur or photos.
+- Condition tint appears **only** in the hero, Day summary header, favourite icon wells and the onboarding illustration. Solid fills only: no gradients, blur or photos.
 - Fonts are bundled (Anek Latin/Devanagari, Mukta) with `fontFamilyFallback` on every style. No google_fonts. Use tabular figures for numbers in lists.
 - Weather icons: SVGs in `assets/icons/weather/` via `WeatherIconMapper` (pure, unit-tested). Reference assets through flutter_gen (`Assets.icons.weather...`), not string paths.
 - Every data view has designed states: loading (Skeletonizer with placeholder data, never a centred spinner), content, stale, offline, empty, error.
