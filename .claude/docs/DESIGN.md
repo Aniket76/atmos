@@ -201,6 +201,8 @@ Flat by default: cards are `surface` on `bg` with a 1 dp `border`. Shadows only 
 | `motion-base` | 220 ms, `Curves.easeOutCubic` | Theme/units change cross-fade, sheet open |
 | `motion-slow` | 360 ms, `Curves.easeInOutCubic` | Hero tint change between conditions, page transitions |
  
+Display times (not motion): snackbar 4 s, 6 s with an action (`AppDurations.snackBar` / `snackBarWithAction`).
+
 Respect `MediaQuery.disableAnimations`: durations collapse to zero. Lottie (onboarding illustration, empty states) is decorative and pauses when animations are disabled.
  
 ### 3.10 Layout and breakpoints
@@ -315,15 +317,15 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
 |---|---|---|
 | `AppButton` | core/widgets | Variants `primary` (FilledButton), `secondary` (OutlinedButton, `border-strong`), `text` (TextButton). Height 52, `radius-full`, `label` style, optional leading icon 20. `isLoading` swaps label for 20 dp progress (keeps width). `expanded` = full width. |
 | `AppIconButton` | core/widgets | 48×48 hit area, 24 icon, required `tooltip`. Variant `tonal` = `surface-2` circle. |
-| `AppLoader` | core/widgets | Wraps child in `Skeletonizer`; skeleton base `surface-2`, highlight `surface-3`, `radius-sm` bones. Shows the real layout with fake data (`WeatherBundle.placeholder()`), not a spinner. |
-| `AppErrorView` | core/widgets | Centred column: 96 illustration (cloud-off icon in `surface-2` circle 120), `title` message, `body` detail (`ink-muted`), `AppButton.primary` "Retry". Takes a `Failure` and maps it to copy (§8.3). Dev flavor: extra `caption` dev hint (e.g. "Check OPENWEATHER_API_KEY in env/dev.json"). |
-| `EmptyStateView` | core/widgets | Same layout as error, with icon, title, body and up to two actions (primary + secondary). |
+| `AppLoader` | core/widgets | Wraps child in `Skeletonizer`; skeleton base `surface-2`, highlight `surface-3`, `radius-sm` bones (still `surface-2` bones under reduce motion). Shows the real layout with fake data (`WeatherBundle.placeholder()`), not a spinner. Screen readers hear "Loading", not the placeholder values. |
+| `AppErrorView` | core/widgets | Centred column, max width 320: 56 `ink-muted` icon in a `surface-2` circle 120 (cloud-off; `search_off` for not found, `location_off` for location failures), `title` message, `body` detail (`ink-muted`), `AppButton.primary` (+ secondary where §8.3 lists two actions). Takes a `Failure` and an `onAction(ErrorAction)` callback: the view picks the copy and labels (§8.3), the screen decides what each action does. Dev flavor: extra `caption` dev hint (e.g. "Check OPENWEATHER_API_KEY in env/dev.json"). |
+| `EmptyStateView` | core/widgets | Same layout as error, with icon, title, body and up to two actions (primary + secondary), stacked full width. Scrolls instead of overflowing at large text scales. |
 | `OfflineBanner` | core/widgets | Full-width strip under the status bar, `offline` bg, `on-offline` text, cloud-off icon 18, `caption` "You're offline · Showing saved weather". Height 36 (grows with text scale). Slides down (`motion-base`). Announced with `SemanticsService.announce` once. |
 | `FlavorBanner` | core/widgets | `Banner(location: topEnd, message: 'DEV', color: dev-ribbon)` around the app in dev only. |
 | `SectionHeader` | core/widgets | `overline` text in `ink-muted`, optional trailing `TextButton` (e.g. "Clear all"). Padding: 0 / 4 / 8. `Semantics(header: true)`. |
-| `AppSnackBar` | core/widgets | Helper `showAppSnackBar(context, message, {actionLabel, onAction})`; floating, `radius-md`, 4 s (with action 6 s). |
-| `OptionSheet<T>` | core/widgets | Modal bottom sheet: drag handle, `title-lg` title, list of `RadioListTile`s (56 high, `title` label, optional `caption` subtitle), selection applies immediately and closes after `motion-fast`. Used for units, theme, language. |
-| `ConfirmDialog` | core/widgets | `AlertDialog`, `title-lg` title, `body` content, actions: text "Cancel" + text/filled destructive (`danger`). Used for "Clear recent searches?". |
+| `AppSnackBar` | core/widgets | Helper `showAppSnackBar(context, message, {actionLabel, onAction})`; floating, `radius-md`, 4 s (with action 6 s, `AppDurations.snackBar` / `snackBarWithAction`). A new snackbar replaces the current one instead of queueing. |
+| `OptionSheet<T>` | core/widgets | `showOptionSheet<T>(context, title:, options:, selected:)` → the picked value or null. Modal bottom sheet: drag handle, `title-lg` title, list of `RadioListTile`s (56 high, `title` label, optional `caption` subtitle), selection applies immediately and closes after `motion-fast`. Used for units, theme, language. |
+| `ConfirmDialog` | core/widgets | `showConfirmDialog(context, …)` → `true` only on confirm. `AlertDialog`, `title-lg` title, `body` content, actions: text "Cancel" + text/filled destructive (`danger`). Used for "Clear recent searches?". |
 | `AdaptiveScaffold` | app/view | Bottom `NavigationBar` (compact) ↔ `NavigationRail` (medium+). Tabs: Home (`home_rounded`), Favourites (`star_rounded`), Settings (`settings_rounded`). Indicator `primary-container`. |
  
 ### 5.2 Weather feature
@@ -495,7 +497,7 @@ Plain, calm, short. Sentence case everywhere (no Title Case Buttons). Numbers be
 | `units` / `theme` / `language` | Units / Theme / Language | इकाइयाँ / थीम / भाषा |
 | `homeCity` | Home city | मुख्य शहर |
  
-The full key list, with a description per key, is `lib/core/l10n/arb/app_en.arb`; §8.3 copy uses `error<Failure>Title` / `error<Failure>Body` keys (`errorGeneric*` for `ServerFailure` and `UnknownFailure`).
+The full key list, with a description per key, is `lib/core/l10n/arb/app_en.arb`; §8.3 copy uses `error<Failure>Title` / `error<Failure>Body` keys (`errorGeneric*` for `ServerFailure`, `UnknownFailure` and `CacheFailure`).
 
 Condition labels (D3) come from ARB keys per OpenWeather code group: `condClear`, `condPartlyCloudy`, `condCloudy`, `condDrizzle`, `condRain`, `condHeavyRain`, `condThunderstorm`, `condSnow`, `condMist`, `condHaze`, `condFog`, `condDust`, `condSmoke`.
  
@@ -507,7 +509,8 @@ Condition labels (D3) come from ARB keys per OpenWeather code group: `condClear`
 | `UnauthorizedFailure` | Weather service unavailable | We couldn't connect to the weather service. Please try again later. *(dev: "401 — check OPENWEATHER_API_KEY in env/dev.json")* | Retry |
 | `NotFoundFailure` | City not found | We couldn't find weather for this place. | Search again |
 | `RateLimitFailure` | Too many requests | Please wait a minute and try again. | Retry |
-| `ServerFailure` / `UnknownFailure` | Something went wrong | We couldn't load the weather. Please try again. | Retry |
+| `ServerFailure` / `UnknownFailure` / `CacheFailure` | Something went wrong | We couldn't load the weather. Please try again. | Retry |
+| `LocationPermissionDeniedFailure` | Location access needed | Allow location to see weather where you are, or search for a city. | Allow location · Search a city |
 | `LocationServiceDisabledFailure` | Location services are off | Turn on location to see weather where you are. | Turn on location · Search a city |
 | `LocationPermanentlyDeniedFailure` | Location access is off | Allow location for Weather in Settings, or search for a city. | Open settings · Search a city |
  
@@ -544,3 +547,5 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
 - **v1.2 (2026-12-02):** Bottom navigation bar confirmed at 72 (canvas and design system updated from 80 to match; snackbars above it sit 16 px higher at 88). Canvas and design-system `rain` updated to `#26699F`. Artboard count corrected to 57, and §6.11 now lists every artboard.
  
 - **v1.3 (2026-12-02):** Phase 2 l10n scaffold. `favoritesCount` takes the limit as a `{max}` placeholder instead of a literal 10, so D6 has one source. §8.2 points to `app_en.arb` for the full key list and names the §8.3 keys.
+
+- **v1.4 (2026-12-02):** Phase 2 shared widgets. §8.3 gains the `LocationPermissionDeniedFailure` row (new key `allowLocation`) and puts `CacheFailure` on the generic row. §5.1 states what was built: the error and empty layout uses the design system's measurements (56 icon in a 120 circle, max width 320), `AppErrorView` reports an `ErrorAction`, `AppLoader` reads "Loading" to screen readers, and the snackbar helper replaces rather than queues. §3.9 lists the snackbar display times.
