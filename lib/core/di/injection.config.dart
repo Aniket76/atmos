@@ -10,28 +10,59 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:connectivity_plus/connectivity_plus.dart' as _i895;
 import 'package:dio/dio.dart' as _i361;
+import 'package:geolocator/geolocator.dart' as _i699;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:talker_flutter/talker_flutter.dart' as _i207;
 import 'package:weather_app/core/config/app_config.dart' as _i411;
 import 'package:weather_app/core/di/register_module.dart' as _i731;
+import 'package:weather_app/core/location/geolocator_location_service.dart'
+    as _i265;
+import 'package:weather_app/core/location/location_service.dart' as _i858;
 import 'package:weather_app/core/monitoring/app_bloc_observer.dart' as _i294;
 import 'package:weather_app/core/monitoring/app_logger.dart' as _i326;
 import 'package:weather_app/core/monitoring/crash_reporter.dart' as _i100;
 import 'package:weather_app/core/monitoring/log_only_crash_reporter.dart'
     as _i787;
+import 'package:weather_app/core/network/connectivity_network_info.dart'
+    as _i160;
+import 'package:weather_app/core/network/network_info.dart' as _i866;
+import 'package:weather_app/core/storage/database/app_database.dart' as _i366;
+import 'package:weather_app/core/storage/preferences/preferences_store.dart'
+    as _i963;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
-  _i174.GetIt init({
+  Future<_i174.GetIt> init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
-  }) {
+  }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
+    await gh.singletonAsync<_i460.SharedPreferencesWithCache>(
+      () => registerModule.preferences(),
+      preResolve: true,
+    );
+    gh.lazySingleton<_i895.Connectivity>(() => registerModule.connectivity);
+    gh.lazySingleton<_i699.GeolocatorPlatform>(() => registerModule.geolocator);
+    gh.lazySingleton<_i366.AppDatabase>(
+      () => _i366.AppDatabase.open(),
+      dispose: (i) => i.close(),
+    );
     gh.lazySingleton<_i207.Talker>(
       () => registerModule.talker(gh<_i411.AppConfig>()),
+    );
+    gh.lazySingleton<_i858.LocationService>(
+      () => _i265.GeolocatorLocationService(gh<_i699.GeolocatorPlatform>()),
+    );
+    gh.lazySingleton<_i963.PreferencesStore>(
+      () => _i963.PreferencesStore(gh<_i460.SharedPreferencesWithCache>()),
+    );
+    gh.lazySingleton<_i866.NetworkInfo>(
+      () => _i160.ConnectivityNetworkInfo(gh<_i895.Connectivity>()),
     );
     gh.lazySingleton<_i326.AppLogger>(
       () => _i326.AppLogger(gh<_i207.Talker>()),

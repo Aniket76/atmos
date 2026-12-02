@@ -156,7 +156,7 @@ Group packages by purpose. Every group starts with a one-line comment saying wha
 | | `# Localization:` | flutter_localizations, intl |
 | | `# Logging:` | talker_* |
 | | `# Firebase:` | every `firebase_*` package |
-| `dev_dependencies` | `# Testing:` | alchemist, bloc_test, flutter_test, http_mock_adapter, integration_test, mocktail |
+| `dev_dependencies` | `# Testing:` | alchemist, bloc_test, flutter_test, http_mock_adapter, integration_test, mocktail, shared_preferences_platform_interface |
 | | `# Code generation:` | build_runner and every `*_generator` / `*_dev` / `*_runner` / freezed / json_serializable |
 | | `# App assets tooling:` | flutter_launcher_icons |
 | | `# Linting:` | very_good_analysis |

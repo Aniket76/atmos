@@ -7,3 +7,19 @@ targets:
           # "Error handling"), so the legacy when/map helpers aren't generated.
           map: false
           when: false
+      source_gen|combining_builder:
+        options:
+          # Every `*.g.dart` (drift now; json_serializable and retrofit later)
+          # is excluded from coverage, like the other committed generated code.
+          preamble: "// coverage:ignore-file"
+      drift_dev:
+        options:
+          # ISO-8601 text keeps the UTC offset and milliseconds, and stays
+          # readable when the database is opened in a SQLite browser.
+          store_date_time_values_as_text: true
+          # `dart run drift_dev make-migrations` reads these: one JSON schema
+          # snapshot per version, plus generated migration-test helpers.
+          databases:
+            app_database: lib/core/storage/database/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/core/storage/database/
