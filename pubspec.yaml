@@ -67,7 +67,7 @@ dependencies:
   firebase_crashlytics: ^6.1.0
 
 dev_dependencies:
-  # Testing: test frameworks, mocks, HTTP mocking and golden tests.
+  # Testing: test frameworks, mocks, HTTP mocking, golden tests and fakes.
   alchemist: ^0.15.0
   bloc_test: ^10.0.1
   flutter_test:
@@ -76,6 +76,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   mocktail: ^1.0.5
+  shared_preferences_platform_interface: ^2.4.2
 
   # Code generation: build_runner and every generator it runs.
   auto_route_generator: ^10.6.0

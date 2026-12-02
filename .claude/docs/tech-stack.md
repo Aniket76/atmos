@@ -36,7 +36,7 @@ Locked: 2026-11-30. Purpose: reference template for all future Flutter projects.
 |---|---|
 | Codegen | build_runner, freezed, json_serializable, retrofit_generator, injectable_generator, auto_route_generator, drift_dev, flutter_gen_runner |
 | App assets | flutter_launcher_icons |
-| Testing | flutter_test (SDK), integration_test (SDK), bloc_test, mocktail, http_mock_adapter, alchemist |
+| Testing | flutter_test (SDK), integration_test (SDK), bloc_test, mocktail, http_mock_adapter, alchemist, shared_preferences_platform_interface (in-memory SharedPreferences fake; added 2026-12-02, Phase 3) |
 | Lint | very_good_analysis |
  
 ## Global CLI tools
