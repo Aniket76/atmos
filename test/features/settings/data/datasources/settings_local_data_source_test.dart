@@ -1,0 +1,122 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:weather_app/core/monitoring/app_logger.dart';
+import 'package:weather_app/core/storage/preferences/preference_key.dart';
+import 'package:weather_app/core/storage/preferences/preferences_store.dart';
+import 'package:weather_app/features/settings/data/datasources/settings_local_data_source.dart';
+import 'package:weather_app/features/settings/domain/entities/app_language.dart';
+import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
+import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
+import 'package:weather_app/features/settings/domain/entities/units.dart';
+
+class _MockAppLogger extends Mock implements AppLogger;
+
+void main() {
+  late _MockAppLogger logger;
+
+  // Built the same way as RegisterModule.preferences, on [saved] values.
+  Future<SettingsLocalDataSource> dataSourceWith(
+    Map<String, Object> saved,
+  ) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData(saved);
+    final store = PreferencesStore(
+      await SharedPreferencesWithCache.create(
+        cacheOptions: SharedPreferencesWithCacheOptions(
+          allowList: PreferenceKey.allowList,
+        ),
+      ),
+    );
+    return SettingsLocalDataSource(store, logger);
+  }
+
+  setUp(() => logger = _MockAppLogger());
+
+  group('SettingsLocalDataSource', () {
+    test('returns the defaults when nothing is saved', () async {
+      final dataSource = await dataSourceWith({});
+
+      expect(dataSource.read(), AppSettings.defaults);
+      verifyNever(() => logger.warning(any()));
+    });
+
+    test('reads saved units, theme mode and language', () async {
+      final dataSource = await dataSourceWith({
+        'units': 'imperial',
+        'themeMode': 'dark',
+        'locale': 'hi',
+      });
+
+      expect(
+        dataSource.read(),
+        const AppSettings(
+          units: Units.imperial,
+          themeMode: AppThemeMode.dark,
+          language: AppLanguage.hi,
+        ),
+      );
+    });
+
+    test(
+      'falls back to metric and logs a warning when units is "kelvin"',
+      () async {
+        final dataSource = await dataSourceWith({'units': 'kelvin'});
+
+        expect(dataSource.read().units, Units.metric);
+        verify(() => logger.warning(any(that: contains('units "kelvin"'))))
+            .called(1);
+      },
+    );
+
+    test('falls back to system theme and logs a warning when themeMode is '
+        '"purple"', () async {
+      final dataSource = await dataSourceWith({'themeMode': 'purple'});
+
+      expect(dataSource.read().themeMode, AppThemeMode.system);
+      verify(() => logger.warning(any(that: contains('themeMode "purple"'))))
+          .called(1);
+    });
+
+    test('falls back to the device language and logs a warning when locale is '
+        '"fr"', () async {
+      final dataSource = await dataSourceWith({'locale': 'fr'});
+
+      expect(dataSource.read().language, isNull);
+      verify(() => logger.warning(any(that: contains('locale "fr"'))))
+          .called(1);
+    });
+
+    test('keeps the valid fields when another field is unparseable', () async {
+      final dataSource = await dataSourceWith({
+        'themeMode': 'purple',
+        'units': 'imperial',
+        'locale': 'hi',
+      });
+
+      expect(
+        dataSource.read(),
+        const AppSettings(
+          units: Units.imperial,
+          themeMode: AppThemeMode.system,
+          language: AppLanguage.hi,
+        ),
+      );
+      verify(() => logger.warning(any())).called(1);
+    });
+
+    test('logs nothing when every saved value is valid', () async {
+      final dataSource = await dataSourceWith({
+        'units': 'metric',
+        'themeMode': 'light',
+        'locale': 'en',
+      });
+
+      dataSource.read();
+
+      verifyNever(() => logger.warning(any()));
+    });
+  });
+}

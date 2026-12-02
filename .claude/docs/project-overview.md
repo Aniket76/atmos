@@ -46,7 +46,7 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 ## 4. Features
  
 ### F1. Splash and bootstrap
-- The native splash stays visible while `bootstrap.dart` loads the env, sets up Firebase for the flavor, registers DI, opens the Drift database, initializes Talker, and installs the global error handlers (`FlutterError.onError`, `PlatformDispatcher.instance.onError`).
+- The native splash stays visible while `bootstrap.dart`, in this order: holds the splash, loads the env, sets up Firebase for the flavor (reserved until the Firebase projects exist), registers DI with the saved preferences pre-loaded (this registers the Drift database, which opens lazily on its first query), initializes Talker and installs the global error handlers (`FlutterError.onError`, `PlatformDispatcher.instance.onError`), loads the saved settings, then calls `runApp`.
 - Saved settings (theme, locale) load **before the first frame**, so the theme never flickers.
 - The splash is removed, then the router decides the start screen: Onboarding on first launch, otherwise the main shell.
 ### F2. Onboarding and location permission (first launch only)
@@ -343,7 +343,7 @@ features/<feature>/
 5. **Weather:** full vertical slice (Home, City weather, Day detail)
 6. **Search**
 7. **Favorites,** including the Drift v2 migration
-8. **Polish:** offline banner, accessibility, tablet layout, Lottie, splash and app icons
+8. **Polish:** offline banner, accessibility, tablet layout, Lottie and app icons (the native splash moved to F1, built with Phase 4)
 9. **Testing and CI:** goldens, integration test, GitHub Actions
 ---
  

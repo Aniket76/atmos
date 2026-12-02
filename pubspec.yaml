@@ -145,3 +145,14 @@ flutter_gen:
   output: lib/gen/
   integrations:
     flutter_svg: true
+
+# flutter_native_splash: the native launch screen (DESIGN.md §6.1), the same for both flavors. Regenerate with dart run flutter_native_splash:create.
+flutter_native_splash:
+  color: "#F4F6F8"
+  color_dark: "#0B131B"
+  image: assets/images/splash/splash_mark.png
+  android_12:
+    color: "#F4F6F8"
+    color_dark: "#0B131B"
+    image: assets/images/splash/splash_mark_android12.png
+  web: false

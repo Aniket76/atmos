@@ -17,6 +17,8 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:talker_flutter/talker_flutter.dart' as _i207;
+import 'package:weather_app/app/router/app_router.dart' as _i646;
+import 'package:weather_app/app/router/guards/onboarding_guard.dart' as _i865;
 import 'package:weather_app/core/config/app_config.dart' as _i411;
 import 'package:weather_app/core/di/register_module.dart' as _i731;
 import 'package:weather_app/core/location/geolocator_location_service.dart'
@@ -33,6 +35,26 @@ import 'package:weather_app/core/network/network_info.dart' as _i866;
 import 'package:weather_app/core/storage/database/app_database.dart' as _i366;
 import 'package:weather_app/core/storage/preferences/preferences_store.dart'
     as _i963;
+import 'package:weather_app/features/onboarding/data/datasources/onboarding_local_data_source.dart'
+    as _i655;
+import 'package:weather_app/features/onboarding/data/repositories/onboarding_repository_impl.dart'
+    as _i851;
+import 'package:weather_app/features/onboarding/domain/repositories/onboarding_repository.dart'
+    as _i318;
+import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart'
+    as _i192;
+import 'package:weather_app/features/settings/data/datasources/settings_local_data_source.dart'
+    as _i221;
+import 'package:weather_app/features/settings/data/repositories/settings_repository_impl.dart'
+    as _i635;
+import 'package:weather_app/features/settings/domain/entities/app_settings.dart'
+    as _i845;
+import 'package:weather_app/features/settings/domain/repositories/settings_repository.dart'
+    as _i596;
+import 'package:weather_app/features/settings/domain/usecases/get_settings_use_case.dart'
+    as _i697;
+import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart'
+    as _i478;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -64,8 +86,23 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i866.NetworkInfo>(
       () => _i160.ConnectivityNetworkInfo(gh<_i895.Connectivity>()),
     );
+    gh.factoryParam<_i478.AppSettingsCubit, _i845.AppSettings, dynamic>(
+      (initialState, _) => _i478.AppSettingsCubit(initialState),
+    );
+    gh.lazySingleton<_i655.OnboardingLocalDataSource>(
+      () => _i655.OnboardingLocalDataSource(gh<_i963.PreferencesStore>()),
+    );
     gh.lazySingleton<_i326.AppLogger>(
       () => _i326.AppLogger(gh<_i207.Talker>()),
+    );
+    gh.lazySingleton<_i221.SettingsLocalDataSource>(
+      () => _i221.SettingsLocalDataSource(
+        gh<_i963.PreferencesStore>(),
+        gh<_i326.AppLogger>(),
+      ),
+    );
+    gh.lazySingleton<_i596.SettingsRepository>(
+      () => _i635.SettingsRepositoryImpl(gh<_i221.SettingsLocalDataSource>()),
     );
     gh.lazySingleton<_i361.Dio>(
       () => registerModule.dio(gh<_i411.AppConfig>(), gh<_i326.AppLogger>()),
@@ -73,9 +110,28 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i100.CrashReporter>(
       () => _i787.LogOnlyCrashReporter(gh<_i326.AppLogger>()),
     );
+    gh.lazySingleton<_i318.OnboardingRepository>(
+      () =>
+          _i851.OnboardingRepositoryImpl(gh<_i655.OnboardingLocalDataSource>()),
+    );
     gh.lazySingleton<_i294.AppBlocObserver>(
       () =>
           _i294.AppBlocObserver(gh<_i207.Talker>(), gh<_i100.CrashReporter>()),
+    );
+    gh.factory<_i697.GetSettings>(
+      () => _i697.GetSettings(gh<_i596.SettingsRepository>()),
+    );
+    gh.factory<_i192.GetOnboardingStatus>(
+      () => _i192.GetOnboardingStatus(gh<_i318.OnboardingRepository>()),
+    );
+    gh.lazySingleton<_i865.OnboardingGuard>(
+      () => _i865.OnboardingGuard(
+        gh<_i192.GetOnboardingStatus>(),
+        gh<_i326.AppLogger>(),
+      ),
+    );
+    gh.lazySingleton<_i646.AppRouter>(
+      () => _i646.AppRouter(gh<_i865.OnboardingGuard>()),
     );
     return this;
   }

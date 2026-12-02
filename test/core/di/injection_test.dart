@@ -9,9 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:talker_flutter/talker_flutter.dart';
+import 'package:weather_app/app/router/app_router.dart';
+import 'package:weather_app/app/router/guards/onboarding_guard.dart';
 import 'package:weather_app/core/config/app_config.dart';
 import 'package:weather_app/core/config/flavor.dart';
 import 'package:weather_app/core/di/injection.dart';
+import 'package:weather_app/core/error/result.dart';
 import 'package:weather_app/core/location/geolocator_location_service.dart';
 import 'package:weather_app/core/location/location_service.dart';
 import 'package:weather_app/core/monitoring/app_bloc_observer.dart';
@@ -24,6 +27,15 @@ import 'package:weather_app/core/network/network_info.dart';
 import 'package:weather_app/core/storage/database/app_database.dart';
 import 'package:weather_app/core/storage/preferences/preference_key.dart';
 import 'package:weather_app/core/storage/preferences/preferences_store.dart';
+import 'package:weather_app/features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import 'package:weather_app/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart';
+import 'package:weather_app/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
+import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
+import 'package:weather_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:weather_app/features/settings/domain/usecases/get_settings_use_case.dart';
+import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
 
 import '../../helpers/fake_path_provider.dart';
 
@@ -177,6 +189,49 @@ void main() {
             reason: 'closed by the dispose callback',
           );
         },
+      );
+    });
+  });
+
+  group('F1 start-up dependencies', () {
+    test('resolve the settings and onboarding use cases on their '
+        'repositories', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<GetSettings>(), isA<GetSettings>());
+      expect(getIt<GetOnboardingStatus>(), isA<GetOnboardingStatus>());
+      expect(getIt<SettingsRepository>(), isA<SettingsRepositoryImpl>());
+      expect(getIt<OnboardingRepository>(), isA<OnboardingRepositoryImpl>());
+    });
+
+    test('build AppSettingsCubit from the settings passed in', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      final cubit = getIt<AppSettingsCubit>(param1: AppSettings.defaults);
+      addTearDown(cubit.close);
+
+      expect(cubit.state, AppSettings.defaults);
+    });
+
+    test('share one OnboardingGuard and one AppRouter', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<OnboardingGuard>(), same(getIt<OnboardingGuard>()));
+      expect(getIt<AppRouter>(), same(getIt<AppRouter>()));
+    });
+
+    test('pass saved preferences through to GetSettings', () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({'themeMode': 'dark'});
+      await configureDependencies(configFor(Flavor.dev));
+
+      final result = await getIt<GetSettings>()();
+
+      expect(
+        result,
+        Result<AppSettings>.success(
+          AppSettings.defaults.copyWith(themeMode: AppThemeMode.dark),
+        ),
       );
     });
   });
