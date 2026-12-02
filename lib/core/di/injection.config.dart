@@ -35,14 +35,28 @@ import 'package:weather_app/core/network/network_info.dart' as _i866;
 import 'package:weather_app/core/storage/database/app_database.dart' as _i366;
 import 'package:weather_app/core/storage/preferences/preferences_store.dart'
     as _i963;
+import 'package:weather_app/features/location/data/repositories/location_repository_impl.dart'
+    as _i242;
+import 'package:weather_app/features/location/domain/repositories/location_repository.dart'
+    as _i547;
+import 'package:weather_app/features/location/domain/usecases/open_app_settings_use_case.dart'
+    as _i456;
+import 'package:weather_app/features/location/domain/usecases/open_location_settings_use_case.dart'
+    as _i711;
+import 'package:weather_app/features/location/domain/usecases/request_location_permission_use_case.dart'
+    as _i1015;
 import 'package:weather_app/features/onboarding/data/datasources/onboarding_local_data_source.dart'
     as _i655;
 import 'package:weather_app/features/onboarding/data/repositories/onboarding_repository_impl.dart'
     as _i851;
 import 'package:weather_app/features/onboarding/domain/repositories/onboarding_repository.dart'
     as _i318;
+import 'package:weather_app/features/onboarding/domain/usecases/complete_onboarding_use_case.dart'
+    as _i119;
 import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart'
     as _i192;
+import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_cubit.dart'
+    as _i424;
 import 'package:weather_app/features/settings/data/datasources/settings_local_data_source.dart'
     as _i221;
 import 'package:weather_app/features/settings/data/repositories/settings_repository_impl.dart'
@@ -53,6 +67,8 @@ import 'package:weather_app/features/settings/domain/repositories/settings_repos
     as _i596;
 import 'package:weather_app/features/settings/domain/usecases/get_settings_use_case.dart'
     as _i697;
+import 'package:weather_app/features/settings/domain/usecases/set_home_city_use_case.dart'
+    as _i778;
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart'
     as _i478;
 
@@ -92,6 +108,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i655.OnboardingLocalDataSource>(
       () => _i655.OnboardingLocalDataSource(gh<_i963.PreferencesStore>()),
     );
+    gh.lazySingleton<_i547.LocationRepository>(
+      () => _i242.LocationRepositoryImpl(gh<_i858.LocationService>()),
+    );
     gh.lazySingleton<_i326.AppLogger>(
       () => _i326.AppLogger(gh<_i207.Talker>()),
     );
@@ -114,6 +133,15 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i851.OnboardingRepositoryImpl(gh<_i655.OnboardingLocalDataSource>()),
     );
+    gh.factory<_i456.OpenAppSettings>(
+      () => _i456.OpenAppSettings(gh<_i547.LocationRepository>()),
+    );
+    gh.factory<_i711.OpenLocationSettings>(
+      () => _i711.OpenLocationSettings(gh<_i547.LocationRepository>()),
+    );
+    gh.factory<_i1015.RequestLocationPermission>(
+      () => _i1015.RequestLocationPermission(gh<_i547.LocationRepository>()),
+    );
     gh.lazySingleton<_i294.AppBlocObserver>(
       () =>
           _i294.AppBlocObserver(gh<_i207.Talker>(), gh<_i100.CrashReporter>()),
@@ -121,8 +149,23 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i697.GetSettings>(
       () => _i697.GetSettings(gh<_i596.SettingsRepository>()),
     );
+    gh.factory<_i778.SetHomeCity>(
+      () => _i778.SetHomeCity(gh<_i596.SettingsRepository>()),
+    );
+    gh.factory<_i119.CompleteOnboarding>(
+      () => _i119.CompleteOnboarding(gh<_i318.OnboardingRepository>()),
+    );
     gh.factory<_i192.GetOnboardingStatus>(
       () => _i192.GetOnboardingStatus(gh<_i318.OnboardingRepository>()),
+    );
+    gh.factory<_i424.OnboardingCubit>(
+      () => _i424.OnboardingCubit(
+        gh<_i1015.RequestLocationPermission>(),
+        gh<_i119.CompleteOnboarding>(),
+        gh<_i778.SetHomeCity>(),
+        gh<_i456.OpenAppSettings>(),
+        gh<_i711.OpenLocationSettings>(),
+      ),
     );
     gh.lazySingleton<_i865.OnboardingGuard>(
       () => _i865.OnboardingGuard(
