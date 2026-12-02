@@ -19,7 +19,7 @@
  
 Visual references:
 - **Design system (Atmos):** tokens, 13 components, weather icon set — https://claude.ai/artifact/LfcmNeWeN4AR4j5w6UHYTf
-- **All screens (28 artboards):** "Weather App — UI" canvas — https://claude.ai/artifact/8KfVqJFUZtc6uHTzMiciao (light, dark, every state, sheets, Hindi, tablet; blue-marked artboards are clickable in Play)
+- **All screens (57 artboards):** "Weather App — UI" canvas — https://claude.ai/artifact/8KfVqJFUZtc6uHTzMiciao (light, dark, every state, sheets, Hindi, tablet; blue-marked artboards are clickable in Play)
 - **Icon SVGs:** download from the design system's "Weather icons" group into `assets/icons/weather/` (file names in §3.8).
 Rule of precedence: **this file > the canvas > your own judgement.** If the canvas and this file disagree, this file wins; flag the mismatch.
  
@@ -430,6 +430,13 @@ Phone frame reference: 390 × 844 (iPhone 14/15). Every screen below is drawn on
 | `SearchRecents` · `SearchResults` · `SearchNoResults` · `ClearRecents` | Search states + confirm dialog | §6.7 |
 | `Favorites` · `FavoritesInteract` · `FavoritesEmpty` · `FavoritesDark` | List · swipe/drag/undo · empty · dark | §6.8 |
 | `Settings` · `SettingsHindi` · `UnitsSheet` · `ThemeSheet` · `LanguageSheet` · `Logs` | Settings (dev) · Hindi · pickers · Talker logs | §6.9, §6.10 |
+| `HomeMedium` · `HomeImperial` · `HomeHindi` · `HomeLargeText` · `HomeOfflineDark` · `CityWeatherScrolled` · `CityFavLimit` | Home and city variants: medium width, imperial units, Hindi, large text, offline dark, scrolled app bar, favourites-limit snackbar | §3.10, §6.4, §6.5, §7 |
+| `DayDetailToday` · `DayDetailTablet` | Day detail for today · tablet | §6.6 |
+| `SplashDark` · `OnboardingLoading` · `LocationServicesOff` · `ChangeHomeCity` | Launch and location variants | §6.1, §6.2, §5.3 |
+| `SearchEmpty` · `SearchLoading` · `SearchError` · `SearchOffline` · `ClearRecentsDark` | More search states | §6.7 |
+| `FavoritesFull` · `FavoritesOffline` · `FavoritesInteractDark` · `FavoritesTablet` | Favourites at the limit · offline · dark interactions · tablet | §6.8 |
+| `SettingsProd` · `SettingsTablet` · `ThemeSheetDark` · `ClearCacheDialog` · `ForceCrashDialog` | Settings without dev tools · tablet · dark sheet · dev dialogs | §6.9 |
+| `ConditionTints` · `AppIcons` | Reference boards: hero tints for every condition · app icon and splash mark | §3.2, §3.8, §6.1 |
  
 ---
  
@@ -532,4 +539,5 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
 ## 11. Changelog
 - **v1 (2026-11-30):** initial Atmos foundations, components and all v1 screens.
 - **v1.1 (2026-12-01):** Phase 2 design foundation implemented. Added the `rain` token to §3.1 (it was already on the canvas and in §5.2) and darkened light `rain` from `#2F78B5` to `#26699F` so the caption on the current hourly tile (`primary-container`) passes 4.5:1, `AppShadows` and `context.shadows`, the extra ColorScheme slots in §4.2, and the real §4.1 file list.
+- **v1.2 (2026-12-02):** Bottom navigation bar confirmed at 72 (canvas and design system updated from 80 to match; snackbars above it sit 16 px higher at 88). Canvas and design-system `rain` updated to `#26699F`. Artboard count corrected to 57, and §6.11 now lists every artboard.
  

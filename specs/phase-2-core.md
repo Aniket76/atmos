@@ -2,13 +2,13 @@
 
 > Source: `project-overview.md` §15 phase 2; `DESIGN.md` §0 ("Building the theme (Phase 2, Core) → §2, §3, §4"), §3.8; `tech-stack.md`.
 > Visual reference: "Weather App — UI" canvas and the Atmos design-system artifact (links in DESIGN.md §0).
-> Status: slice A (design foundation) done 2026-12-01, awaiting review. Slices B–E not started.
+> Status: slice A (design foundation) done 2026-12-01, merged in PR #2; follow-ups resolved 2026-12-02. Slices B–E not started.
 
 Phase 2 is large, so it ships in slices, each with its own review stop:
 
 | Slice | Scope | Status |
 |---|---|---|
-| **A. Design foundation** | Tokens, typography + bundled fonts, theme extensions, `AppTheme` light/dark with component themes, weather SVGs + `WeatherIconMapper` | **Done (this PR)** |
+| **A. Design foundation** | Tokens, typography + bundled fonts, theme extensions, `AppTheme` light/dark with component themes, weather SVGs + `WeatherIconMapper` | **Done** (PR #2) |
 | B. Errors & DI | `Result`, `Failure`, exceptions, get_it + injectable, `register_module.dart` | Not started |
 | C. Networking & logging | Dio, Retrofit `OpenWeatherApi`, interceptors (ApiKey → Retry → Talker → ErrorMapper), Talker `AppLogger`, `CrashReporter` | Not started |
 | D. l10n scaffold | ARB files (EN + HI), `flutter gen-l10n`, locale wiring | Not started |
@@ -60,16 +60,17 @@ Phase 2 is large, so it ships in slices, each with its own review stop:
 - [x] `WeatherIconMapper`: every code group, day/night, fallback; every SVG exists and renders
 - [x] Font licences registered
 
-### Open questions and mismatches (need your call)
+### Open questions and mismatches (all resolved)
 
 - **Q2-A1 (accessibility): resolved 2026-12-02.** Light `rain` `#2F78B5` was 3.74:1 on `primary-container` (the current hourly tile). You chose option 1, so light `rain` is now **`#26699F`**: 4.64:1 on primary-container, 5.83:1 on surface, 5.38:1 on bg. The contrast test for that pair is no longer skipped, and DESIGN.md §3.1 and §5.2 are updated.
-- **Q2-A2:** the canvas nav bar is **80 px** tall; DESIGN.md §4.3 says **72**. Built at 72 (DESIGN.md wins).
-- **Q2-A3:** DESIGN.md §0 says the canvas has 28 artboards; it has **56**. The canvas readme note points to PNG exports in `.claude/docs/design/screens/`, which don't exist. Not changed.
-- **Q2-A4:** is `clouds` the fallback you want for unknown condition codes (P2.A7)?
+- **Q2-A2: resolved 2026-12-02.** The bottom navigation bar is **72** everywhere. The code already used 72. On the canvas, the 26 phone nav bars went from 80 to 72, with the spacers and the snackbars above them moved to match. The design system's Navigation preview and README now say 72 too.
+- **Q2-A3: resolved 2026-12-02.** DESIGN.md §0 now says the canvas has **57** artboards (it said 28), and §6.11 lists every artboard. The canvas readme's mention of PNG exports in `.claude/docs/design/screens/` is left as is: no exports exist.
+- **Q2-A4: resolved 2026-12-02.** Unknown condition codes keep the `clouds` icon (P2.A7). New icons get added if a real need shows up.
+- **Design sources synced:** the canvas and the Atmos design system now use `rain` `#26699F`, matching DESIGN.md and `AppPalette`.
 
 Phase 1 leftovers and project inputs (answered 2026-12-02):
 - **Platform folders:** keep `linux/`, `macos/`, `windows/` and `web/` for now. Revisit later.
-- **Git identity:** repo-local `user.email` is set. `user.name` is still unset.
+- **Git identity:** repo-local `user.email` and `user.name` ("Aniket Vishal") are set.
 - **OpenWeather key:** set in `env/dev.json` and `env/prod.json`; for now both flavors use the same key.
 - **Firebase: deferred.** Slice C ships `CrashReporter` with a no-op implementation behind the abstraction. Firebase Crashlytics is plugged in when the projects exist (the Phase 1 wiring already waits for the config files).
 - **Hindi copy:** the user is a native speaker and reviews the `app_hi.arb` strings, so no "needs native review" markers are needed.
