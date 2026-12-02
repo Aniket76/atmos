@@ -2,7 +2,7 @@
 
 > Source: `project-overview.md` §15 phase 2; `DESIGN.md` §0 ("Building the theme (Phase 2, Core) → §2, §3, §4"), §3.8; `tech-stack.md`.
 > Visual reference: "Weather App — UI" canvas and the Atmos design-system artifact (links in DESIGN.md §0).
-> Status: slice A done (PR #2, follow-ups PR #3). Slice B done (PR #4). Slice C done (PR #5). Slice D done (PR #6). Slice E built 2026-12-02 on `feat/phase-2-shared-widgets`, awaiting review.
+> Status: slice A done (PR #2, follow-ups PR #3). Slice B done (PR #4). Slice C done (PR #5). Slice D done (PR #6). Slice E done (PR #7). **Phase 2 complete.**
 
 Phase 2 is large, so it ships in slices, each with its own review stop:
 
@@ -12,7 +12,7 @@ Phase 2 is large, so it ships in slices, each with its own review stop:
 | **B. Errors & DI** | `Result`, `Failure`, exceptions, `guardResult`, get_it + injectable (`register_module.dart` moves to C, see P2.B6) | **Done** (PR #4) |
 | **C. Networking & logging** | `register_module.dart`, Dio, interceptors (ApiKey → Retry → Talker → ErrorMapper), Talker `AppLogger`, `CrashReporter`, `AppBlocObserver`, global error handlers. Retrofit clients are per feature and arrive with their DTOs (Q2-C1) | **Done** (PR #5) |
 | **D. l10n scaffold** | ARB files (EN + HI), `flutter gen-l10n`, locale wiring | **Done** (PR #6) |
-| **E. Shared widgets** | `AppButton`, `AppIconButton`, `AppLoader`, `AppErrorView`, `EmptyStateView`, `OfflineBanner`, `FlavorBanner`, `SectionHeader`, `AppSnackBar`, `OptionSheet`, `ConfirmDialog`, goldens. Needs D for copy | **Built**, awaiting review |
+| **E. Shared widgets** | `AppButton`, `AppIconButton`, `AppLoader`, `AppErrorView`, `EmptyStateView`, `OfflineBanner`, `FlavorBanner`, `SectionHeader`, `AppSnackBar`, `OptionSheet`, `ConfirmDialog`, goldens. Needs D for copy | **Done** (PR #7) |
 
 ## Slice A — design foundation
 
