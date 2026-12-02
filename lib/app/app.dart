@@ -12,8 +12,9 @@ class App extends StatelessWidget {
   /// Creates the root widget for the given [config].
   const new({required this.config, super.key});
 
-  /// Validated configuration for the running flavor. Passed down explicitly
-  /// until DI owns it in Phase 2.
+  /// Validated configuration for the running flavor. `bootstrap.dart` passes
+  /// the same instance it registered in DI, because widgets don't resolve
+  /// from `getIt` outside `BlocProvider`.
   final AppConfig config;
 
   @override

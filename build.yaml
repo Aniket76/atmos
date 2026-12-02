@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      freezed:
+        options:
+          # Unions are read with Dart 3 exhaustive `switch` (CLAUDE.md →
+          # "Error handling"), so the legacy when/map helpers aren't generated.
+          map: false
+          when: false

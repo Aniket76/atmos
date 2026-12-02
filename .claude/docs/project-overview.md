@@ -1,7 +1,7 @@
 # Weather App (Flutter Demo): Project Overview
  
 > Companion to `tech-stack.md`. That file covers packages and tools. This file covers **everything else**: purpose, features, screens, flows, domain, data, flavors, structure and build phases.
-> Status: v1 plan. Last updated 2026-11-30.
+> Status: v1 plan. Last updated 2026-12-02 (per-feature Retrofit clients, `specs/phase-2-core.md` Q2-C1).
  
 ---
  
@@ -208,18 +208,20 @@ Main shell (AutoTabsRouter) ←────────────────�
  
 ## 11. Data layer
  
-### Remote: Retrofit `OpenWeatherApi`
-| Endpoint | Purpose |
-|---|---|
-| `GET /data/2.5/weather` | Current weather |
-| `GET /data/2.5/forecast` | 5-day / 3-hour forecast |
-| `GET /data/2.5/air_pollution` | Air quality |
-| `GET /geo/1.0/direct` | City search |
-| `GET /geo/1.0/reverse` | Coordinates → city |
+### Remote: Retrofit clients (one per feature, sharing core's `Dio`)
+| Endpoint | Purpose | Client |
+|---|---|---|
+| `GET /data/2.5/weather` | Current weather | `WeatherApi` (weather) |
+| `GET /data/2.5/forecast` | 5-day / 3-hour forecast | `WeatherApi` (weather) |
+| `GET /data/2.5/air_pollution` | Air quality | `WeatherApi` (weather) |
+| `GET /geo/1.0/direct` | City search | `GeocodingApi` (location) |
+| `GET /geo/1.0/reverse` | Coordinates → city | `GeocodingApi` (location) |
+
+Each client lives in its feature's `data/datasources/`, with its DTOs in that feature's `data/models/`, so core never imports feature code. Search uses geocoding through location's domain contract (`GeocodingRepository`), not its data layer.
  
 **Interceptor order:** ApiKey (adds `appid`, `units=metric`) → Retry (dio_smart_retry) → Talker logger → ErrorMapper
  
-**Chain:** `OpenWeatherApi` → `RemoteDataSource` (DioException → typed exceptions) → `RepositoryImpl` (exceptions → `Result<T>` with `Failure`)
+**Chain:** feature Retrofit client (`WeatherApi`, `GeocodingApi`) → `RemoteDataSource` (DioException → typed exceptions) → `RepositoryImpl` (exceptions → `Result<T>` with `Failure`)
  
 ### Local: Drift `AppDatabase`
 | Table | Columns | Since |
@@ -276,7 +278,7 @@ weather_app/
 │   ├── core/
 │   │   ├── config/      env.dart, flavor.dart, app_config.dart
 │   │   ├── di/          injection.dart, register_module.dart
-│   │   ├── network/     api/open_weather_api.dart, interceptors/, network_info.dart
+│   │   ├── network/     interceptors/, network_info.dart   (Dio only; Retrofit clients live in features)
 │   │   ├── error/       exceptions.dart, failures.dart, result.dart
 │   │   ├── storage/     database/app_database.dart (+ tables/, migrations/), preferences/
 │   │   ├── location/    location_service.dart
@@ -287,8 +289,8 @@ weather_app/
 │   │   └── widgets/     app_loader, app_error_view, empty_state_view, offline_banner, flavor_banner
 │   └── features/
 │       ├── onboarding/  data/ domain/ presentation/
-│       ├── location/    data/ domain/
-│       ├── weather/     data/ domain/ presentation/  (home_page, city_weather_page, day_detail_page, widgets/)
+│       ├── location/    data/ domain/  (GeocodingApi, GeocodingRepository)
+│       ├── weather/     data/ domain/ presentation/  (WeatherApi, home_page, city_weather_page, day_detail_page, widgets/)
 │       ├── search/      data/ domain/ presentation/
 │       ├── favorites/   data/ domain/ presentation/
 │       ├── settings/    data/ domain/ presentation/
@@ -303,7 +305,7 @@ weather_app/
 ```
 features/<feature>/
 ├── data/
-│   ├── datasources/     <feature>_remote_data_source.dart, <feature>_local_data_source.dart
+│   ├── datasources/     <feature>_api.dart (Retrofit), <feature>_remote_data_source.dart, <feature>_local_data_source.dart
 │   ├── models/          *_dto.dart (freezed + json_serializable)
 │   ├── mappers/         dto ↔ entity
 │   └── repositories/    <feature>_repository_impl.dart
