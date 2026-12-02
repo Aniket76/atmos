@@ -489,12 +489,14 @@ Plain, calm, short. Sentence case everywhere (no Title Case Buttons). Numbers be
 | `searchHint` | Search for a city | शहर खोजें |
 | `recentSearches` | Recent searches | हाल की खोजें |
 | `clearAll` | Clear all | सब हटाएँ |
-| `favoritesCount` | {count} of 10 | 10 में से {count} |
+| `favoritesCount` | {count} of {max} | {max} में से {count} |
 | `cityRemoved` | {city} removed | {city} हटाया गया |
 | `undo` | Undo | वापस लें |
 | `units` / `theme` / `language` | Units / Theme / Language | इकाइयाँ / थीम / भाषा |
 | `homeCity` | Home city | मुख्य शहर |
  
+The full key list, with a description per key, is `lib/core/l10n/arb/app_en.arb`; §8.3 copy uses `error<Failure>Title` / `error<Failure>Body` keys (`errorGeneric*` for `ServerFailure` and `UnknownFailure`).
+
 Condition labels (D3) come from ARB keys per OpenWeather code group: `condClear`, `condPartlyCloudy`, `condCloudy`, `condDrizzle`, `condRain`, `condHeavyRain`, `condThunderstorm`, `condSnow`, `condMist`, `condHaze`, `condFog`, `condDust`, `condSmoke`.
  
 ### 8.3 Failure → copy
@@ -541,3 +543,4 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
 - **v1.1 (2026-12-01):** Phase 2 design foundation implemented. Added the `rain` token to §3.1 (it was already on the canvas and in §5.2) and darkened light `rain` from `#2F78B5` to `#26699F` so the caption on the current hourly tile (`primary-container`) passes 4.5:1, `AppShadows` and `context.shadows`, the extra ColorScheme slots in §4.2, and the real §4.1 file list.
 - **v1.2 (2026-12-02):** Bottom navigation bar confirmed at 72 (canvas and design system updated from 80 to match; snackbars above it sit 16 px higher at 88). Canvas and design-system `rain` updated to `#26699F`. Artboard count corrected to 57, and §6.11 now lists every artboard.
  
+- **v1.3 (2026-12-02):** Phase 2 l10n scaffold. `favoritesCount` takes the limit as a `{max}` placeholder instead of a literal 10, so D6 has one source. §8.2 points to `app_en.arb` for the full key list and names the §8.3 keys.
