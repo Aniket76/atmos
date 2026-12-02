@@ -2,7 +2,7 @@
 
 A production-grade Flutter weather app built on the [OpenWeather](https://openweathermap.org/api) free APIs. It doubles as a **reference template for future Flutter projects**: each feature exists to demonstrate a reusable pattern.
 
-> **Status:** Phase 1 (project setup) done: flavors, env config, locked packages, lints and folder skeleton. No features yet. Features below are the v1 plan. Progress per phase is tracked in [`specs/`](specs/).
+> **Status:** Phase 1 (project setup) done. Phase 2 slice A (Atmos design foundation: tokens, bundled fonts, light/dark theme, weather icons) done. No features yet. Features below are the v1 plan. Progress per phase is tracked in [`specs/`](specs/).
 
 ## Planned features
 

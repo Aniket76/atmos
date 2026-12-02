@@ -1,0 +1,31 @@
+import 'package:flutter/widgets.dart';
+
+/// Atmos motion tokens (DESIGN.md §3.9): durations and their paired curves.
+abstract final class AppDurations {
+  /// 120 ms: press states, star toggle. Pair with [fastCurve].
+  static const Duration fast = Duration(milliseconds: 120);
+
+  /// 220 ms: theme and units cross-fade, sheet open. Pair with [baseCurve].
+  static const Duration base = Duration(milliseconds: 220);
+
+  /// 360 ms: hero tint change, page transitions. Pair with [slowCurve].
+  static const Duration slow = Duration(milliseconds: 360);
+
+  /// Curve for [fast].
+  static const Curve fastCurve = Curves.easeOut;
+
+  /// Curve for [base].
+  static const Curve baseCurve = Curves.easeOutCubic;
+
+  /// Curve for [slow].
+  static const Curve slowCurve = Curves.easeInOutCubic;
+
+  /// Returns [duration], or [Duration.zero] when the user has asked the
+  /// platform to reduce motion (`MediaQuery.disableAnimations`).
+  ///
+  /// Use this for every explicit animation so reduce-motion is respected in
+  /// one place rather than checked ad hoc in widgets.
+  static Duration resolve(BuildContext context, Duration duration) {
+    return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+  }
+}
