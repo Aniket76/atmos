@@ -2,6 +2,9 @@
     <!-- The template only declares INTERNET in the debug/profile manifests;
          release builds need it too. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Coarse only: weather needs the city, not the street, and Android then
+         asks for approximate location (LocationService uses low accuracy). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:label="@string/app_name"
