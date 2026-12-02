@@ -15,16 +15,14 @@ final GetIt getIt = GetIt.instance;
 ///
 /// [config] is registered by hand because it is built at runtime from the
 /// dart-defines; the annotated classes are then registered by the generated
-/// `init`, filtered to the flavor's injectable environment. Async so later
-/// `@preResolve` registrations (SharedPreferences, the database) don't change
-/// this signature.
+/// `init`, filtered to the flavor's injectable environment. It completes once
+/// the `@preResolve` registrations (saved preferences) are loaded.
 // AppConfig is registered by hand above `init`, so the generator needn't warn
 // that nothing annotated provides it.
 @InjectableInit(ignoreUnregisteredTypes: [AppConfig])
 Future<void> configureDependencies(AppConfig config) async {
-  getIt
-    ..registerSingleton<AppConfig>(config)
-    ..init(environment: environmentFor(config.flavor));
+  getIt.registerSingleton<AppConfig>(config);
+  await getIt.init(environment: environmentFor(config.flavor));
 }
 
 /// The injectable environment for [flavor]. Annotate flavor-specific
