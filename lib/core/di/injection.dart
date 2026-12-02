@@ -18,7 +18,9 @@ final GetIt getIt = GetIt.instance;
 /// `init`, filtered to the flavor's injectable environment. Async so later
 /// `@preResolve` registrations (SharedPreferences, the database) don't change
 /// this signature.
-@InjectableInit()
+// AppConfig is registered by hand above `init`, so the generator needn't warn
+// that nothing annotated provides it.
+@InjectableInit(ignoreUnregisteredTypes: [AppConfig])
 Future<void> configureDependencies(AppConfig config) async {
   getIt
     ..registerSingleton<AppConfig>(config)
