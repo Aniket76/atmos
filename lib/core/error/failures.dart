@@ -6,7 +6,7 @@ part 'failures.freezed.dart';
 ///
 /// Repositories return these inside `Err`; Blocs and widgets read them with an
 /// exhaustive `switch`, so adding a case is a compile error everywhere it must
-/// be handled. The copy for each case lives in `AppErrorView`
+/// be handled. The copy for each case lives in `FailureCopy`
 /// (DESIGN.md §8.3).
 @freezed
 sealed class Failure with _$Failure {

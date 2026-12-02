@@ -27,14 +27,24 @@ import 'package:weather_app/core/network/network_info.dart';
 import 'package:weather_app/core/storage/database/app_database.dart';
 import 'package:weather_app/core/storage/preferences/preference_key.dart';
 import 'package:weather_app/core/storage/preferences/preferences_store.dart';
+import 'package:weather_app/features/location/data/repositories/location_repository_impl.dart';
+import 'package:weather_app/features/location/domain/entities/city.dart';
+import 'package:weather_app/features/location/domain/repositories/location_repository.dart';
+import 'package:weather_app/features/location/domain/usecases/open_app_settings_use_case.dart';
+import 'package:weather_app/features/location/domain/usecases/open_location_settings_use_case.dart';
+import 'package:weather_app/features/location/domain/usecases/request_location_permission_use_case.dart';
 import 'package:weather_app/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:weather_app/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:weather_app/features/onboarding/domain/usecases/complete_onboarding_use_case.dart';
 import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart';
+import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:weather_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:weather_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:weather_app/features/settings/domain/usecases/get_settings_use_case.dart';
+import 'package:weather_app/features/settings/domain/usecases/set_home_city_use_case.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
 
 import '../../helpers/fake_path_provider.dart';
@@ -240,6 +250,72 @@ void main() {
     test('maps each flavor to the injectable environment of the same name', () {
       expect(environmentFor(Flavor.dev), Environment.dev);
       expect(environmentFor(Flavor.prod), Environment.prod);
+    });
+  });
+
+  group('F2 onboarding dependencies', () {
+    test(
+      'resolve the onboarding use cases and the location repository',
+      () async {
+        await configureDependencies(configFor(Flavor.dev));
+
+        expect(
+          getIt<RequestLocationPermission>(),
+          isA<RequestLocationPermission>(),
+        );
+        expect(getIt<CompleteOnboarding>(), isA<CompleteOnboarding>());
+        expect(getIt<SetHomeCity>(), isA<SetHomeCity>());
+        expect(getIt<OpenAppSettings>(), isA<OpenAppSettings>());
+        expect(getIt<OpenLocationSettings>(), isA<OpenLocationSettings>());
+        expect(getIt<LocationRepository>(), isA<LocationRepositoryImpl>());
+        expect(getIt<LocationRepository>(), same(getIt<LocationRepository>()));
+      },
+    );
+
+    test('build a new OnboardingCubit each time, starting idle', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      final first = getIt<OnboardingCubit>();
+      final second = getIt<OnboardingCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.state, const OnboardingState.idle());
+    });
+
+    test('save the home city through SetHomeCity', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      final result = await getIt<SetHomeCity>()(
+        const City(
+          name: 'Pune',
+          state: 'Maharashtra',
+          country: 'IN',
+          lat: 18.52,
+          lon: 73.86,
+        ),
+      );
+
+      expect(result, const Result<void>.success(null));
+      expect(
+        getIt<PreferencesStore>().getString(PreferenceKey.homeCity),
+        '{"name":"Pune","country":"IN","lat":18.52,"lon":73.86,'
+        '"state":"Maharashtra"}',
+      );
+    });
+
+    test('mark onboarding complete through CompleteOnboarding', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(
+        await getIt<CompleteOnboarding>()(),
+        const Result<void>.success(null),
+      );
+      expect(
+        await getIt<GetOnboardingStatus>()(),
+        const Result<bool>.success(true),
+      );
     });
   });
 }

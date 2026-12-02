@@ -5,8 +5,9 @@ import 'package:weather_app/app/theme/tokens/app_palette.dart';
 /// The eight condition hero tints (DESIGN.md §3.2). Read via
 /// `context.conditions`.
 ///
-/// Use only on the hero card, the Day summary header and favourite icon
-/// wells. Never tint whole screens, app bars or nav bars.
+/// Use only on the hero card, the Day summary header, favourite icon wells
+/// and the onboarding illustration. Never tint whole screens, app bars or nav
+/// bars.
 @immutable
 class ConditionColors extends ThemeExtension<ConditionColors> {
   /// Creates a full set of tints. Use [light] or [dark] instead of building

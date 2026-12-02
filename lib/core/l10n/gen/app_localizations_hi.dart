@@ -30,6 +30,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onboardingSearchInstead => 'इसके बजाय शहर खोजें';
 
   @override
+  String get onboardingBody =>
+      'अपनी मौजूदा जगह का पूर्वानुमान देखने के लिए लोकेशन की अनुमति दें। आप चाहें तो कभी भी कोई और शहर खोज सकते हैं।';
+
+  @override
+  String get onboardingPrivacyNote =>
+      'मौसम लाने के लिए आपकी लोकेशन सिर्फ़ निर्देशांक के रूप में OpenWeather को भेजी जाती है।';
+
+  @override
   String feelsLike({required String temp}) {
     return 'महसूस होता है $temp';
   }

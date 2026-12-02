@@ -3,27 +3,32 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:weather_app/core/error/exceptions.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/storage/preferences/preference_key.dart';
 import 'package:weather_app/core/storage/preferences/preferences_store.dart';
+import 'package:weather_app/features/location/domain/entities/city.dart';
 import 'package:weather_app/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:weather_app/features/settings/domain/entities/app_language.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:weather_app/features/settings/domain/entities/units.dart';
 
+import '../../../../helpers/failing_preferences.dart';
+
 class _MockAppLogger extends Mock implements AppLogger;
 
 void main() {
   late _MockAppLogger logger;
 
-  // Built the same way as RegisterModule.preferences, on [saved] values.
-  Future<SettingsLocalDataSource> dataSourceWith(
-    Map<String, Object> saved,
+  late PreferencesStore store;
+
+  // Built the same way as RegisterModule.preferences, on [platform].
+  Future<SettingsLocalDataSource> dataSourceOn(
+    SharedPreferencesAsyncPlatform platform,
   ) async {
-    SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData(saved);
-    final store = PreferencesStore(
+    SharedPreferencesAsyncPlatform.instance = platform;
+    store = PreferencesStore(
       await SharedPreferencesWithCache.create(
         cacheOptions: SharedPreferencesWithCacheOptions(
           allowList: PreferenceKey.allowList,
@@ -32,6 +37,10 @@ void main() {
     );
     return SettingsLocalDataSource(store, logger);
   }
+
+  // A fresh store on [saved] values.
+  Future<SettingsLocalDataSource> dataSourceWith(Map<String, Object> saved) =>
+      dataSourceOn(InMemorySharedPreferencesAsync.withData(saved));
 
   setUp(() => logger = _MockAppLogger());
 
@@ -117,6 +126,37 @@ void main() {
       dataSource.read();
 
       verifyNever(() => logger.warning(any()));
+    });
+
+    group('writeHomeCity', () {
+      const pune = City(
+        name: 'Pune',
+        state: 'Maharashtra',
+        country: 'IN',
+        lat: 18.52,
+        lon: 73.86,
+      );
+
+      test('saves the city as JSON under homeCity', () async {
+        final dataSource = await dataSourceWith({});
+
+        await dataSource.writeHomeCity(pune);
+
+        expect(
+          store.getString(PreferenceKey.homeCity),
+          '{"name":"Pune","country":"IN","lat":18.52,"lon":73.86,'
+          '"state":"Maharashtra"}',
+        );
+      });
+
+      test('throws a CacheException when the write fails', () async {
+        final dataSource = await dataSourceOn(FailingPreferences());
+
+        await expectLater(
+          dataSource.writeHomeCity(pune),
+          throwsA(isA<CacheException>()),
+        );
+      });
     });
   });
 }

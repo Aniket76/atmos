@@ -7,8 +7,10 @@ import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_s
 
 /// Sends a first-time user to onboarding before the main shell.
 ///
-/// Uses `redirectUntil`, so the navigation to the shell stays pending and
-/// carries on once F2 marks onboarding complete.
+/// Uses `redirectUntil`, so the navigation to the shell stays pending. The
+/// onboarding page calls its `onComplete` (this resolver's `next`) once
+/// onboarding is finished; auto_route then removes `OnboardingRoute` and the
+/// navigation to the shell carries on.
 @lazySingleton
 class OnboardingGuard extends AutoRouteGuard {
   /// Creates the guard, which asks [_getOnboardingStatus].
@@ -26,14 +28,14 @@ class OnboardingGuard extends AutoRouteGuard {
       case Success(value: true):
         resolver.next();
       case Success(value: false):
-        resolver.redirectUntil(const OnboardingRoute());
+        resolver.redirectUntil(OnboardingRoute(onComplete: resolver.next));
       case Err(:final failure):
         // Onboarding is harmless to repeat; skipping it could leave the user
         // with no location source.
         _logger.warning(
           'Onboarding status unavailable ($failure); showing onboarding',
         );
-        resolver.redirectUntil(const OnboardingRoute());
+        resolver.redirectUntil(OnboardingRoute(onComplete: resolver.next));
     }
   }
 }

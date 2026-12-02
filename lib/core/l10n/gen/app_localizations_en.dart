@@ -30,6 +30,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSearchInstead => 'Search a city instead';
 
   @override
+  String get onboardingBody =>
+      'Allow location access to see the forecast for your current spot. You can always search for any city instead.';
+
+  @override
+  String get onboardingPrivacyNote =>
+      'Your location is only sent to OpenWeather as coordinates to fetch weather.';
+
+  @override
   String feelsLike({required String temp}) {
     return 'Feels like $temp';
   }

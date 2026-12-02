@@ -7,7 +7,7 @@ import 'package:weather_app/features/onboarding/domain/repositories/onboarding_r
 /// [OnboardingRepository] backed by SharedPreferences.
 @LazySingleton(as: OnboardingRepository)
 class OnboardingRepositoryImpl implements OnboardingRepository {
-  /// Creates a repository that reads from [_local].
+  /// Creates a repository on [_local].
   new(this._local);
 
   final OnboardingLocalDataSource _local;
@@ -15,4 +15,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   @override
   Future<Result<bool>> isCompleted() =>
       guardResult(() async => _local.isCompleted());
+
+  @override
+  Future<Result<void>> complete() => guardResult(_local.complete);
 }

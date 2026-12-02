@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,8 @@ import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/widgets/flavor_banner.dart';
 import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart';
+import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:weather_app/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:weather_app/features/settings/domain/entities/app_language.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
@@ -32,6 +35,9 @@ import '../helpers/pump_app.dart';
 class _MockGetOnboardingStatus extends Mock implements GetOnboardingStatus;
 
 class _MockAppLogger extends Mock implements AppLogger;
+
+class _MockOnboardingCubit extends MockCubit<OnboardingState>
+    implements OnboardingCubit;
 
 /// Lets a test change the settings the way Phase 4's update methods will,
 /// without adding a test-only API to the real cubit.
@@ -46,8 +52,18 @@ void main() {
   late FakeNativeSplash splash;
   late AppRouter router;
   late _TestAppSettingsCubit cubit;
+  late _MockOnboardingCubit onboardingCubit;
+  late StreamController<OnboardingState> onboardingStates;
 
   setUp(() {
+    onboardingCubit = _MockOnboardingCubit();
+    onboardingStates = StreamController<OnboardingState>.broadcast();
+    whenListen(
+      onboardingCubit,
+      onboardingStates.stream,
+      initialState: const OnboardingState.idle(),
+    );
+    getIt.registerFactory<OnboardingCubit>(() => onboardingCubit);
     getOnboardingStatus = _MockGetOnboardingStatus();
     splash = FakeNativeSplash();
     router = AppRouter(OnboardingGuard(getOnboardingStatus, _MockAppLogger()));
@@ -59,6 +75,7 @@ void main() {
   // very_good test runs every file in one isolate, so getIt must be empty
   // again for the next file.
   tearDown(() async {
+    await onboardingStates.close();
     router.dispose();
     await getIt.reset();
   });
@@ -288,6 +305,23 @@ void main() {
 
       expect(find.byType(OnboardingPage), findsOneWidget);
     });
+
+    testWidgets('shows the main shell and removes onboarding when onboarding '
+        'completes', (tester) async {
+      await pumpApp(tester, status: () => const Result<bool>.success(false));
+      await tester.pumpAndSettle();
+      expect(find.byType(OnboardingPage), findsOneWidget);
+
+      onboardingStates.add(const OnboardingState.completed());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MainShellPage), findsOneWidget);
+      expect(find.byType(OnboardingPage), findsNothing);
+      expect(
+        router.stack.map((page) => page.name),
+        isNot(contains(OnboardingRoute.name)),
+      );
+    });
   });
 
   group('App native splash', () {
@@ -312,7 +346,7 @@ void main() {
       await pumpApp(tester);
       await tester.pumpAndSettle();
 
-      unawaited(router.push(const OnboardingRoute()));
+      unawaited(router.push(OnboardingRoute(onComplete: () {})));
       await tester.pumpAndSettle();
 
       expect(find.byType(OnboardingPage), findsOneWidget);
