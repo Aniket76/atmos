@@ -72,7 +72,7 @@ Clean Architecture, feature-first. Each feature: `data/ domain/ presentation/` (
 - Repositories: abstract contracts returning `Future<Result<T>>` or `Stream<T>`.
 - Use cases: **one class per action**, one public `call()` method, `@injectable`. Pure logic like `ForecastAggregator` (D5) lives here with 100% test coverage.
 **Data**
-- Chain: Retrofit `OpenWeatherApi` → `RemoteDataSource` (catches `DioException`, throws typed exceptions from `core/error/exceptions.dart`) → `RepositoryImpl` (catches exceptions, returns `Result` with a sealed `Failure`). Nothing above the repository sees an exception or a DTO.
+- Chain: the feature's Retrofit client (`WeatherApi`, `GeocodingApi`, in `data/datasources/`, sharing core's `Dio`) → `RemoteDataSource` (catches `DioException`, throws typed exceptions from `core/error/exceptions.dart`) → `RepositoryImpl` (catches exceptions, returns `Result` with a sealed `Failure`). Nothing above the repository sees an exception or a DTO.
 - DTOs: freezed + json_serializable in `models/`, with explicit mappers in `mappers/`. Never pass DTOs to presentation.
 - Interceptor order is fixed: ApiKey (`appid`, `units=metric`) → Retry → Talker logger → ErrorMapper.
 - Local data: Drift `AppDatabase` (cache, favorites, recents) and SharedPreferences (settings, onboarding flag, home city). Only data sources touch these.
@@ -134,7 +134,7 @@ Pyramid: unit → bloc → widget → golden → integration. Tests mirror `lib/
 ## Code style
  
 - Lints: `very_good_analysis`. Zero warnings; don't add `// ignore:` without a comment explaining why.
-- Files `snake_case.dart`, one public class per file (freezed unions excepted). Suffixes: `_page`, `_view`, `_bloc`, `_cubit`, `_state`, `_event`, `_dto`, `_mapper`, `_repository`, `_repository_impl`, `_data_source`, `_use_case` (class names drop the suffix: `FetchWeather`).
+- Files `snake_case.dart`, one public class per file (freezed unions excepted). Suffixes: `_page`, `_view`, `_bloc`, `_cubit`, `_state`, `_event`, `_dto`, `_mapper`, `_repository`, `_repository_impl`, `_data_source`, `_api`, `_use_case` (class names drop the suffix: `FetchWeather`).
 - Public APIs get short `///` doc comments. Explain *why* in comments, not *what*.
 - Logging through Talker (`AppLogger`) only; no `print`/`debugPrint`. Crashes go through the `CrashReporter` abstraction, never Crashlytics directly.
 - Device/platform access only through abstractions: `NetworkInfo`, `LocationService`, `CrashReporter`.
