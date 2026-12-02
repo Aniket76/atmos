@@ -17,6 +17,7 @@ Locked: 2026-11-30. Purpose: reference template for all future Flutter projects.
 - Models: freezed everywhere (DTOs, entities, Bloc states/events)
 - Fonts bundled as assets; own SVG weather icon set mapped from condition codes
 - Abstractions: `NetworkInfo` (connectivity), `CrashReporter` (Crashlytics), `LocationService` (geolocator)
+
 ## dependencies
 | Area | Packages |
 |---|---|
@@ -41,6 +42,7 @@ Locked: 2026-11-30. Purpose: reference template for all future Flutter projects.
 ## Global CLI tools
 - very_good_cli: coverage threshold and optimized test runs in CI
 - FlutterFire CLI: per-flavor Firebase config
+
 ## Explicitly not using (and why)
 - go_router: chose auto_route
 - equatable: freezed everywhere

@@ -68,6 +68,7 @@ Token names are kebab-case here and camelCase in Dart (`surface-2` → `surface2
 | `primary-container` | `#D6E8F5` | `#163A52` | Selected chip, selected nav indicator, star (favourite on) background |
 | `on-primary-container` | `#0B3550` | `#D6E8F5` | Text on `primary-container` |
 | `sun` | `#F2A93B` | `#F5B955` | Sun glyph, favourite star fill. **Never for text.** |
+| `rain` | `#26699F` | `#7CC0EC` | Chance-of-rain text and drop icon. Light is ≥ 4.5:1 on `bg`, `surface`, `surface-2` and `primary-container` (4.64:1) |
 | `success` | `#2E7D4F` | `#6FCF97` | Positive status text |
 | `warning` | `#9A5B00` | `#F2B45A` | Stale data label, caution text |
 | `danger` | `#B3261E` | `#F2938C` | Error text, delete swipe background (with `on-danger`) |
@@ -221,19 +222,24 @@ Implement with a single `AppBreakpoints` helper + `LayoutBuilder`; never branch 
 ```
 app/theme/
 ├── app_theme.dart                 # AppTheme.light() / AppTheme.dark() → ThemeData
+├── font_licenses.dart             # registerFontLicenses(): OFL of bundled fonts → LicenseRegistry
 ├── tokens/
 │   ├── app_palette.dart           # raw hex constants (private to theme)
 │   ├── app_spacing.dart           # AppSpacing.s1 … s12 (double)
 │   ├── app_radius.dart            # AppRadius.sm … full (+ BorderRadius helpers)
-│   ├── app_durations.dart         # AppDurations.fast/base/slow
-│   ├── app_breakpoints.dart       # compact/medium/expanded + helper
+│   ├── app_durations.dart         # AppDurations.fast/base/slow + curves + resolve() for reduce-motion
+│   ├── app_breakpoints.dart       # WindowSizeClass compact/medium/expanded + helpers
 │   └── app_typography.dart        # AppTextStyles + buildTextTheme(ColorScheme)
 └── extensions/
     ├── app_colors.dart            # ThemeExtension<AppColors> (base tokens not in ColorScheme)
+    ├── app_shadows.dart           # ThemeExtension<AppShadows> (§3.7: float, sheet)
+    ├── condition_tint.dart        # ConditionTint + ConditionTintKey
     ├── condition_colors.dart      # ThemeExtension<ConditionColors> (§3.2)
     ├── aqi_colors.dart            # ThemeExtension<AqiColors> (§3.3)
-    └── context_theme_x.dart       # extension on BuildContext: context.colors, context.text, context.condition
+    └── context_theme_x.dart       # context.colors / conditions / aqi / shadows / text
 ```
+
+Fonts are bundled as static instances (400/500/600/700) in `assets/fonts/`; Anek ships upstream only as a variable font, so it was instanced at `wdth` 100. Font family names and asset paths come from flutter_gen (`FontFamily.*`, `Assets.*` in `lib/gen/`).
  
 ### 4.2 ColorScheme mapping (Material 3)
  
@@ -252,7 +258,9 @@ app/theme/
 | `error` / `onError` | `danger` / `on-danger` |
 | `scrim` | `scrim` |
  
-Everything else (`sun`, `warning`, `success`, `ink-faint`, `offline`, `dev-ribbon`) lives in `AppColors`.
+Also mapped, so Material defaults stay on-palette: `secondary*` = `primary*` (Atmos has one accent), `surfaceContainerLow` = `surface`, `surfaceContainerHighest` = `surface-3`, `inverseSurface` / `onInverseSurface` = `ink` / `bg`, `inversePrimary` = the other theme's `primary` (snackbar action), `surfaceTint` = transparent (flat).
+
+Everything else (`sun`, `rain`, `warning`, `success`, `ink-faint`, `offline`, `dev-ribbon`) lives in `AppColors`.
  
 ### 4.3 ThemeExtension shape
  
@@ -272,9 +280,9 @@ class ConditionTint {
 enum ConditionTintKey { clearDay, clearNight, clouds, rain, drizzle, thunder, snow, atmosphere }
  
 class ConditionColors extends ThemeExtension<ConditionColors> {
-  const ConditionColors(this.tints);
-  final Map<ConditionTintKey, ConditionTint> tints;
-  ConditionTint of(ConditionTintKey key) => tints[key]!;
+  // One named field per key (clearDay … atmosphere), so instances are const
+  // and `of` is an exhaustive switch rather than a map lookup with `!`.
+  ConditionTint of(ConditionTintKey key) => switch (key) { … };
   // copyWith + lerp (lerp each tint) …
 }
  
@@ -282,9 +290,12 @@ extension ContextThemeX on BuildContext {
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
   ConditionColors get conditions => Theme.of(this).extension<ConditionColors>()!;
   AqiColors get aqi => Theme.of(this).extension<AqiColors>()!;
+  AppShadows get shadows => Theme.of(this).extension<AppShadows>()!;
   TextTheme get text => Theme.of(this).textTheme;
 }
 ```
+
+`AqiColors` exposes `backgroundFor(index)` / `foregroundFor(index)` for AQI 1–5 (throws outside that range). Each extension has `static const light` / `dark` instances.
  
 Component themes to set in `AppTheme` (so widgets stay token-free): `filledButtonTheme`, `outlinedButtonTheme`, `textButtonTheme` (StadiumBorder, min size 48, `label` style), `cardTheme` (surface, `radius-lg`, 1 dp border, elevation 0), `navigationBarTheme` (surface, indicator `primary-container`, height 72), `navigationRailTheme`, `bottomSheetTheme` (surface, `radius-xl` top, drag handle on), `dialogTheme` (`radius-lg`), `snackBarTheme` (floating, `radius-md`, inverse surface = `ink` bg / `bg` text), `inputDecorationTheme` (filled `surface-2`, `radius-full`, no border, focus ring 2 dp `primary`), `listTileTheme` (min height 56, `title` / `body` styles), `switchTheme`, `radioTheme`, `dividerTheme` (`border`, 1 dp), `progressIndicatorTheme`, `appBarTheme` (bg `bg`, no scroll-under tint, `title-lg`).
  
@@ -321,7 +332,7 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
 |---|---|
 | `WeatherView` | The shared body for Home and City weather. Inputs: `WeatherBundle`, `UnitSystem`, `onRefresh`, `onDayTap`, `layout` (compact/expanded). `RefreshIndicator` + `CustomScrollView`. Order: Hero → Hourly → AQI → Details → 5-day → "Last updated" footer. Expanded layout: two panes (§3.10). |
 | `WeatherHeroCard` | `radius-xl`, condition `container` bg, padding `space-5`. Row 1: location pin 18 + city name (`headline`, max 2 lines) + `caption` country/date. Row 2: `temp-hero` value + unit superscript (`title-lg`) left, 96 weather icon right. Row 3: condition label (`title`), then one `body` line "Feels like 30° · H 31° · L 21°". All text `on-container` / `on-container-muted`. Semantics: single merged label "Pune, 28 degrees, partly cloudy, feels like 30, high 31, low 21". Stale: a `caption` pill "Updated 25 min ago" in `warning`-on-container style top-right. |
-| `HourlyForecastStrip` | Card (`radius-lg`). `SectionHeader` "Next 24 hours". Horizontal `ListView`, 8 `HourlyTile`s (6 visible on a phone). Tile: 52 wide, column: time (`caption`, `ink-muted`; first = "Now"), 32 icon, temp (`title`, tabular), rain chance (`caption`, rain-blue `#2F78B5` light / `#7CC0EC` dark; hidden if < 10 %). Current tile has `primary-container` background, `radius-md`. |
+| `HourlyForecastStrip` | Card (`radius-lg`). `SectionHeader` "Next 24 hours". Horizontal `ListView`, 8 `HourlyTile`s (6 visible on a phone). Tile: 52 wide, column: time (`caption`, `ink-muted`; first = "Now"), 32 icon, temp (`title`, tabular), rain chance (`caption`, rain-blue `#26699F` light / `#7CC0EC` dark; hidden if < 10 %). Current tile has `primary-container` background, `radius-md`. |
 | `DailyForecastList` | Card (`radius-lg`). `SectionHeader` "5-day forecast". 5 `DailyForecastRow`s separated by `border` dividers. Row (min height 56, tappable → Day detail, chevron 20): day name (`title`, 64 wide; "Today"), 28 icon, rain chance caption, **temperature range bar** (min temp `body` muted – bar – max temp `title`). Range bar: 4 high, `radius-full`, track `surface-2`, fill from day min to day max positioned within the 5-day overall range, single `primary` fill (no hue ramp — keep it calm). |
 | `WeatherDetailsGrid` | `SectionHeader` "Details". 2-column grid (compact) / 3-column (expanded) of `DetailTile`s, gap `space-3`. Tile: `surface` card `radius-md`, padding `space-4`, icon 20 `ink-muted` + `caption` label, value Anek 24/30 semibold (tabular), optional `caption` sub-value. Tiles: Humidity, Wind (value + direction arrow rotated by `windDeg` + compass label "NW"), Pressure, Visibility, Cloud cover, Sunrise / Sunset (one wide tile spanning 2 columns with a small sun-arc). |
 | `AirQualityCard` | Card (`radius-lg`). Header row: "Air quality" `title` + AQI pill (AQI colour bg, number + label). 5-segment scale bar (each segment an AQI colour, the active one 12 tall vs 6). Pollutant row: PM2.5, PM10, O₃, NO₂ in 4 columns: `caption` name, `title` value (tabular), `caption` "µg/m³". |
@@ -520,4 +531,5 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
  
 ## 11. Changelog
 - **v1 (2026-11-30):** initial Atmos foundations, components and all v1 screens.
+- **v1.1 (2026-12-01):** Phase 2 design foundation implemented. Added the `rain` token to §3.1 (it was already on the canvas and in §5.2) and darkened light `rain` from `#2F78B5` to `#26699F` so the caption on the current hourly tile (`primary-container`) passes 4.5:1, `AppShadows` and `context.shadows`, the extra ColorScheme slots in §4.2, and the real §4.1 file list.
  
