@@ -23,7 +23,7 @@ void main() {
   late _MockAppLogger logger;
   late OnboardingGuard guard;
 
-  setUpAll(() => registerFallbackValue(const OnboardingRoute()));
+  setUpAll(() => registerFallbackValue(OnboardingRoute(onComplete: () {})));
 
   setUp(() {
     resolver = _MockNavigationResolver();
@@ -46,30 +46,39 @@ void main() {
       verifyNever(() => resolver.redirectUntil(any()));
     });
 
-    test('redirects until onboarding when it is not completed', () async {
+    OnboardingRoute redirectedRoute() =>
+        verify(() => resolver.redirectUntil(captureAny())).captured.single
+            as OnboardingRoute;
+
+    test('redirects until onboarding, which resumes the navigation when it '
+        'completes', () async {
       givenStatus(const Result<bool>.success(false));
 
       await guard.onNavigation(resolver, router);
 
-      verify(() => resolver.redirectUntil(any(that: isA<OnboardingRoute>())))
-          .called(1);
+      final route = redirectedRoute();
       verifyNever(() => resolver.next(any()));
       verifyNever(() => logger.warning(any()));
+
+      route.args!.onComplete();
+
+      verify(() => resolver.next()).called(1);
     });
 
-    test(
-      'redirects to onboarding and logs when the status cannot be read',
-      () async {
-        givenStatus(const Result<bool>.err(Failure.cache()));
+    test('redirects to onboarding and logs when the status cannot be read, and '
+        'resumes when it completes', () async {
+      givenStatus(const Result<bool>.err(Failure.cache()));
 
-        await guard.onNavigation(resolver, router);
+      await guard.onNavigation(resolver, router);
 
-        verify(() => resolver.redirectUntil(any(that: isA<OnboardingRoute>())))
-            .called(1);
-        verifyNever(() => resolver.next(any()));
-        verify(() => logger.warning(any(that: contains('showing onboarding'))))
-            .called(1);
-      },
-    );
+      final route = redirectedRoute();
+      verifyNever(() => resolver.next(any()));
+      verify(() => logger.warning(any(that: contains('showing onboarding'))))
+          .called(1);
+
+      route.args!.onComplete();
+
+      verify(() => resolver.next()).called(1);
+    });
   });
 }

@@ -38,10 +38,21 @@ void main() {
       expect(route.guards, [same(guard)]);
     });
 
-    test('has exactly the two F1 root routes', () {
+    test('has search at /search with no guard', () {
+      final route = routeNamed(SearchRoute.name);
+
+      expect(route.path, '/search');
+      expect(route.guards, isEmpty);
+    });
+
+    test('has exactly the onboarding, main shell and search root routes', () {
       expect(
         router.routes.map((route) => route.name),
-        unorderedEquals([OnboardingRoute.name, MainShellRoute.name]),
+        unorderedEquals([
+          OnboardingRoute.name,
+          MainShellRoute.name,
+          SearchRoute.name,
+        ]),
       );
     });
   });
