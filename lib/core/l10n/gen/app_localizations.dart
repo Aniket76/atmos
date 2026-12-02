@@ -135,6 +135,18 @@ abstract class AppLocalizations {
   /// **'Search a city instead'**
   String get onboardingSearchInstead;
 
+  /// Onboarding body under the title: why the app asks for location.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access to see the forecast for your current spot. You can always search for any city instead.'**
+  String get onboardingBody;
+
+  /// Onboarding caption under the buttons: what happens to the user's location. 'OpenWeather' is a product name; don't translate it.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is only sent to OpenWeather as coordinates to fetch weather.'**
+  String get onboardingPrivacyNote;
+
   /// Hero line with the apparent temperature. The value is already formatted with its unit.
   ///
   /// In en, this message translates to:

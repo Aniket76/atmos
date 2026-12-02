@@ -14,6 +14,10 @@
   "@onboardingUseLocation": { "description": "Onboarding primary button: asks for location permission." },
   "onboardingSearchInstead": "Search a city instead",
   "@onboardingSearchInstead": { "description": "Onboarding secondary button: skips location and opens city search." },
+  "onboardingBody": "Allow location access to see the forecast for your current spot. You can always search for any city instead.",
+  "@onboardingBody": { "description": "Onboarding body under the title: why the app asks for location." },
+  "onboardingPrivacyNote": "Your location is only sent to OpenWeather as coordinates to fetch weather.",
+  "@onboardingPrivacyNote": { "description": "Onboarding caption under the buttons: what happens to the user's location. 'OpenWeather' is a product name; don't translate it." },
 
   "feelsLike": "Feels like {temp}",
   "@feelsLike": {

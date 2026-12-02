@@ -8,6 +8,8 @@
   "onboardingTitle": "जहाँ आप हैं, वहाँ का मौसम",
   "onboardingUseLocation": "मेरी लोकेशन इस्तेमाल करें",
   "onboardingSearchInstead": "इसके बजाय शहर खोजें",
+  "onboardingBody": "अपनी मौजूदा जगह का पूर्वानुमान देखने के लिए लोकेशन की अनुमति दें। आप चाहें तो कभी भी कोई और शहर खोज सकते हैं।",
+  "onboardingPrivacyNote": "मौसम लाने के लिए आपकी लोकेशन सिर्फ़ निर्देशांक के रूप में OpenWeather को भेजी जाती है।",
 
   "feelsLike": "महसूस होता है {temp}",
   "highLow": "अधिकतम {high} · न्यूनतम {low}",
