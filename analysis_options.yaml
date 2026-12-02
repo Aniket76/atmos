@@ -9,6 +9,8 @@ analyzer:
     - "**/*.config.dart"
     - "**/*.gen.dart"
     - lib/core/l10n/gen/**
+    # drift_dev's schema snapshots for the migration test.
+    - test/**/generated/**
     - build/**
     - android/**
     - ios/**
