@@ -68,6 +68,8 @@
   "errorGenericBody": "हम मौसम लोड नहीं कर पाए। कृपया फिर कोशिश करें।",
   "errorLocationServiceDisabledTitle": "लोकेशन सेवाएँ बंद हैं",
   "errorLocationServiceDisabledBody": "जहाँ आप हैं, वहाँ का मौसम देखने के लिए लोकेशन चालू करें।",
+  "errorLocationPermissionDeniedTitle": "लोकेशन की अनुमति चाहिए",
+  "errorLocationPermissionDeniedBody": "जहाँ आप हैं, वहाँ का मौसम देखने के लिए लोकेशन की अनुमति दें, या कोई शहर खोजें।",
   "errorLocationPermanentlyDeniedTitle": "लोकेशन की अनुमति बंद है",
   "errorLocationPermanentlyDeniedBody": "सेटिंग्स में Weather को लोकेशन की अनुमति दें, या कोई शहर खोजें।",
 
@@ -75,5 +77,8 @@
   "searchAgain": "फिर से खोजें",
   "openSettings": "सेटिंग्स खोलें",
   "turnOnLocation": "लोकेशन चालू करें",
-  "searchCity": "कोई शहर खोजें"
+  "searchCity": "कोई शहर खोजें",
+  "allowLocation": "लोकेशन की अनुमति दें",
+  "loading": "लोड हो रहा है",
+  "devRibbon": "DEV"
 }

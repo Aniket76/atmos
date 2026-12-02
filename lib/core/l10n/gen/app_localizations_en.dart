@@ -207,6 +207,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn on location to see weather where you are.';
 
   @override
+  String get errorLocationPermissionDeniedTitle => 'Location access needed';
+
+  @override
+  String get errorLocationPermissionDeniedBody =>
+      'Allow location to see weather where you are, or search for a city.';
+
+  @override
   String get errorLocationPermanentlyDeniedTitle => 'Location access is off';
 
   @override
@@ -227,4 +234,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchCity => 'Search a city';
+
+  @override
+  String get allowLocation => 'Allow location';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get devRibbon => 'DEV';
 }

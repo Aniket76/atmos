@@ -459,6 +459,18 @@ abstract class AppLocalizations {
   /// **'Turn on location to see weather where you are.'**
   String get errorLocationServiceDisabledBody;
 
+  /// Error title: the user declined location access but can be asked again (LocationPermissionDeniedFailure).
+  ///
+  /// In en, this message translates to:
+  /// **'Location access needed'**
+  String get errorLocationPermissionDeniedTitle;
+
+  /// Error body for LocationPermissionDeniedFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to see weather where you are, or search for a city.'**
+  String get errorLocationPermissionDeniedBody;
+
   /// Error title: location permission was denied for good (LocationPermanentlyDeniedFailure).
   ///
   /// In en, this message translates to:
@@ -500,6 +512,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search a city'**
   String get searchCity;
+
+  /// Button: asks the system for location permission again.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get allowLocation;
+
+  /// Screen reader label for a skeleton placeholder while content loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// Corner ribbon on internal dev builds. Kept as the Latin 'DEV' in every language; it is a build marker, not prose.
+  ///
+  /// In en, this message translates to:
+  /// **'DEV'**
+  String get devRibbon;
 }
 
 class _AppLocalizationsDelegate

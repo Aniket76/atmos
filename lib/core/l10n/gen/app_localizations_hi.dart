@@ -206,6 +206,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'जहाँ आप हैं, वहाँ का मौसम देखने के लिए लोकेशन चालू करें।';
 
   @override
+  String get errorLocationPermissionDeniedTitle => 'लोकेशन की अनुमति चाहिए';
+
+  @override
+  String get errorLocationPermissionDeniedBody =>
+      'जहाँ आप हैं, वहाँ का मौसम देखने के लिए लोकेशन की अनुमति दें, या कोई शहर खोजें।';
+
+  @override
   String get errorLocationPermanentlyDeniedTitle => 'लोकेशन की अनुमति बंद है';
 
   @override
@@ -226,4 +233,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchCity => 'कोई शहर खोजें';
+
+  @override
+  String get allowLocation => 'लोकेशन की अनुमति दें';
+
+  @override
+  String get loading => 'लोड हो रहा है';
+
+  @override
+  String get devRibbon => 'DEV';
 }
