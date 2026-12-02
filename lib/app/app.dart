@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/app/theme/tokens/app_durations.dart';
 import 'package:weather_app/core/config/app_config.dart';
+import 'package:weather_app/core/l10n/l10n.dart';
 
 /// Root widget.
 ///
-/// Uses the Atmos light and dark themes and follows the system setting until
-/// `AppSettingsCubit` owns the theme mode (Phase 4). l10n arrives later in
-/// Phase 2, the router and main shell in Phase 4.
+/// Uses the Atmos light and dark themes and the English and Hindi strings.
+/// Theme and language follow the system until `AppSettingsCubit` owns them
+/// (Phase 4); the router and main shell arrive in Phase 4 too.
 class App extends StatelessWidget {
   /// Creates the root widget for the given [config].
   const new({required this.config, super.key});
@@ -25,6 +26,10 @@ class App extends StatelessWidget {
       darkTheme: AppTheme.dark(),
       themeAnimationDuration: AppDurations.base,
       themeAnimationCurve: AppDurations.baseCurve,
+      // `locale` stays null so the device language picks en or hi; anything
+      // else falls back to en, the first supported locale.
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: const Scaffold(),
     );
   }

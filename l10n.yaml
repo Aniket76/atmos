@@ -1,0 +1,15 @@
+# flutter gen-l10n settings (run `flutter gen-l10n` after editing an ARB file).
+# English is the template; every key needs an `@key` description, and the
+# generated Dart in lib/core/l10n/gen/ is committed.
+arb-dir: lib/core/l10n/arb
+template-arb-file: app_en.arb
+output-dir: lib/core/l10n/gen
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+required-resource-attributes: true
+use-named-parameters: true
+format: true
+# Generated code is covered by the ARB tests, not line coverage, like every
+# other generated file in lib/.
+header: "// coverage:ignore-file"

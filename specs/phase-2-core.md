@@ -2,7 +2,7 @@
 
 > Source: `project-overview.md` §15 phase 2; `DESIGN.md` §0 ("Building the theme (Phase 2, Core) → §2, §3, §4"), §3.8; `tech-stack.md`.
 > Visual reference: "Weather App — UI" canvas and the Atmos design-system artifact (links in DESIGN.md §0).
-> Status: slice A done (PR #2, follow-ups PR #3). Slice B done (PR #4). Slice C built 2026-12-02 on `feat/phase-2-networking`, awaiting review. Slices D–E specified below, not started.
+> Status: slice A done (PR #2, follow-ups PR #3). Slice B done (PR #4). Slice C done (PR #5). Slice D built 2026-12-02 on `feat/phase-2-l10n`, awaiting review. Slice E specified below, not started.
 
 Phase 2 is large, so it ships in slices, each with its own review stop:
 
@@ -10,8 +10,8 @@ Phase 2 is large, so it ships in slices, each with its own review stop:
 |---|---|---|
 | **A. Design foundation** | Tokens, typography + bundled fonts, theme extensions, `AppTheme` light/dark with component themes, weather SVGs + `WeatherIconMapper` | **Done** (PR #2) |
 | **B. Errors & DI** | `Result`, `Failure`, exceptions, `guardResult`, get_it + injectable (`register_module.dart` moves to C, see P2.B6) | **Done** (PR #4) |
-| **C. Networking & logging** | `register_module.dart`, Dio, interceptors (ApiKey → Retry → Talker → ErrorMapper), Talker `AppLogger`, `CrashReporter`, `AppBlocObserver`, global error handlers. Retrofit clients are per feature and arrive with their DTOs (Q2-C1) | **Built**, awaiting review |
-| D. l10n scaffold | ARB files (EN + HI), `flutter gen-l10n`, locale wiring | Specified |
+| **C. Networking & logging** | `register_module.dart`, Dio, interceptors (ApiKey → Retry → Talker → ErrorMapper), Talker `AppLogger`, `CrashReporter`, `AppBlocObserver`, global error handlers. Retrofit clients are per feature and arrive with their DTOs (Q2-C1) | **Done** (PR #5) |
+| **D. l10n scaffold** | ARB files (EN + HI), `flutter gen-l10n`, locale wiring | **Built**, awaiting review |
 | E. Shared widgets | `AppButton`, `AppIconButton`, `AppLoader`, `AppErrorView`, `EmptyStateView`, `OfflineBanner`, `FlavorBanner`, `SectionHeader`, `AppSnackBar`, `OptionSheet`, `ConfirmDialog`, goldens. Needs D for copy | Specified |
 
 ## Slice A — design foundation
@@ -152,7 +152,7 @@ Phase 1 leftovers and project inputs (answered 2026-12-02):
   - The new file suffix `_api` is added to CLAUDE.md. project-overview §11 and §13 and the CLAUDE.md data chain are updated.
   - Slice C ships Dio, the interceptors and their tests (against `http_mock_adapter` routes, with no Retrofit client). Each client arrives with its DTOs in the phase that first calls it.
 - **Q2-C2 [non-blocking]:** retry policy as above (2 retries, no 429). Built as written (`NetworkPolicy`).
-- **Q2-C3 [non-blocking]: a bug thrown inside a Bloc event handler is reported twice.** bloc 9 calls `onError`, so `AppBlocObserver` reports it as non-fatal. Then it **rethrows**, so `PlatformDispatcher.onError` reports it again as fatal. This only happens for real bugs: Blocs never `try/catch`, and use cases return `Result`. Options: (1) accept the duplicate (current); (2) have `AppBlocObserver` report only errors that aren't rethrown, which bloc doesn't expose, so it would mean dropping its report entirely and relying on the global handler (but then `addError` calls go unreported). Default: (1).
+- **Q2-C3: resolved 2026-12-02, option 1 (accept the duplicate).** A bug thrown inside a Bloc event handler is reported twice. bloc 9 calls `onError`, so `AppBlocObserver` reports it as non-fatal. Then it **rethrows**, so `PlatformDispatcher.onError` reports it again as fatal. This only happens for real bugs: Blocs never `try/catch`, and use cases return `Result`. Options: (1) accept the duplicate (current); (2) have `AppBlocObserver` report only errors that aren't rethrown, which bloc doesn't expose, so it would mean dropping its report entirely and relying on the global handler (but then `addError` calls go unreported). You decided the duplicate is fine for now and not worth more effort.
 
 ### Decisions taken (while building)
 
@@ -204,7 +204,7 @@ Phase 1 leftovers and project inputs (answered 2026-12-02):
 
 ---
 
-## Slice D — l10n scaffold (specified, not started)
+## Slice D — l10n scaffold
 
 > Source: DESIGN.md §8; CLAUDE.md "Accessibility & localization".
 
@@ -219,10 +219,42 @@ Phase 1 leftovers and project inputs (answered 2026-12-02):
 - `lib/core/l10n/l10n.dart`: `extension on BuildContext { AppLocalizations get l10n }`.
 - `App`: `localizationsDelegates`, `supportedLocales: [en, hi]`. `locale` stays null (follows the system) until `AppSettingsCubit` (Phase 4).
 
+### Decisions taken (while building)
+
+| # | Decision | Why |
+|---|---|---|
+| P2.D1 | `l10n.yaml` also sets **`required-resource-attributes: true`**: every English key has an `@key` with a `description` (placeholders get a `type` and an `example`). The Hindi file has messages only. | The generator then refuses a key without context, so whoever translates next knows what each string is for. Metadata lives once, in the template; a test checks the Hindi file carries none. |
+| P2.D2 | **`use-named-parameters: true`**: `l10n.highLow(high: '31°', low: '21°')`. | Two `String` placeholders in a row are easy to swap silently with positional arguments. |
+| P2.D3 | **`header: "// coverage:ignore-file"`** and `format: true`. `lib/core/l10n/gen/**` is excluded from analysis. | The same treatment as the other committed generated code (freezed, injectable and flutter_gen already carry `coverage:ignore-file`). Without it, the ~130 generated getters nobody calls yet would count against coverage. The ARB tests cover the content instead. |
+| P2.D4 | `pubspec.yaml` gets **`flutter: generate: true`**. | Flutter 3.47's `gen-l10n` refuses to run without it. It also regenerates the strings on `flutter run` / `build`, so an edited ARB can't ship with stale Dart. |
+| P2.D5 | **`favoritesCount` is `{count} of {max}`**, not `{count} of 10`. DESIGN.md §8.2 is updated (v1.3). | The limit is D6, enforced in a use case. A literal 10 in two ARB files would be a second copy that could drift. |
+| P2.D6 | **Failure copy keys are named after the failure**: `errorNetworkTitle` / `…Body`, `errorUnauthorized…` (+ `errorUnauthorizedDevHint`), `errorNotFound…`, `errorRateLimit…`, `errorLocationServiceDisabled…`, `errorLocationPermanentlyDenied…`, and `errorGeneric…` for `ServerFailure` and `UnknownFailure`. Actions reuse `retry`, `searchAgain`, `turnOnLocation`, `openSettings` and `searchCity` instead of one key per failure. | `AppErrorView`'s exhaustive switch (slice E) reads straight across. The §8.3 actions repeat, so separate keys per failure would only duplicate copy. Q2-E1's two extra rows (`CacheFailure`, `LocationPermissionDeniedFailure`) arrive with slice E. |
+| P2.D7 | `l10n.dart` **re-exports** `AppLocalizations`, so widgets import one file. | One import for both `context.l10n` and the type. |
+| P2.D8 | The copy rules are tested on **every locale**, not just English: no `!`, and a title (`…Title` key) is one sentence with no closing full stop (`.`, `?`, `!` and the danda `।` end a sentence). | Hindi uses `!` and full stops too, and checking both costs nothing. |
+
+### Deliverables
+- [x] `l10n.yaml`, and `flutter: generate: true` in `pubspec.yaml`
+- [x] `lib/core/l10n/arb/app_en.arb` (67 keys, each with a description) and `app_hi.arb`
+- [x] `lib/core/l10n/gen/` (generated, committed): `app_localizations.dart`, `_en.dart`, `_hi.dart`
+- [x] `lib/core/l10n/l10n.dart`: `context.l10n`, re-exporting `AppLocalizations`
+- [x] `lib/app/app.dart`: generated delegates and `supportedLocales` (en, hi); `locale` null
+- [x] `analysis_options.yaml`: excludes `lib/core/l10n/gen/**`
+- [x] DESIGN.md §8.2 synced (v1.3)
+
 ### Tests
-- ARB parity: both files have the same keys and the same placeholders.
-- Copy rules on English: no `!`, and nothing longer than one sentence in titles.
-- `App` resolves `en` and `hi`, and a widget reads `context.l10n` in both.
+- [x] `test/core/l10n/arb_test.dart`: every `app_*.arb` in the folder is found and declares its own `@@locale`; translations have exactly the template keys; template messages use exactly the placeholders they declare; translations use the same placeholders as the template (top-level ICU arguments, so plurals work later); translations carry no metadata; copy rules (no `!`, one-sentence titles). Checked by breaking the Hindi file four ways: each test failed as expected.
+- [x] `test/core/l10n/l10n_test.dart`: a widget reads `context.l10n` in en and hi, including named-placeholder messages
+- [x] `test/app/app_test.dart`: the generated delegates, `[en, hi]` and a null `locale`; the device locale `hi_IN` resolves to hi, `en_IN` to en, and `fr_FR` falls back to en
+
+### Done when
+- [x] `flutter gen-l10n` and `dart run build_runner build --delete-conflicting-outputs` produce no diff
+- [x] `dart format --set-exit-if-changed lib test integration_test` passes
+- [x] `flutter analyze` reports zero issues
+- [x] `very_good test --coverage --min-coverage 80` passes (240 tests; every new file 100 %)
+- [x] `flutter build apk --debug --flavor dev -t lib/main_dev.dart` succeeds
+
+### For your review
+- **Hindi copy** in `app_hi.arb`. The §8.2 rows are as DESIGN.md gives them. The ones I wrote: the 13 condition labels, the §8.3 error copy and the common actions. Two worth a look: `condThunderstorm` ("गरज के साथ तूफ़ान") and `condMist` / `condHaze` / `condFog` ("हल्का कोहरा" / "धुंध" / "कोहरा").
 
 ---
 

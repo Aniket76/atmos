@@ -8,6 +8,7 @@ analyzer:
     - "**/*.gr.dart"
     - "**/*.config.dart"
     - "**/*.gen.dart"
+    - lib/core/l10n/gen/**
     - build/**
     - android/**
     - ios/**
