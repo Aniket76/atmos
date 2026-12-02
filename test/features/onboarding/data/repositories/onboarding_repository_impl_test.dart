@@ -36,5 +36,22 @@ void main() {
         );
       },
     );
+
+    test('complete returns Success when the data source saves', () async {
+      when(local.complete).thenAnswer((_) async {});
+
+      expect(await repository.complete(), const Result<void>.success(null));
+      verify(local.complete).called(1);
+    });
+
+    test('complete returns Err(CacheFailure) when the data source throws a '
+        'CacheException', () async {
+      when(local.complete).thenThrow(const CacheException('disk'));
+
+      expect(
+        await repository.complete(),
+        const Result<void>.err(Failure.cache()),
+      );
+    });
   });
 }
