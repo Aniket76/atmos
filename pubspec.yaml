@@ -95,6 +95,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Lets `flutter gen-l10n` run, and regenerates lib/core/l10n/gen/ from the
+  # ARB files on `flutter run` / `flutter build` (settings in l10n.yaml).
+  generate: true
 
   # Only folders that contain files: Flutter fails on empty asset folders.
   # Reference assets through flutter_gen (`Assets.…`), never string paths.
