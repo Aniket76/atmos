@@ -3,6 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:weather_app/core/error/exceptions.dart';
 import 'package:weather_app/core/error/failures.dart';
 import 'package:weather_app/core/error/result.dart';
+import 'package:weather_app/features/location/domain/entities/city.dart';
 import 'package:weather_app/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:weather_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
@@ -42,5 +43,30 @@ void main() {
         );
       },
     );
+
+    group('setHomeCity', () {
+      const pune = City(name: 'Pune', country: 'IN', lat: 18.52, lon: 73.86);
+
+      test('returns Success when the data source saves', () async {
+        when(() => local.writeHomeCity(pune)).thenAnswer((_) async {});
+
+        expect(
+          await repository.setHomeCity(pune),
+          const Result<void>.success(null),
+        );
+        verify(() => local.writeHomeCity(pune)).called(1);
+      });
+
+      test('returns Err(CacheFailure) when the data source throws a '
+          'CacheException', () async {
+        when(() => local.writeHomeCity(pune))
+            .thenThrow(const CacheException('disk'));
+
+        expect(
+          await repository.setHomeCity(pune),
+          const Result<void>.err(Failure.cache()),
+        );
+      });
+    });
   });
 }
