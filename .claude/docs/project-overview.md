@@ -1,7 +1,7 @@
 # Weather App (Flutter Demo): Project Overview
  
 > Companion to `tech-stack.md`. That file covers packages and tools. This file covers **everything else**: purpose, features, screens, flows, domain, data, flavors, structure and build phases.
-> Status: v1 plan. Last updated 2026-12-02 (per-feature Retrofit clients, `specs/phase-2-core.md` Q2-C1).
+> Status: v1 plan. Last updated 2026-12-02 (Phase 3 storage details in §11, `specs/phase-3-storage-services.md`).
  
 ---
  
@@ -230,9 +230,13 @@ Each client lives in its feature's `data/datasources/`, with its DTOs in that fe
 | `favorites` | id, name, state, country, lat, lon, addedAt | v1 |
 | `favorites.sortOrder` | int | **v2 migration** |
 | `recent_searches` | id, name, state, country, lat, lon, searchedAt (keep last 10) | v1 |
+
+`favorites` and `recent_searches` are unique on (lat, lon); `state` is nullable. Dates are stored as ISO-8601 text. Each version has a schema snapshot in `drift_schemas/`, and `test/core/storage/database/app_database/migration_test.dart` checks the tables against it (P3.5–P3.9).
  
 ### Local: SharedPreferences
 `units`, `themeMode`, `locale`, `onboardingCompleted`, `homeCity` (JSON)
+
+The keys are the `PreferenceKey` enum. `SharedPreferencesWithCache` loads them before `runApp` (allowlist = the enum), and data sources read and write through `PreferencesStore` (P3.1–P3.3).
  
 ---
  
@@ -264,6 +268,7 @@ weather_app/
 │   ├── tech-stack.md
 │   └── project-overview.md           # this file
 ├── specs/                            # one spec per build phase (section 15)
+├── drift_schemas/                    # Drift schema snapshot per version (make-migrations)
 ├── env/                              # dev.json, prod.json (gitignored), example.json
 ├── assets/  icons/weather/ fonts/ lottie/ images/
 ├── android/  ios/                    # native flavor config
