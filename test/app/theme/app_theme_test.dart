@@ -187,6 +187,9 @@ void main() {
 
       test('navigation bar and rail use a primary-container indicator', () {
         final bar = theme.navigationBarTheme;
+        // 72, not the canvas's earlier 80: decided in specs/phase-2-core.md
+        // (Q2-A2).
+        expect(AppTheme.navigationBarHeight, 72);
         expect(bar.height, AppTheme.navigationBarHeight);
         expect(bar.backgroundColor, scheme.surfaceContainerLowest);
         expect(bar.indicatorColor, scheme.primaryContainer);
