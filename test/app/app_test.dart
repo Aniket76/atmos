@@ -1,75 +1,140 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:weather_app/app/app.dart';
+import 'package:weather_app/app/router/app_router.dart';
+import 'package:weather_app/app/router/app_router.gr.dart';
+import 'package:weather_app/app/router/guards/onboarding_guard.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/app/theme/tokens/app_durations.dart';
+import 'package:weather_app/app/view/main_shell_page.dart';
 import 'package:weather_app/core/config/app_config.dart';
 import 'package:weather_app/core/config/flavor.dart';
+import 'package:weather_app/core/di/injection.dart';
+import 'package:weather_app/core/error/failures.dart';
+import 'package:weather_app/core/error/result.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
+import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/widgets/flavor_banner.dart';
+import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart';
+import 'package:weather_app/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:weather_app/features/settings/domain/entities/app_language.dart';
+import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
+import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
+import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
+
+import '../helpers/fake_native_splash.dart';
+import '../helpers/pump_app.dart';
+
+class _MockGetOnboardingStatus extends Mock implements GetOnboardingStatus;
+
+class _MockAppLogger extends Mock implements AppLogger;
+
+/// Lets a test change the settings the way Phase 4's update methods will,
+/// without adding a test-only API to the real cubit.
+class _TestAppSettingsCubit extends AppSettingsCubit {
+  new(super.initialState);
+
+  void set(AppSettings settings) => emit(settings);
+}
 
 void main() {
-  AppConfig devConfig() => AppConfig.create(
-    flavor: Flavor.dev,
-    openWeatherApiKey: 'test-key',
-    openWeatherBaseUrl: 'https://api.example.com',
-  );
+  late _MockGetOnboardingStatus getOnboardingStatus;
+  late FakeNativeSplash splash;
+  late AppRouter router;
+  late _TestAppSettingsCubit cubit;
+
+  setUp(() {
+    getOnboardingStatus = _MockGetOnboardingStatus();
+    splash = FakeNativeSplash();
+    router = AppRouter(OnboardingGuard(getOnboardingStatus, _MockAppLogger()));
+    getIt.registerFactoryParam<AppSettingsCubit, AppSettings, dynamic>(
+      (settings, _) => cubit = _TestAppSettingsCubit(settings),
+    );
+  });
+
+  // very_good test runs every file in one isolate, so getIt must be empty
+  // again for the next file.
+  tearDown(() async {
+    router.dispose();
+    await getIt.reset();
+  });
+
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    AppSettings settings = AppSettings.defaults,
+    Flavor flavor = Flavor.dev,
+    AppConfig? config,
+    FutureOr<Result<bool>> Function()? status,
+  }) async {
+    when(getOnboardingStatus.call).thenAnswer(
+      (_) async =>
+          status != null ? await status() : const Result<bool>.success(true),
+    );
+    await tester.pumpWidget(
+      App(
+        config: config ?? testConfig(flavor),
+        initialSettings: settings,
+        router: router,
+        nativeSplash: splash,
+      ),
+    );
+  }
+
+  MaterialApp materialApp(WidgetTester tester) =>
+      tester.widget<MaterialApp>(find.byType(MaterialApp));
 
   group('App', () {
-    testWidgets('renders a MaterialApp without the debug banner', (
-      tester,
-    ) async {
-      await tester.pumpWidget(App(config: devConfig()));
+    testWidgets('renders without the debug banner', (tester) async {
+      await pumpApp(tester);
 
-      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(app.debugShowCheckedModeBanner, isFalse);
+      expect(materialApp(tester).debugShowCheckedModeBanner, isFalse);
     });
 
-    testWidgets('uses the Atmos light and dark themes, following the system', (
-      tester,
-    ) async {
-      await tester.pumpWidget(App(config: devConfig()));
+    testWidgets('uses the Atmos light and dark themes and the base theme '
+        'animation', (tester) async {
+      await pumpApp(tester);
 
-      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      final app = materialApp(tester);
       expect(app.theme?.colorScheme, AppTheme.lightScheme);
       expect(app.darkTheme?.colorScheme, AppTheme.darkScheme);
-      expect(app.themeMode, ThemeMode.system);
       expect(app.themeAnimationDuration, AppDurations.base);
+      expect(app.themeAnimationCurve, AppDurations.baseCurve);
     });
 
-    testWidgets('supports en and hi, and follows the device language', (
-      tester,
-    ) async {
-      await tester.pumpWidget(App(config: devConfig()));
+    testWidgets('supports en and hi', (tester) async {
+      await pumpApp(tester);
 
-      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      final app = materialApp(tester);
       expect(
         app.localizationsDelegates,
         AppLocalizations.localizationsDelegates,
       );
       expect(app.supportedLocales, const [Locale('en'), Locale('hi')]);
-      expect(app.locale, isNull);
     });
 
     testWidgets('exposes the config to widgets below MaterialApp', (
       tester,
     ) async {
-      final config = devConfig();
-      await tester.pumpWidget(App(config: config));
+      final config = testConfig();
+      await pumpApp(tester, config: config);
+      await tester.pumpAndSettle();
 
-      final context = tester.element(find.byType(Scaffold));
+      final context = tester.element(find.byType(MainShellPage));
       expect(context.read<AppConfig>(), same(config));
     });
 
-    testWidgets('draws the DEV ribbon above every route in dev', (
+    testWidgets("draws the DEV ribbon above the router's navigator in dev", (
       tester,
     ) async {
-      await tester.pumpWidget(App(config: devConfig()));
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
 
       final banner = tester.widget<FlavorBanner>(find.byType(FlavorBanner));
       expect(banner.flavor, Flavor.dev);
-      expect(find.byType(Banner), findsOneWidget);
       expect(
         find.ancestor(
           of: find.byType(Navigator),
@@ -79,19 +144,96 @@ void main() {
       );
     });
 
+    testWidgets('draws the DEV ribbon on the first frame', (tester) async {
+      await pumpApp(tester);
+
+      expect(find.byType(Banner), findsOneWidget);
+    });
+
     testWidgets('draws no ribbon in prod', (tester) async {
-      await tester.pumpWidget(
-        App(
-          config: AppConfig.create(
-            flavor: Flavor.prod,
-            openWeatherApiKey: 'test-key',
-            openWeatherBaseUrl: 'https://api.example.com',
-          ),
-        ),
-      );
+      await pumpApp(tester, flavor: Flavor.prod);
+      await tester.pumpAndSettle();
 
       expect(find.byType(FlavorBanner), findsOneWidget);
       expect(find.byType(Banner), findsNothing);
+    });
+  });
+
+  group('App settings', () {
+    testWidgets('uses the saved dark theme on the first frame', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+      await pumpApp(
+        tester,
+        settings: AppSettings.defaults.copyWith(themeMode: AppThemeMode.dark),
+      );
+
+      expect(materialApp(tester).themeMode, ThemeMode.dark);
+    });
+
+    testWidgets('uses the saved light theme', (tester) async {
+      await pumpApp(
+        tester,
+        settings: AppSettings.defaults.copyWith(themeMode: AppThemeMode.light),
+      );
+
+      expect(materialApp(tester).themeMode, ThemeMode.light);
+    });
+
+    testWidgets('follows the system theme when nothing is saved', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      expect(materialApp(tester).themeMode, ThemeMode.system);
+    });
+
+    testWidgets('uses the saved Hindi locale on the first frame', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = [const Locale('en')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+      await pumpApp(
+        tester,
+        settings: AppSettings.defaults.copyWith(language: AppLanguage.hi),
+      );
+
+      expect(materialApp(tester).locale, const Locale('hi'));
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(MainShellPage));
+      expect(Localizations.localeOf(context), const Locale('hi'));
+    });
+
+    testWidgets('uses the saved English locale', (tester) async {
+      tester.platformDispatcher.localesTestValue = [const Locale('hi', 'IN')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+      await pumpApp(
+        tester,
+        settings: AppSettings.defaults.copyWith(language: AppLanguage.en),
+      );
+
+      expect(materialApp(tester).locale, const Locale('en'));
+    });
+
+    testWidgets('leaves the locale to the device when no language is saved', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      expect(materialApp(tester).locale, isNull);
+    });
+
+    testWidgets('follows a settings change from the cubit', (tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      cubit.set(AppSettings.defaults.copyWith(themeMode: AppThemeMode.dark));
+      await tester.pumpAndSettle();
+
+      expect(materialApp(tester).themeMode, ThemeMode.dark);
     });
 
     for (final (device, expected, tabHome) in [
@@ -99,18 +241,101 @@ void main() {
       (const Locale('en', 'IN'), const Locale('en'), 'Home'),
       (const Locale('fr', 'FR'), const Locale('en'), 'Home'),
     ]) {
-      testWidgets('resolves $expected when the device language is $device', (
-        tester,
-      ) async {
+      testWidgets('resolves $expected when the device language is $device '
+          'and no language is saved', (tester) async {
         tester.platformDispatcher.localesTestValue = [device];
         addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-        await tester.pumpWidget(App(config: devConfig()));
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
 
-        final context = tester.element(find.byType(Scaffold));
+        final context = tester.element(find.byType(MainShellPage));
         expect(Localizations.localeOf(context), expected);
         expect(context.l10n.tabHome, tabHome);
       });
     }
+  });
+
+  group('App start screen', () {
+    testWidgets('opens onboarding first when onboarding is not completed', (
+      tester,
+    ) async {
+      await pumpApp(tester, status: () => const Result<bool>.success(false));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OnboardingPage), findsOneWidget);
+      expect(find.byType(MainShellPage), findsNothing);
+    });
+
+    testWidgets('opens the main shell first when onboarding is completed', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MainShellPage), findsOneWidget);
+      expect(find.byType(OnboardingPage), findsNothing);
+    });
+
+    testWidgets('opens onboarding when the onboarding status cannot be read', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        status: () => const Result<bool>.err(Failure.cache()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OnboardingPage), findsOneWidget);
+    });
+  });
+
+  group('App native splash', () {
+    testWidgets('removes the native splash once, only after the start route '
+        'is drawn', (tester) async {
+      final status = Completer<Result<bool>>();
+      await pumpApp(tester, status: () => status.future);
+      await tester.pump();
+
+      expect(splash.removeCalls, 0);
+
+      status.complete(const Result<bool>.success(true));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MainShellPage), findsOneWidget);
+      expect(splash.removeCalls, 1);
+    });
+
+    testWidgets('does not remove the splash again after later navigation', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      unawaited(router.push(const OnboardingRoute()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(OnboardingPage), findsOneWidget);
+      expect(splash.removeCalls, 1);
+    });
+
+    testWidgets('does not remove the splash again when the theme changes', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      cubit.set(AppSettings.defaults.copyWith(themeMode: AppThemeMode.dark));
+      await tester.pumpAndSettle();
+
+      expect(splash.removeCalls, 1);
+    });
+
+    testWidgets('never preserves the splash itself', (tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      expect(splash.preserveCalls, 0);
+    });
   });
 }
