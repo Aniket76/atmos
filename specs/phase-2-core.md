@@ -2,7 +2,7 @@
 
 > Source: `project-overview.md` §15 phase 2; `DESIGN.md` §0 ("Building the theme (Phase 2, Core) → §2, §3, §4"), §3.8; `tech-stack.md`.
 > Visual reference: "Weather App — UI" canvas and the Atmos design-system artifact (links in DESIGN.md §0).
-> Status: slice A done (PR #2, follow-ups PR #3). Slice B done (PR #4). Slice C done (PR #5). Slice D built 2026-12-02 on `feat/phase-2-l10n`, awaiting review. Slice E specified below, not started.
+> Status: slice A done (PR #2, follow-ups PR #3). Slice B done (PR #4). Slice C done (PR #5). Slice D done (PR #6). Slice E built 2026-12-02 on `feat/phase-2-shared-widgets`, awaiting review.
 
 Phase 2 is large, so it ships in slices, each with its own review stop:
 
@@ -11,8 +11,8 @@ Phase 2 is large, so it ships in slices, each with its own review stop:
 | **A. Design foundation** | Tokens, typography + bundled fonts, theme extensions, `AppTheme` light/dark with component themes, weather SVGs + `WeatherIconMapper` | **Done** (PR #2) |
 | **B. Errors & DI** | `Result`, `Failure`, exceptions, `guardResult`, get_it + injectable (`register_module.dart` moves to C, see P2.B6) | **Done** (PR #4) |
 | **C. Networking & logging** | `register_module.dart`, Dio, interceptors (ApiKey → Retry → Talker → ErrorMapper), Talker `AppLogger`, `CrashReporter`, `AppBlocObserver`, global error handlers. Retrofit clients are per feature and arrive with their DTOs (Q2-C1) | **Done** (PR #5) |
-| **D. l10n scaffold** | ARB files (EN + HI), `flutter gen-l10n`, locale wiring | **Built**, awaiting review |
-| E. Shared widgets | `AppButton`, `AppIconButton`, `AppLoader`, `AppErrorView`, `EmptyStateView`, `OfflineBanner`, `FlavorBanner`, `SectionHeader`, `AppSnackBar`, `OptionSheet`, `ConfirmDialog`, goldens. Needs D for copy | Specified |
+| **D. l10n scaffold** | ARB files (EN + HI), `flutter gen-l10n`, locale wiring | **Done** (PR #6) |
+| **E. Shared widgets** | `AppButton`, `AppIconButton`, `AppLoader`, `AppErrorView`, `EmptyStateView`, `OfflineBanner`, `FlavorBanner`, `SectionHeader`, `AppSnackBar`, `OptionSheet`, `ConfirmDialog`, goldens. Needs D for copy | **Built**, awaiting review |
 
 ## Slice A — design foundation
 
@@ -258,7 +258,7 @@ Phase 1 leftovers and project inputs (answered 2026-12-02):
 
 ---
 
-## Slice E — shared widgets (specified, not started)
+## Slice E — shared widgets
 
 > Source: DESIGN.md §5.1, §7, §8.3, §9. Depends on slice D.
 
@@ -266,8 +266,49 @@ Phase 1 leftovers and project inputs (answered 2026-12-02):
 `AppButton` (primary / secondary / text, `isLoading`, `expanded`), `AppIconButton` (required `tooltip`, `tonal`), `AppLoader` (a generic `Skeletonizer` wrapper themed with Atmos; the caller passes the placeholder data, because `WeatherBundle.placeholder()` only arrives in Phase 5), `AppErrorView` (takes a `Failure` and maps it to §8.3 copy with an exhaustive switch; shows the dev hint only in the dev flavor), `EmptyStateView`, `OfflineBanner` (slides in with `motion-base`, announced once), `FlavorBanner`, `SectionHeader`, `showAppSnackBar`, `OptionSheet<T>`, `ConfirmDialog`. `AdaptiveScaffold` stays in Phase 4 (it lives in `app/view` and needs the router).
 
 ### Open questions
-- **Q2-E1 [non-blocking]: DESIGN.md §8.3 has no copy for `CacheFailure` or `LocationPermissionDeniedFailure`.** Default: `CacheFailure` uses the generic "Something went wrong" row. `LocationPermissionDeniedFailure` → "Location access needed" / "Allow location to see weather where you are, or search for a city." / actions "Allow location · Search a city". DESIGN.md §8.3 gets both rows.
-- **Q2-E2 [non-blocking]: how widgets learn the flavor** (dev hint, `FlavorBanner`) without calling `getIt`. Default: `App` puts `RepositoryProvider<AppConfig>.value` above `MaterialApp`, and widgets call `context.read<AppConfig>()`.
+- **Q2-E1: built as the default.** DESIGN.md §8.3 had no copy for `CacheFailure` or `LocationPermissionDeniedFailure`. `CacheFailure` uses the generic "Something went wrong" row. `LocationPermissionDeniedFailure` → "Location access needed" / "Allow location to see weather where you are, or search for a city." / "Allow location · Search a city" (new key `allowLocation`). DESIGN.md §8.3 has both rows (v1.4).
+- **Q2-E2: built as the default.** `App` puts `RepositoryProvider<AppConfig>.value` above `MaterialApp`, and `AppErrorView` calls `context.read<AppConfig>()` (provider allows `read` in `build`; checked). `FlavorBanner` takes the `Flavor` as a parameter, because `App` already holds the config.
+- **Q2-E3: resolved 2026-12-02, built as is.** DESIGN.md §5.1 said "96 illustration (cloud-off icon in `surface-2` circle 120)", which doesn't say what the 96 is. The Atmos design system's State views card says a **56 icon in a 120 circle, max width 320**, and that's what's built; DESIGN.md §5.1 now says so. The title keeps DESIGN.md's `title` style (17/24), not the design system's `title-lg`; you confirmed this.
+
+### Decisions taken (while building)
+
+| # | Decision | Why |
+|---|---|---|
+| P2.E1 | **`AppErrorView(failure:, onAction:)` reports an `ErrorAction`** (`retry`, `search`, `requestLocationPermission`, `enableLocationService`, `openAppSettings`). The view picks the icon, copy and button labels with one exhaustive `switch`. The screen decides what each action does. | Failure → copy stays in one place (CLAUDE.md), and the view needs no router or location service. "Search again" and "Search a city" are two labels for one action (`search`). |
+| P2.E2 | **Icons per failure:** `search_off` for `NotFoundFailure`, `location_off` for the three location failures, `cloud_off` for the rest. | DESIGN.md names only cloud-off. A cloud-off icon over "Location services are off" would contradict the title. |
+| P2.E3 | **Component measurements are named constants on the widget** (`AppButton.height` 52 / `iconSize` 20, `EmptyStateView.iconWellSize` 120 / `iconSize` 56 / `maxContentWidth` 320, `OfflineBanner.minHeight` 36 / `iconSize` 18). No new token file. | They belong to one component each, the same pattern as `AppTheme.navigationBarHeight`. Spacing, radius, colour and type still come from the tokens. |
+| P2.E4 | **`AppDurations.snackBar` (4 s) and `snackBarWithAction` (6 s)** are added, and DESIGN.md §3.9 lists them. `showAppSnackBar` sets **`persist: false`** and **replaces** a showing snackbar instead of queueing. | CLAUDE.md: no `Duration` in widgets. Since Flutter 3.32 a snackbar with an action stays until dismissed; Atmos wants 6 s. Flutter still never times one out while a screen reader is on. Queueing would stack repeated feedback such as the favourites limit. |
+| P2.E5 | **`AppIconButton` says its label once.** The tooltip is shown on long press but excluded from semantics, and the label comes from `Icon.semanticLabel`. | A plain `IconButton(tooltip:)` exposes a semantics *tooltip* with no label. DESIGN.md §3.8 asks for a label, and setting both would read it twice. |
+| P2.E6 | **`AppButton.isLoading`** keeps the enabled colours and ignores taps. The label stays laid out (invisible, so the width holds) and in semantics, followed by "Loading". | A null `onPressed` would flip the button to disabled colours mid-action. "Never disable silently" (design system). |
+| P2.E7 | **`AppLoader`** reads "Loading" (new key `loading`) and hides the placeholder values from screen readers. Under reduce motion the bones are still `surface-2` (`SolidColorEffect`). The tree keeps its shape when `enabled` flips. | Placeholder data read aloud as real weather would mislead. Shimmer is motion. |
+| P2.E8 | **`OfflineBanner(visible:)` stays in the tree.** It reveals from the top edge (`AnimatedAlign`, `motion-base`), is excluded from semantics while hidden, and announces with `SemanticsService.sendAnnouncement` when first built visible and on each hidden → visible change. | One announcement per time the device goes offline, not per rebuild. `SemanticsService.announce` is deprecated in Flutter 3.47. |
+| P2.E9 | **`FlavorBanner`** sits in `MaterialApp.builder`, above the navigator, with its text from ARB `devRibbon` ("DEV" in both languages) and the `overline` style. | It stays on every route. CLAUDE.md: no string literals in widgets. |
+| P2.E10 | **`SectionHeader` uppercases English only**, and screen readers get the sentence-case title. | DESIGN.md §3.4. Some screen readers spell all-caps words letter by letter. |
+| P2.E11 | **`showOptionSheet<T>` and `showConfirmDialog`** are top-level functions (the design system's naming, like `showAppSnackBar`). `OptionSheetItem<T>` has its own file. The sheet uses Flutter 3.35+'s `RadioGroup` and closes with `Navigator.pop` after `motion-fast` (zero under reduce motion). `showConfirmDialog` returns `true` only on confirm. | CLAUDE.md bans `Navigator.push`; popping a modal you opened is the standard way to return its value. `RadioListTile.groupValue` is deprecated. |
+| P2.E12 | **Golden setup:** `test/flutter_test_config.dart` runs alchemist with platform goldens off when `CI` is set. Both `goldens/ci/` (text as blocks) and `goldens/macos/` (real fonts, for review) are committed. Each scenario is a `GoldenFrame`: a device-sized `MaterialApp` with its own navigator, so the option sheet opens inside its frame. `dart_test.yaml` declares the `golden` tag. | alchemist 0.15 builds on the `material_ui` package, so its `ThemeData` isn't Flutter's: the Atmos theme goes on our own `MaterialApp`, not the alchemist config. `goldenTest` calls are `unawaited` because the `very_good test` bundle calls `main()` inside a synchronous `group`. That bundle finds goldens by file name, so **golden file names must be unique across the suite**. |
+| P2.E13 | **Test helpers** live in `test/helpers/`: `pumpApp` (theme, locale, flavor, text scale, reduce motion) and `GoldenFrame` / `GoldenDevice`. | Every widget test from Phase 4 on needs the same host. |
+
+### Deliverables
+- [x] `lib/core/widgets/`: `app_button.dart`, `app_icon_button.dart`, `app_loader.dart`, `app_error_view.dart`, `error_action.dart`, `empty_state_view.dart`, `offline_banner.dart`, `flavor_banner.dart`, `section_header.dart`, `app_snack_bar.dart`, `option_sheet.dart`, `option_sheet_item.dart`, `confirm_dialog.dart`
+- [x] `lib/app/app.dart`: `RepositoryProvider<AppConfig>` and `FlavorBanner` in `MaterialApp.builder`
+- [x] `lib/app/theme/tokens/app_durations.dart`: `snackBar`, `snackBarWithAction`
+- [x] ARB (en + hi): `errorLocationPermissionDeniedTitle` / `…Body`, `allowLocation`, `loading`, `devRibbon` (+ regenerated `lib/core/l10n/gen/`)
+- [x] `test/flutter_test_config.dart`, `dart_test.yaml`, `test/helpers/`
+- [x] DESIGN.md §3.9, §5.1, §8.2 note, §8.3 synced (v1.4)
 
 ### Tests
-A widget test for every widget (variants, callbacks, semantics, 48 dp targets, tooltips, reduce-motion). alchemist goldens from DESIGN.md §9 for `AppErrorView`, `EmptyStateView`, `OfflineBanner` and `OptionSheet` in light and dark, on phone and tablet.
+- [x] A widget test file per widget in `test/core/widgets/` (variants, callbacks, semantics, 48 dp targets via `meetsGuideline`, tooltips, reduce motion, 2.0× text scale), 93 tests. Highlights: every `Failure` → copy, icon and action through a table; the dev hint only in dev and only for 401; the banner's announcement once per offline transition and not on a theme change; the sheet still open 1 ms after a tap with animations on and closed with them off.
+- [x] `test/app/app_test.dart`: the config is readable below `MaterialApp`; the ribbon sits above the navigator in dev and is absent in prod
+- [x] `test/app/theme/tokens/app_durations_test.dart`: snackbar times
+- [x] Goldens (`test/goldens/core/widgets/`): `AppErrorView` (offline, 401 with dev hint, two actions) and `EmptyStateView` (no actions, two actions) on phone and tablet; `OfflineBanner` at phone and tablet widths; `OptionSheet` open on phone and tablet. Each in light and dark. All 12 checked by eye in the `macos/` set.
+
+### Done when
+- [x] `flutter gen-l10n` and `dart run build_runner build --delete-conflicting-outputs` produce no diff
+- [x] `dart format --set-exit-if-changed lib test integration_test` passes
+- [x] `flutter analyze` reports zero issues
+- [x] `very_good test --coverage --min-coverage 80` passes (361 tests, goldens included; 100 % line coverage overall)
+- [x] `flutter build apk --debug --flavor dev -t lib/main_dev.dart` succeeds
+
+### Review (2026-12-02)
+- **Hindi copy** for the five new keys approved: `errorLocationPermissionDeniedTitle`, `errorLocationPermissionDeniedBody`, `allowLocation`, `loading`, and `devRibbon` (kept as "DEV").
+- **Q2-E3** resolved: the title stays `title`.

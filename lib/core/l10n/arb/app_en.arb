@@ -149,6 +149,10 @@
   "@errorLocationServiceDisabledTitle": { "description": "Error title: the device's location services are turned off (LocationServiceDisabledFailure)." },
   "errorLocationServiceDisabledBody": "Turn on location to see weather where you are.",
   "@errorLocationServiceDisabledBody": { "description": "Error body for LocationServiceDisabledFailure." },
+  "errorLocationPermissionDeniedTitle": "Location access needed",
+  "@errorLocationPermissionDeniedTitle": { "description": "Error title: the user declined location access but can be asked again (LocationPermissionDeniedFailure)." },
+  "errorLocationPermissionDeniedBody": "Allow location to see weather where you are, or search for a city.",
+  "@errorLocationPermissionDeniedBody": { "description": "Error body for LocationPermissionDeniedFailure." },
   "errorLocationPermanentlyDeniedTitle": "Location access is off",
   "@errorLocationPermanentlyDeniedTitle": { "description": "Error title: location permission was denied for good (LocationPermanentlyDeniedFailure)." },
   "errorLocationPermanentlyDeniedBody": "Allow location for Weather in Settings, or search for a city.",
@@ -163,5 +167,12 @@
   "turnOnLocation": "Turn on location",
   "@turnOnLocation": { "description": "Button: opens the system location settings." },
   "searchCity": "Search a city",
-  "@searchCity": { "description": "Button: opens city search." }
+  "@searchCity": { "description": "Button: opens city search." },
+  "allowLocation": "Allow location",
+  "@allowLocation": { "description": "Button: asks the system for location permission again." },
+
+  "loading": "Loading",
+  "@loading": { "description": "Screen reader label for a skeleton placeholder while content loads." },
+  "devRibbon": "DEV",
+  "@devRibbon": { "description": "Corner ribbon on internal dev builds. Kept as the Latin 'DEV' in every language; it is a build marker, not prose." }
 }

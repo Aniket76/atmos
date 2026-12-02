@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/app/app.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
@@ -6,6 +7,7 @@ import 'package:weather_app/app/theme/tokens/app_durations.dart';
 import 'package:weather_app/core/config/app_config.dart';
 import 'package:weather_app/core/config/flavor.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
+import 'package:weather_app/core/widgets/flavor_banner.dart';
 
 void main() {
   AppConfig devConfig() => AppConfig.create(
@@ -48,6 +50,48 @@ void main() {
       );
       expect(app.supportedLocales, const [Locale('en'), Locale('hi')]);
       expect(app.locale, isNull);
+    });
+
+    testWidgets('exposes the config to widgets below MaterialApp', (
+      tester,
+    ) async {
+      final config = devConfig();
+      await tester.pumpWidget(App(config: config));
+
+      final context = tester.element(find.byType(Scaffold));
+      expect(context.read<AppConfig>(), same(config));
+    });
+
+    testWidgets('draws the DEV ribbon above every route in dev', (
+      tester,
+    ) async {
+      await tester.pumpWidget(App(config: devConfig()));
+
+      final banner = tester.widget<FlavorBanner>(find.byType(FlavorBanner));
+      expect(banner.flavor, Flavor.dev);
+      expect(find.byType(Banner), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byType(Navigator),
+          matching: find.byType(Banner),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('draws no ribbon in prod', (tester) async {
+      await tester.pumpWidget(
+        App(
+          config: AppConfig.create(
+            flavor: Flavor.prod,
+            openWeatherApiKey: 'test-key',
+            openWeatherBaseUrl: 'https://api.example.com',
+          ),
+        ),
+      );
+
+      expect(find.byType(FlavorBanner), findsOneWidget);
+      expect(find.byType(Banner), findsNothing);
     });
 
     for (final (device, expected, tabHome) in [

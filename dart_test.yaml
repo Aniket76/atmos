@@ -1,0 +1,4 @@
+# Test tags. `golden` is added by alchemist's goldenTest, so golden tests can
+# be run (`--tags golden`) or skipped (`--exclude-tags golden`) on their own.
+tags:
+  golden:

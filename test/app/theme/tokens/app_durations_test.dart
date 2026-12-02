@@ -13,6 +13,11 @@ void main() {
       expect(AppDurations.slowCurve, Curves.easeInOutCubic);
     });
 
+    test('match the snackbar display times', () {
+      expect(AppDurations.snackBar, const Duration(seconds: 4));
+      expect(AppDurations.snackBarWithAction, const Duration(seconds: 6));
+    });
+
     group('resolve', () {
       Future<Duration> resolveWith(
         WidgetTester tester, {

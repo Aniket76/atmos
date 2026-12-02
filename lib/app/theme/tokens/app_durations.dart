@@ -11,6 +11,13 @@ abstract final class AppDurations {
   /// 360 ms: hero tint change, page transitions. Pair with [slowCurve].
   static const Duration slow = Duration(milliseconds: 360);
 
+  /// 4 s: how long a snackbar without an action stays (DESIGN.md §5.1).
+  static const Duration snackBar = Duration(seconds: 4);
+
+  /// 6 s: how long a snackbar with an action stays, so there's time to reach
+  /// the action (DESIGN.md §5.1).
+  static const Duration snackBarWithAction = Duration(seconds: 6);
+
   /// Curve for [fast].
   static const Curve fastCurve = Curves.easeOut;
 
