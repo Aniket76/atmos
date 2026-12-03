@@ -151,7 +151,7 @@ Group packages by purpose. Every group starts with a one-line comment saying wha
 | | `# Models:` | freezed_annotation, json_annotation |
 | | `# Routing:` | auto_route |
 | | `# Local storage:` | drift, drift_flutter, shared_preferences |
-| | `# Device services:` | geolocator |
+| | `# Device services:` | geolocator, package_info_plus |
 | | `# UI & assets:` | flutter_native_splash, flutter_svg, lottie, skeletonizer |
 | | `# Localization:` | flutter_localizations, intl |
 | | `# Logging:` | talker_* |

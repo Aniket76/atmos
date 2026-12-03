@@ -26,7 +26,7 @@ Locked: 2026-11-30. Purpose: reference template for all future Flutter projects.
 | Models | freezed_annotation, json_annotation |
 | Routing | auto_route |
 | Storage | drift, drift_flutter, shared_preferences |
-| Device | geolocator |
+| Device | geolocator, package_info_plus (app version and build number for Settings → About; added 2026-12-04, F8) |
 | UI & assets | flutter_svg, lottie, skeletonizer, flutter_native_splash |
 | Localization | intl, flutter_localizations (SDK) |
 | Logging & monitoring | talker_flutter, talker_dio_logger, talker_bloc_logger, firebase_core, firebase_crashlytics |
