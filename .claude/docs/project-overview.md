@@ -72,7 +72,7 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 - **Pattern:** reusing one view with different inputs, and route arguments for the city.
 ### F5. Day detail (pushed)
 - The day's 3-hour breakdown: time, temperature, condition, chance of rain, wind, humidity.
-- Receives the `DailyForecast` entity as a **typed route argument**. No API call and no Bloc.
+- Receives the `DailyForecast` entity, the `City` and the city's UTC offset as **typed route arguments** (`day`, `city`, `utcOffset`). No API call and no Bloc; units come from the app-wide `AppSettingsCubit`.
 - **Pattern:** auto_route typed, non-serializable arguments.
 ### F6. Search
 - A search field with a **debounce of about 400 ms** and **restartable** events, so older requests are cancelled when a new one starts.
@@ -113,7 +113,7 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 | 3c | Settings | Tab | `/settings` |
 | 4 | Search | Pushed, full screen | `/search` |
 | 5 | City weather | Pushed | `/city/:lat/:lon` (typed `City` argument; the path params are filled from it; no deep links in v1) |
-| 6 | Day detail | Pushed | `/city/day` (typed argument) |
+| 6 | Day detail | Pushed | `/city/day` (typed `DailyForecast`, `City` and `Duration utcOffset` arguments; no deep links in v1) |
 | 7 | Logs (dev only) | Pushed | `/dev/logs` |
  
 That's **7 distinct screens plus 3 tabs**.
