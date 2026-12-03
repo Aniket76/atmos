@@ -8,6 +8,8 @@ analyzer:
     - "**/*.gr.dart"
     - "**/*.config.dart"
     - "**/*.gen.dart"
+    # drift_dev make-migrations step helpers.
+    - "**/*.steps.dart"
     - lib/core/l10n/gen/**
     # drift_dev's schema snapshots for the migration test.
     - test/**/generated/**

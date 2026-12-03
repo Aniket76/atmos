@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:injectable/injectable.dart';
+import 'package:weather_app/core/storage/database/app_database.steps.dart';
 import 'package:weather_app/core/storage/database/tables/cached_weather.dart';
 import 'package:weather_app/core/storage/database/tables/favorites.dart';
 import 'package:weather_app/core/storage/database/tables/recent_searches.dart';
@@ -31,14 +32,25 @@ class AppDatabase extends _$AppDatabase {
   static const fileName = 'weather_app';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    // Phase 7 adds `onUpgrade: stepByStep(from1To2: …)` for favorites'
-    // sortOrder, built from the generated `app_database.steps.dart`.
+    onUpgrade: stepByStep(from1To2: _from1To2),
   );
+
+  // Adds sortOrder and numbers existing rows in the order they were saved, so
+  // the list a v1 user sees keeps its order. added_at is ISO-8601 UTC text
+  // written by Clock, so text order is time order.
+  static Future<void> _from1To2(Migrator m, Schema2 schema) async {
+    await m.addColumn(schema.favorites, schema.favorites.sortOrder);
+    await m.database.customStatement(
+      'UPDATE favorites SET sort_order = (SELECT COUNT(*) FROM favorites f2 '
+      'WHERE f2.added_at < favorites.added_at OR (f2.added_at = '
+      'favorites.added_at AND f2.id < favorites.id))',
+    );
+  }
 
   @override
   @disposeMethod

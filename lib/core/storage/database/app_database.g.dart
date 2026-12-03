@@ -415,6 +415,18 @@ class $FavoritesTable extends Favorites
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -424,6 +436,7 @@ class $FavoritesTable extends Favorites
     lat,
     lon,
     addedAt,
+    sortOrder,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -486,6 +499,12 @@ class $FavoritesTable extends Favorites
     } else if (isInserting) {
       context.missing(_addedAtMeta);
     }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
     return context;
   }
 
@@ -527,6 +546,10 @@ class $FavoritesTable extends Favorites
         DriftSqlType.dateTime,
         data['${effectivePrefix}added_at'],
       )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
     );
   }
 
@@ -557,6 +580,9 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
 
   /// When the city was added.
   final DateTime addedAt;
+
+  /// Position in the user's list, 0 first (F7). Added in schema v2.
+  final int sortOrder;
   const FavoriteRow({
     required this.id,
     required this.name,
@@ -565,6 +591,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
     required this.lat,
     required this.lon,
     required this.addedAt,
+    required this.sortOrder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -578,6 +605,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
     map['lat'] = Variable<double>(lat);
     map['lon'] = Variable<double>(lon);
     map['added_at'] = Variable<DateTime>(addedAt);
+    map['sort_order'] = Variable<int>(sortOrder);
     return map;
   }
 
@@ -592,6 +620,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
       lat: Value(lat),
       lon: Value(lon),
       addedAt: Value(addedAt),
+      sortOrder: Value(sortOrder),
     );
   }
 
@@ -608,6 +637,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
       lat: serializer.fromJson<double>(json['lat']),
       lon: serializer.fromJson<double>(json['lon']),
       addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
     );
   }
   @override
@@ -621,6 +651,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
       'lat': serializer.toJson<double>(lat),
       'lon': serializer.toJson<double>(lon),
       'addedAt': serializer.toJson<DateTime>(addedAt),
+      'sortOrder': serializer.toJson<int>(sortOrder),
     };
   }
 
@@ -632,6 +663,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
     double? lat,
     double? lon,
     DateTime? addedAt,
+    int? sortOrder,
   }) => FavoriteRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -640,6 +672,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
     lat: lat ?? this.lat,
     lon: lon ?? this.lon,
     addedAt: addedAt ?? this.addedAt,
+    sortOrder: sortOrder ?? this.sortOrder,
   );
   FavoriteRow copyWithCompanion(FavoritesCompanion data) {
     return FavoriteRow(
@@ -650,6 +683,7 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
       lat: data.lat.present ? data.lat.value : this.lat,
       lon: data.lon.present ? data.lon.value : this.lon,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
     );
   }
 
@@ -662,13 +696,15 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
           ..write('country: $country, ')
           ..write('lat: $lat, ')
           ..write('lon: $lon, ')
-          ..write('addedAt: $addedAt')
+          ..write('addedAt: $addedAt, ')
+          ..write('sortOrder: $sortOrder')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, state, country, lat, lon, addedAt);
+  int get hashCode =>
+      Object.hash(id, name, state, country, lat, lon, addedAt, sortOrder);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -679,7 +715,8 @@ class FavoriteRow extends DataClass implements Insertable<FavoriteRow> {
           other.country == this.country &&
           other.lat == this.lat &&
           other.lon == this.lon &&
-          other.addedAt == this.addedAt);
+          other.addedAt == this.addedAt &&
+          other.sortOrder == this.sortOrder);
 }
 
 class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
@@ -690,6 +727,7 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
   final Value<double> lat;
   final Value<double> lon;
   final Value<DateTime> addedAt;
+  final Value<int> sortOrder;
   const FavoritesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -698,6 +736,7 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
     this.lat = const Value.absent(),
     this.lon = const Value.absent(),
     this.addedAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
   });
   FavoritesCompanion.insert({
     this.id = const Value.absent(),
@@ -707,6 +746,7 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
     required double lat,
     required double lon,
     required DateTime addedAt,
+    this.sortOrder = const Value.absent(),
   }) : name = Value(name),
        country = Value(country),
        lat = Value(lat),
@@ -720,6 +760,7 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
     Expression<double>? lat,
     Expression<double>? lon,
     Expression<DateTime>? addedAt,
+    Expression<int>? sortOrder,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -729,6 +770,7 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
       if (lat != null) 'lat': lat,
       if (lon != null) 'lon': lon,
       if (addedAt != null) 'added_at': addedAt,
+      if (sortOrder != null) 'sort_order': sortOrder,
     });
   }
 
@@ -740,6 +782,7 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
     Value<double>? lat,
     Value<double>? lon,
     Value<DateTime>? addedAt,
+    Value<int>? sortOrder,
   }) {
     return FavoritesCompanion(
       id: id ?? this.id,
@@ -749,6 +792,7 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
       lat: lat ?? this.lat,
       lon: lon ?? this.lon,
       addedAt: addedAt ?? this.addedAt,
+      sortOrder: sortOrder ?? this.sortOrder,
     );
   }
 
@@ -776,6 +820,9 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
     if (addedAt.present) {
       map['added_at'] = Variable<DateTime>(addedAt.value);
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
     return map;
   }
 
@@ -788,7 +835,8 @@ class FavoritesCompanion extends UpdateCompanion<FavoriteRow> {
           ..write('country: $country, ')
           ..write('lat: $lat, ')
           ..write('lon: $lon, ')
-          ..write('addedAt: $addedAt')
+          ..write('addedAt: $addedAt, ')
+          ..write('sortOrder: $sortOrder')
           ..write(')'))
         .toString();
   }
@@ -1478,6 +1526,7 @@ typedef $$FavoritesTableCreateCompanionBuilder = FavoritesCompanion Function({
   required double lat,
   required double lon,
   required DateTime addedAt,
+  Value<int> sortOrder,
 });
 typedef $$FavoritesTableUpdateCompanionBuilder = FavoritesCompanion Function({
   Value<int> id,
@@ -1487,6 +1536,7 @@ typedef $$FavoritesTableUpdateCompanionBuilder = FavoritesCompanion Function({
   Value<double> lat,
   Value<double> lon,
   Value<DateTime> addedAt,
+  Value<int> sortOrder,
 });
 
 class $$FavoritesTableFilterComposer
@@ -1530,6 +1580,11 @@ class $$FavoritesTableFilterComposer
 
   ColumnFilters<DateTime> get addedAt => $composableBuilder(
     column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1577,6 +1632,11 @@ class $$FavoritesTableOrderingComposer
     column: $table.addedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FavoritesTableAnnotationComposer
@@ -1608,6 +1668,9 @@ class $$FavoritesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get addedAt =>
       $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 }
 
 class $$FavoritesTableTableManager
@@ -1648,6 +1711,7 @@ class $$FavoritesTableTableManager
                 Value<double> lat = const Value.absent(),
                 Value<double> lon = const Value.absent(),
                 Value<DateTime> addedAt = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
               }) => FavoritesCompanion(
                 id: id,
                 name: name,
@@ -1656,6 +1720,7 @@ class $$FavoritesTableTableManager
                 lat: lat,
                 lon: lon,
                 addedAt: addedAt,
+                sortOrder: sortOrder,
               ),
           createCompanionCallback:
               ({
@@ -1666,6 +1731,7 @@ class $$FavoritesTableTableManager
                 required double lat,
                 required double lon,
                 required DateTime addedAt,
+                Value<int> sortOrder = const Value.absent(),
               }) => FavoritesCompanion.insert(
                 id: id,
                 name: name,
@@ -1674,6 +1740,7 @@ class $$FavoritesTableTableManager
                 lat: lat,
                 lon: lon,
                 addedAt: addedAt,
+                sortOrder: sortOrder,
               ),
           withReferenceMapper: (p0) => p0
               .map(

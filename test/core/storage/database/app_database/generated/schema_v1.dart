@@ -4,7 +4,8 @@
 //
 import 'package:drift/drift.dart';
 
-class CachedWeather extends Table with TableInfo {
+class CachedWeather extends Table
+    with TableInfo<CachedWeather, CachedWeatherData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -56,8 +57,26 @@ class CachedWeather extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {cacheKey};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  CachedWeatherData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedWeatherData(
+      cacheKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cache_key'],
+      )!,
+      cityJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}city_json'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+    );
   }
 
   @override
@@ -71,7 +90,195 @@ class CachedWeather extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Favorites extends Table with TableInfo {
+class CachedWeatherData extends DataClass
+    implements Insertable<CachedWeatherData> {
+  final String cacheKey;
+  final String cityJson;
+  final String payloadJson;
+  final String fetchedAt;
+  const CachedWeatherData({
+    required this.cacheKey,
+    required this.cityJson,
+    required this.payloadJson,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['cache_key'] = Variable<String>(cacheKey);
+    map['city_json'] = Variable<String>(cityJson);
+    map['payload_json'] = Variable<String>(payloadJson);
+    map['fetched_at'] = Variable<String>(fetchedAt);
+    return map;
+  }
+
+  CachedWeatherCompanion toCompanion(bool nullToAbsent) {
+    return CachedWeatherCompanion(
+      cacheKey: Value(cacheKey),
+      cityJson: Value(cityJson),
+      payloadJson: Value(payloadJson),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory CachedWeatherData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedWeatherData(
+      cacheKey: serializer.fromJson<String>(json['cacheKey']),
+      cityJson: serializer.fromJson<String>(json['cityJson']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      fetchedAt: serializer.fromJson<String>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'cacheKey': serializer.toJson<String>(cacheKey),
+      'cityJson': serializer.toJson<String>(cityJson),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'fetchedAt': serializer.toJson<String>(fetchedAt),
+    };
+  }
+
+  CachedWeatherData copyWith({
+    String? cacheKey,
+    String? cityJson,
+    String? payloadJson,
+    String? fetchedAt,
+  }) => CachedWeatherData(
+    cacheKey: cacheKey ?? this.cacheKey,
+    cityJson: cityJson ?? this.cityJson,
+    payloadJson: payloadJson ?? this.payloadJson,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  CachedWeatherData copyWithCompanion(CachedWeatherCompanion data) {
+    return CachedWeatherData(
+      cacheKey: data.cacheKey.present ? data.cacheKey.value : this.cacheKey,
+      cityJson: data.cityJson.present ? data.cityJson.value : this.cityJson,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedWeatherData(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('cityJson: $cityJson, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(cacheKey, cityJson, payloadJson, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedWeatherData &&
+          other.cacheKey == this.cacheKey &&
+          other.cityJson == this.cityJson &&
+          other.payloadJson == this.payloadJson &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class CachedWeatherCompanion extends UpdateCompanion<CachedWeatherData> {
+  final Value<String> cacheKey;
+  final Value<String> cityJson;
+  final Value<String> payloadJson;
+  final Value<String> fetchedAt;
+  final Value<int> rowid;
+  const CachedWeatherCompanion({
+    this.cacheKey = const Value.absent(),
+    this.cityJson = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedWeatherCompanion.insert({
+    required String cacheKey,
+    required String cityJson,
+    required String payloadJson,
+    required String fetchedAt,
+    this.rowid = const Value.absent(),
+  }) : cacheKey = Value(cacheKey),
+       cityJson = Value(cityJson),
+       payloadJson = Value(payloadJson),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<CachedWeatherData> custom({
+    Expression<String>? cacheKey,
+    Expression<String>? cityJson,
+    Expression<String>? payloadJson,
+    Expression<String>? fetchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (cacheKey != null) 'cache_key': cacheKey,
+      if (cityJson != null) 'city_json': cityJson,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedWeatherCompanion copyWith({
+    Value<String>? cacheKey,
+    Value<String>? cityJson,
+    Value<String>? payloadJson,
+    Value<String>? fetchedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedWeatherCompanion(
+      cacheKey: cacheKey ?? this.cacheKey,
+      cityJson: cityJson ?? this.cityJson,
+      payloadJson: payloadJson ?? this.payloadJson,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (cacheKey.present) {
+      map['cache_key'] = Variable<String>(cacheKey.value);
+    }
+    if (cityJson.present) {
+      map['city_json'] = Variable<String>(cityJson.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<String>(fetchedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedWeatherCompanion(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('cityJson: $cityJson, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Favorites extends Table with TableInfo<Favorites, FavoritesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -155,8 +362,38 @@ class Favorites extends Table with TableInfo {
     {lat, lon},
   ];
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  FavoritesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FavoritesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      ),
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      )!,
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lon: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lon'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}added_at'],
+      )!,
+    );
   }
 
   @override
@@ -170,7 +407,253 @@ class Favorites extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class RecentSearches extends Table with TableInfo {
+class FavoritesData extends DataClass implements Insertable<FavoritesData> {
+  final int id;
+  final String name;
+  final String? state;
+  final String country;
+  final double lat;
+  final double lon;
+  final String addedAt;
+  const FavoritesData({
+    required this.id,
+    required this.name,
+    this.state,
+    required this.country,
+    required this.lat,
+    required this.lon,
+    required this.addedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || state != null) {
+      map['state'] = Variable<String>(state);
+    }
+    map['country'] = Variable<String>(country);
+    map['lat'] = Variable<double>(lat);
+    map['lon'] = Variable<double>(lon);
+    map['added_at'] = Variable<String>(addedAt);
+    return map;
+  }
+
+  FavoritesCompanion toCompanion(bool nullToAbsent) {
+    return FavoritesCompanion(
+      id: Value(id),
+      name: Value(name),
+      state: state == null && nullToAbsent
+          ? const Value.absent()
+          : Value(state),
+      country: Value(country),
+      lat: Value(lat),
+      lon: Value(lon),
+      addedAt: Value(addedAt),
+    );
+  }
+
+  factory FavoritesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FavoritesData(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      state: serializer.fromJson<String?>(json['state']),
+      country: serializer.fromJson<String>(json['country']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lon: serializer.fromJson<double>(json['lon']),
+      addedAt: serializer.fromJson<String>(json['addedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'state': serializer.toJson<String?>(state),
+      'country': serializer.toJson<String>(country),
+      'lat': serializer.toJson<double>(lat),
+      'lon': serializer.toJson<double>(lon),
+      'addedAt': serializer.toJson<String>(addedAt),
+    };
+  }
+
+  FavoritesData copyWith({
+    int? id,
+    String? name,
+    Value<String?> state = const Value.absent(),
+    String? country,
+    double? lat,
+    double? lon,
+    String? addedAt,
+  }) => FavoritesData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    state: state.present ? state.value : this.state,
+    country: country ?? this.country,
+    lat: lat ?? this.lat,
+    lon: lon ?? this.lon,
+    addedAt: addedAt ?? this.addedAt,
+  );
+  FavoritesData copyWithCompanion(FavoritesCompanion data) {
+    return FavoritesData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      state: data.state.present ? data.state.value : this.state,
+      country: data.country.present ? data.country.value : this.country,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lon: data.lon.present ? data.lon.value : this.lon,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavoritesData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('state: $state, ')
+          ..write('country: $country, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, state, country, lat, lon, addedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FavoritesData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.state == this.state &&
+          other.country == this.country &&
+          other.lat == this.lat &&
+          other.lon == this.lon &&
+          other.addedAt == this.addedAt);
+}
+
+class FavoritesCompanion extends UpdateCompanion<FavoritesData> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String?> state;
+  final Value<String> country;
+  final Value<double> lat;
+  final Value<double> lon;
+  final Value<String> addedAt;
+  const FavoritesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.state = const Value.absent(),
+    this.country = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lon = const Value.absent(),
+    this.addedAt = const Value.absent(),
+  });
+  FavoritesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.state = const Value.absent(),
+    required String country,
+    required double lat,
+    required double lon,
+    required String addedAt,
+  }) : name = Value(name),
+       country = Value(country),
+       lat = Value(lat),
+       lon = Value(lon),
+       addedAt = Value(addedAt);
+  static Insertable<FavoritesData> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? state,
+    Expression<String>? country,
+    Expression<double>? lat,
+    Expression<double>? lon,
+    Expression<String>? addedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (state != null) 'state': state,
+      if (country != null) 'country': country,
+      if (lat != null) 'lat': lat,
+      if (lon != null) 'lon': lon,
+      if (addedAt != null) 'added_at': addedAt,
+    });
+  }
+
+  FavoritesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String?>? state,
+    Value<String>? country,
+    Value<double>? lat,
+    Value<double>? lon,
+    Value<String>? addedAt,
+  }) {
+    return FavoritesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      state: state ?? this.state,
+      country: country ?? this.country,
+      lat: lat ?? this.lat,
+      lon: lon ?? this.lon,
+      addedAt: addedAt ?? this.addedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lon.present) {
+      map['lon'] = Variable<double>(lon.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<String>(addedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FavoritesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('state: $state, ')
+          ..write('country: $country, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class RecentSearches extends Table
+    with TableInfo<RecentSearches, RecentSearchesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -254,8 +737,38 @@ class RecentSearches extends Table with TableInfo {
     {lat, lon},
   ];
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  RecentSearchesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecentSearchesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      ),
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      )!,
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lon: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lon'],
+      )!,
+      searchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}searched_at'],
+      )!,
+    );
   }
 
   @override
@@ -267,6 +780,255 @@ class RecentSearches extends Table with TableInfo {
   List<String> get customConstraints => const ['UNIQUE(lat, lon)'];
   @override
   bool get dontWriteConstraints => true;
+}
+
+class RecentSearchesData extends DataClass
+    implements Insertable<RecentSearchesData> {
+  final int id;
+  final String name;
+  final String? state;
+  final String country;
+  final double lat;
+  final double lon;
+  final String searchedAt;
+  const RecentSearchesData({
+    required this.id,
+    required this.name,
+    this.state,
+    required this.country,
+    required this.lat,
+    required this.lon,
+    required this.searchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || state != null) {
+      map['state'] = Variable<String>(state);
+    }
+    map['country'] = Variable<String>(country);
+    map['lat'] = Variable<double>(lat);
+    map['lon'] = Variable<double>(lon);
+    map['searched_at'] = Variable<String>(searchedAt);
+    return map;
+  }
+
+  RecentSearchesCompanion toCompanion(bool nullToAbsent) {
+    return RecentSearchesCompanion(
+      id: Value(id),
+      name: Value(name),
+      state: state == null && nullToAbsent
+          ? const Value.absent()
+          : Value(state),
+      country: Value(country),
+      lat: Value(lat),
+      lon: Value(lon),
+      searchedAt: Value(searchedAt),
+    );
+  }
+
+  factory RecentSearchesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecentSearchesData(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      state: serializer.fromJson<String?>(json['state']),
+      country: serializer.fromJson<String>(json['country']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lon: serializer.fromJson<double>(json['lon']),
+      searchedAt: serializer.fromJson<String>(json['searchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'state': serializer.toJson<String?>(state),
+      'country': serializer.toJson<String>(country),
+      'lat': serializer.toJson<double>(lat),
+      'lon': serializer.toJson<double>(lon),
+      'searchedAt': serializer.toJson<String>(searchedAt),
+    };
+  }
+
+  RecentSearchesData copyWith({
+    int? id,
+    String? name,
+    Value<String?> state = const Value.absent(),
+    String? country,
+    double? lat,
+    double? lon,
+    String? searchedAt,
+  }) => RecentSearchesData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    state: state.present ? state.value : this.state,
+    country: country ?? this.country,
+    lat: lat ?? this.lat,
+    lon: lon ?? this.lon,
+    searchedAt: searchedAt ?? this.searchedAt,
+  );
+  RecentSearchesData copyWithCompanion(RecentSearchesCompanion data) {
+    return RecentSearchesData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      state: data.state.present ? data.state.value : this.state,
+      country: data.country.present ? data.country.value : this.country,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lon: data.lon.present ? data.lon.value : this.lon,
+      searchedAt: data.searchedAt.present
+          ? data.searchedAt.value
+          : this.searchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecentSearchesData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('state: $state, ')
+          ..write('country: $country, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('searchedAt: $searchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, state, country, lat, lon, searchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecentSearchesData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.state == this.state &&
+          other.country == this.country &&
+          other.lat == this.lat &&
+          other.lon == this.lon &&
+          other.searchedAt == this.searchedAt);
+}
+
+class RecentSearchesCompanion extends UpdateCompanion<RecentSearchesData> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String?> state;
+  final Value<String> country;
+  final Value<double> lat;
+  final Value<double> lon;
+  final Value<String> searchedAt;
+  const RecentSearchesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.state = const Value.absent(),
+    this.country = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lon = const Value.absent(),
+    this.searchedAt = const Value.absent(),
+  });
+  RecentSearchesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.state = const Value.absent(),
+    required String country,
+    required double lat,
+    required double lon,
+    required String searchedAt,
+  }) : name = Value(name),
+       country = Value(country),
+       lat = Value(lat),
+       lon = Value(lon),
+       searchedAt = Value(searchedAt);
+  static Insertable<RecentSearchesData> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? state,
+    Expression<String>? country,
+    Expression<double>? lat,
+    Expression<double>? lon,
+    Expression<String>? searchedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (state != null) 'state': state,
+      if (country != null) 'country': country,
+      if (lat != null) 'lat': lat,
+      if (lon != null) 'lon': lon,
+      if (searchedAt != null) 'searched_at': searchedAt,
+    });
+  }
+
+  RecentSearchesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String?>? state,
+    Value<String>? country,
+    Value<double>? lat,
+    Value<double>? lon,
+    Value<String>? searchedAt,
+  }) {
+    return RecentSearchesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      state: state ?? this.state,
+      country: country ?? this.country,
+      lat: lat ?? this.lat,
+      lon: lon ?? this.lon,
+      searchedAt: searchedAt ?? this.searchedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lon.present) {
+      map['lon'] = Variable<double>(lon.value);
+    }
+    if (searchedAt.present) {
+      map['searched_at'] = Variable<String>(searchedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecentSearchesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('state: $state, ')
+          ..write('country: $country, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('searchedAt: $searchedAt')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {

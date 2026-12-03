@@ -40,11 +40,11 @@ void main() {
       );
 
   group('AppDatabase', () {
-    test('is at schema version 1', () {
-      expect(db.schemaVersion, 1);
+    test('is at schema version 2', () {
+      expect(db.schemaVersion, 2);
     });
 
-    test('creates the three v1 tables with the documented names', () async {
+    test('creates the three tables with the documented names', () async {
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -59,7 +59,7 @@ void main() {
       ]);
     });
 
-    test('has no sortOrder on favorites yet (it arrives in v2)', () async {
+    test('adds sort_order to favorites in v2, defaulting to 0', () async {
       final columns = await db
           .customSelect("SELECT name FROM pragma_table_info('favorites')")
           .get();
@@ -72,7 +72,21 @@ void main() {
         'lat',
         'lon',
         'added_at',
+        'sort_order',
       ]);
+
+      await db
+          .into(db.favorites)
+          .insert(
+            FavoritesCompanion.insert(
+              name: 'Mumbai',
+              country: 'IN',
+              lat: 19.0785451,
+              lon: 72.878176,
+              addedAt: DateTime.utc(2026, 12, 3),
+            ),
+          );
+      expect((await db.select(db.favorites).getSingle()).sortOrder, 0);
     });
   });
 
