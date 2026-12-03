@@ -135,4 +135,43 @@ void main() {
       expect(at(const Duration(days: 3)), 'Updated 3 days ago');
     });
   });
+
+  group('age', () {
+    String at(Duration age, {bool hindi = false}) => DateFormatter.age(
+      fetchedAt: noon,
+      now: noon.add(age),
+      l10n: hindi ? hi : en,
+    );
+
+    test('reads 1 min for 0 and 1 minute', () {
+      expect(at(Duration.zero), '1 min ago');
+      expect(at(const Duration(minutes: 1)), '1 min ago');
+    });
+
+    test('reads 25 and 59 min', () {
+      expect(at(const Duration(minutes: 25)), '25 min ago');
+      expect(at(const Duration(minutes: 59)), '59 min ago');
+    });
+
+    test('reads 1, 3 and 23 h', () {
+      expect(at(const Duration(minutes: 60)), '1 h ago');
+      expect(at(const Duration(hours: 3)), '3 h ago');
+      expect(at(const Duration(hours: 23)), '23 h ago');
+    });
+
+    test('reads 1 day and 3 days', () {
+      expect(at(const Duration(hours: 24)), '1 day ago');
+      expect(at(const Duration(days: 3)), '3 days ago');
+    });
+
+    test('reads 1 min when fetchedAt is in the future', () {
+      expect(at(const Duration(minutes: -10)), '1 min ago');
+    });
+
+    test('formats in Hindi', () {
+      expect(at(const Duration(minutes: 25), hindi: true), '25 मिनट पहले');
+      expect(at(const Duration(hours: 3), hindi: true), '3 घंटे पहले');
+      expect(at(const Duration(days: 3), hindi: true), '3 दिन पहले');
+    });
+  });
 }

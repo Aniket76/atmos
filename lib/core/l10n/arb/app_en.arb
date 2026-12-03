@@ -133,6 +133,97 @@
   },
   "undo": "Undo",
   "@undo": { "description": "Snackbar action: restores what was just removed." },
+  "favoritesEmptyTitle": "No favourite cities yet",
+  "@favoritesEmptyTitle": { "description": "Empty state title on the Favourites tab." },
+  "favoritesEmptyBody": "Save cities to check their weather at a glance.",
+  "@favoritesEmptyBody": { "description": "Empty state body on the Favourites tab." },
+  "favoritesCountSemanticLabel": "{count} of {max} cities saved",
+  "@favoritesCountSemanticLabel": {
+    "description": "Screen reader label of the Favourites header counter.",
+    "placeholders": {
+      "count": { "type": "int", "example": "5" },
+      "max": { "type": "int", "example": "10" }
+    }
+  },
+  "favoriteSubtitle": "{country} · {condition}",
+  "@favoriteSubtitle": {
+    "description": "Favourite tile subtitle: country code and weather condition.",
+    "placeholders": {
+      "country": { "type": "String", "example": "IN" },
+      "condition": { "type": "String", "example": "Rain" }
+    }
+  },
+  "favoriteTileSemanticLabel": "{city}, {country}, {temp} degrees, {condition}",
+  "@favoriteTileSemanticLabel": {
+    "description": "Screen reader label of a favourite tile with weather.",
+    "placeholders": {
+      "city": { "type": "String", "example": "Mumbai" },
+      "country": { "type": "String", "example": "IN" },
+      "temp": { "type": "String", "example": "26" },
+      "condition": { "type": "String", "example": "Rain" }
+    }
+  },
+  "favoriteTileStatusSemanticLabel": "{label}, {status}",
+  "@favoriteTileStatusSemanticLabel": {
+    "description": "Screen reader label of a favourite tile followed by its status line.",
+    "placeholders": {
+      "label": { "type": "String", "example": "Mumbai, IN, 26 degrees, Rain" },
+      "status": { "type": "String", "example": "Saved 25 min ago" }
+    }
+  },
+  "favoriteLoadingSemanticLabel": "{city}, loading weather",
+  "@favoriteLoadingSemanticLabel": {
+    "description": "Screen reader label of a favourite tile whose weather is loading.",
+    "placeholders": {
+      "city": { "type": "String", "example": "Sydney" }
+    }
+  },
+  "favoriteLoadFailed": "Couldn't load weather",
+  "@favoriteLoadFailed": { "description": "Favourite tile line when there is no weather to show." },
+  "favoriteSavedAgo": "Saved {age}",
+  "@favoriteSavedAgo": {
+    "description": "Favourite tile status line for stale weather. [age] is a phrase like '25 min ago'.",
+    "placeholders": {
+      "age": { "type": "String", "example": "25 min ago" }
+    }
+  },
+  "favoriteRefreshFailed": "Couldn't refresh · saved {age}",
+  "@favoriteRefreshFailed": {
+    "description": "Favourite tile status line after a failed refresh. [age] is a phrase like '3 h ago'.",
+    "placeholders": {
+      "age": { "type": "String", "example": "3 h ago" }
+    }
+  },
+  "ageMinutes": "{minutes} min ago",
+  "@ageMinutes": {
+    "description": "Short age phrase for under an hour.",
+    "placeholders": {
+      "minutes": { "type": "int", "example": "25" }
+    }
+  },
+  "ageHours": "{hours} h ago",
+  "@ageHours": {
+    "description": "Short age phrase for under a day.",
+    "placeholders": {
+      "hours": { "type": "int", "example": "3" }
+    }
+  },
+  "ageDays": "{days, plural, =1{1 day ago} other{{days} days ago}}",
+  "@ageDays": {
+    "description": "Short age phrase for a day or more.",
+    "placeholders": {
+      "days": { "type": "int", "example": "3" }
+    }
+  },
+  "remove": "Remove",
+  "@remove": { "description": "Screen reader action on a favourite tile: removes the city." },
+  "reorderCity": "Reorder {city}",
+  "@reorderCity": {
+    "description": "Label of the drag handle on a favourite tile.",
+    "placeholders": {
+      "city": { "type": "String", "example": "Mumbai" }
+    }
+  },
 
   "units": "Units",
   "@units": { "description": "Settings tile: metric or imperial units." },

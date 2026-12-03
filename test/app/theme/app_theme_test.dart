@@ -137,12 +137,19 @@ void main() {
       });
 
       test('temperature styles use Anek with tabular figures', () {
-        for (final style in [AppTextStyles.tempHero, AppTextStyles.tempLarge]) {
+        for (final style in [
+          AppTextStyles.tempHero,
+          AppTextStyles.tempLarge,
+          AppTextStyles.tempTile,
+        ]) {
           expect(style.fontFamily, FontFamily.anekLatin);
+          expect(style.fontFamilyFallback, AppTextStyles.fontFamilyFallback);
           expect(style.fontFeatures, [const FontFeature.tabularFigures()]);
         }
         expect(AppTextStyles.tempHero.fontSize, 96);
         expect(AppTextStyles.tempLarge.fontSize, 40);
+        expect(AppTextStyles.tempTile.fontSize, 28);
+        expect(AppTextStyles.tempTile.height, 32 / 28);
       });
     });
 

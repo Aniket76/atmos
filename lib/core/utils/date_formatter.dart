@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:intl/intl.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
 
@@ -60,6 +62,23 @@ abstract final class DateFormatter {
       Duration(inMinutes: < 60) => l10n.updatedAgo(minutes: age.inMinutes),
       Duration(inHours: < 24) => l10n.updatedHoursAgo(hours: age.inHours),
       _ => l10n.updatedDaysAgo(days: age.inDays),
+    };
+  }
+
+  /// How long ago [fetchedAt] was, as a short phrase ("25 min ago") for status
+  /// lines. Under a minute, or a clock behind [fetchedAt], reads as 1 min.
+  static String age({
+    required DateTime fetchedAt,
+    required DateTime now,
+    required AppLocalizations l10n,
+  }) {
+    final age = now.difference(fetchedAt);
+    return switch (age) {
+      Duration(inMinutes: < 60) => l10n.ageMinutes(
+        minutes: max(1, age.inMinutes),
+      ),
+      Duration(inHours: < 24) => l10n.ageHours(hours: age.inHours),
+      _ => l10n.ageDays(days: age.inDays),
     };
   }
 }
