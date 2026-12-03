@@ -4,12 +4,13 @@ import 'package:injectable/injectable.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/storage/preferences/preference_key.dart';
 import 'package:weather_app/core/storage/preferences/preferences_store.dart';
+import 'package:weather_app/core/utils/units.dart';
 import 'package:weather_app/features/location/domain/entities/city.dart';
 import 'package:weather_app/features/settings/data/mappers/home_city_mapper.dart';
+import 'package:weather_app/features/settings/data/models/home_city_dto.dart';
 import 'package:weather_app/features/settings/domain/entities/app_language.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
-import 'package:weather_app/features/settings/domain/entities/units.dart';
 
 /// Reads and writes the saved settings in SharedPreferences.
 @lazySingleton
@@ -41,6 +42,25 @@ class SettingsLocalDataSource {
     PreferenceKey.homeCity,
     jsonEncode(city.toHomeCityDto().toJson()),
   );
+
+  /// The saved home city, or null when none is saved or it can't be read.
+  ///
+  /// A damaged value is treated as none, so Home falls through to its empty
+  /// state instead of failing. The raw text is never logged: it holds a
+  /// location.
+  City? readHomeCity() {
+    final raw = _store.getString(PreferenceKey.homeCity);
+    if (raw == null) return null;
+    try {
+      if (jsonDecode(raw) case final Map<String, Object?> json) {
+        return HomeCityDto.fromJson(json).toEntity();
+      }
+    } on Exception {
+      // Falls through to the warning below.
+    }
+    _logger.warning('Ignoring saved homeCity; it could not be read');
+    return null;
+  }
 
   T? _parse<T extends Enum>(PreferenceKey key, List<T> values) {
     final raw = _store.getString(key);

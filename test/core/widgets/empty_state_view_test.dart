@@ -12,6 +12,7 @@ void main() {
       StateViewAction? primary,
       StateViewAction? secondary,
       String? hint,
+      bool isPrimaryLoading = false,
     }) {
       return EmptyStateView(
         icon: Icons.star_rounded,
@@ -20,8 +21,27 @@ void main() {
         primaryAction: primary,
         secondaryAction: secondary,
         hint: hint,
+        isPrimaryLoading: isPrimaryLoading,
       );
     }
+
+    testWidgets('shows the primary button loading when isPrimaryLoading is '
+        'set', (tester) async {
+      var taps = 0;
+      await tester.pumpApp(
+        subject(
+          primary: (label: 'Enable', onPressed: () => taps++),
+          isPrimaryLoading: true,
+        ),
+      );
+
+      expect(
+        tester.widget<AppButton>(find.byType(AppButton)).isLoading,
+        isTrue,
+      );
+      await tester.tap(find.byType(AppButton), warnIfMissed: false);
+      expect(taps, 0);
+    });
 
     testWidgets('shows the icon in a 120 surface-2 circle', (tester) async {
       await tester.pumpApp(subject());

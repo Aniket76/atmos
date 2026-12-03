@@ -68,5 +68,27 @@ void main() {
         );
       });
     });
+
+    group('getHomeCity', () {
+      const pune = City(name: 'Pune', country: 'IN', lat: 18.52, lon: 73.86);
+
+      test('returns Success with the city', () async {
+        when(local.readHomeCity).thenReturn(pune);
+
+        expect(
+          await repository.getHomeCity(),
+          const Result<City?>.success(pune),
+        );
+      });
+
+      test('returns Success(null) when none is saved', () async {
+        when(local.readHomeCity).thenReturn(null);
+
+        expect(
+          await repository.getHomeCity(),
+          const Result<City?>.success(null),
+        );
+      });
+    });
   });
 }

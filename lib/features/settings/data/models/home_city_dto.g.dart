@@ -8,13 +8,17 @@ part of 'home_city_dto.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_HomeCityDto _$HomeCityDtoFromJson(Map<String, dynamic> json) => _HomeCityDto(
-  name: json['name'] as String,
-  country: json['country'] as String,
-  lat: (json['lat'] as num).toDouble(),
-  lon: (json['lon'] as num).toDouble(),
-  state: json['state'] as String?,
-);
+_HomeCityDto _$HomeCityDtoFromJson(Map<String, dynamic> json) =>
+    $checkedCreate('_HomeCityDto', json, ($checkedConvert) {
+      final val = _HomeCityDto(
+        name: $checkedConvert('name', (v) => v as String),
+        country: $checkedConvert('country', (v) => v as String),
+        lat: $checkedConvert('lat', (v) => (v as num).toDouble()),
+        lon: $checkedConvert('lon', (v) => (v as num).toDouble()),
+        state: $checkedConvert('state', (v) => v as String?),
+      );
+      return val;
+    });
 
 Map<String, dynamic> _$HomeCityDtoToJson(_HomeCityDto instance) =>
     <String, dynamic>{

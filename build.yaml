@@ -12,6 +12,15 @@ targets:
           # Every `*.g.dart` (drift now; json_serializable and retrofit later)
           # is excluded from coverage, like the other committed generated code.
           preamble: "// coverage:ignore-file"
+      json_serializable:
+        options:
+          # A bad payload then throws CheckedFromJsonException (an Exception,
+          # so it is mapped to a failure) instead of a TypeError (an Error,
+          # which is reported as a bug).
+          checked: true
+          # Nested DTOs serialise to plain maps, which the weather cache
+          # needs to store the payload in the API's own shape.
+          explicit_to_json: true
       drift_dev:
         options:
           # ISO-8601 text keeps the UTC offset and milliseconds, and stays

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weather_app/core/utils/units.dart';
 import 'package:weather_app/features/settings/domain/entities/app_language.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
-import 'package:weather_app/features/settings/domain/entities/units.dart';
 
 void main() {
   group('AppSettings', () {

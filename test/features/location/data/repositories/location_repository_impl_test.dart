@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:weather_app/core/error/exceptions.dart';
 import 'package:weather_app/core/error/failures.dart';
 import 'package:weather_app/core/error/result.dart';
+import 'package:weather_app/core/location/coordinates.dart';
 import 'package:weather_app/core/location/location_permission_status.dart';
 import 'package:weather_app/core/location/location_service.dart';
 import 'package:weather_app/features/location/data/repositories/location_repository_impl.dart';
@@ -116,6 +119,39 @@ void main() {
           );
         },
       );
+    });
+
+    group('getCurrentPosition', () {
+      const position = Coordinates(lat: 18.52, lon: 73.86);
+
+      test('returns Success with the service position', () async {
+        when(service.getCurrentPosition).thenAnswer((_) async => position);
+
+        expect(
+          await repository.getCurrentPosition(),
+          const Result<Coordinates>.success(position),
+        );
+      });
+
+      test('maps LocationServiceDisabledException to '
+          'LocationServiceDisabledFailure', () async {
+        when(service.getCurrentPosition)
+            .thenThrow(const LocationServiceDisabledException());
+
+        expect(
+          await repository.getCurrentPosition(),
+          const Result<Coordinates>.err(Failure.locationServiceDisabled()),
+        );
+      });
+
+      test('maps a TimeoutException to UnknownFailure', () async {
+        when(service.getCurrentPosition).thenThrow(TimeoutException('no fix'));
+
+        expect(
+          await repository.getCurrentPosition(),
+          const Result<Coordinates>.err(Failure.unknown()),
+        );
+      });
     });
   });
 }

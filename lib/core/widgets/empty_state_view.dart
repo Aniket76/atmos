@@ -20,6 +20,7 @@ class EmptyStateView extends StatelessWidget {
     this.primaryAction,
     this.secondaryAction,
     this.hint,
+    this.isPrimaryLoading = false,
     super.key,
   });
 
@@ -50,6 +51,10 @@ class EmptyStateView extends StatelessWidget {
 
   /// Small print under the body. `AppErrorView` uses it for dev hints.
   final String? hint;
+
+  /// Shows the primary button's loading state, for example while the
+  /// permission dialog is open.
+  final bool isPrimaryLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +109,7 @@ class EmptyStateView extends StatelessWidget {
                     AppButton.primary(
                       label: primary.label,
                       onPressed: primary.onPressed,
+                      isLoading: isPrimaryLoading,
                       expanded: true,
                     ),
                   ],

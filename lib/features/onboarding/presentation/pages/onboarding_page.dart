@@ -14,10 +14,10 @@ import 'package:weather_app/core/error/failures.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/widgets/app_button.dart';
 import 'package:weather_app/core/widgets/error_action.dart';
+import 'package:weather_app/core/widgets/location_access_sheet.dart';
 import 'package:weather_app/features/location/domain/entities/city.dart';
 import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_state.dart';
-import 'package:weather_app/features/onboarding/presentation/widgets/location_access_sheet.dart';
 import 'package:weather_app/features/search/domain/entities/search_purpose.dart';
 import 'package:weather_app/gen/assets.gen.dart';
 

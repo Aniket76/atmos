@@ -21,4 +21,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<Result<void>> setHomeCity(City city) =>
       guardResult(() => _local.writeHomeCity(city));
+
+  @override
+  Future<Result<City?>> getHomeCity() =>
+      guardResult(() async => _local.readHomeCity());
 }

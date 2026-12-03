@@ -27,9 +27,17 @@ import 'package:weather_app/core/network/network_info.dart';
 import 'package:weather_app/core/storage/database/app_database.dart';
 import 'package:weather_app/core/storage/preferences/preference_key.dart';
 import 'package:weather_app/core/storage/preferences/preferences_store.dart';
+import 'package:weather_app/core/utils/clock.dart';
+import 'package:weather_app/core/utils/system_clock.dart';
+import 'package:weather_app/features/location/data/datasources/geocoding_api.dart';
+import 'package:weather_app/features/location/data/datasources/geocoding_remote_data_source.dart';
+import 'package:weather_app/features/location/data/repositories/geocoding_repository_impl.dart';
 import 'package:weather_app/features/location/data/repositories/location_repository_impl.dart';
 import 'package:weather_app/features/location/domain/entities/city.dart';
+import 'package:weather_app/features/location/domain/repositories/geocoding_repository.dart';
 import 'package:weather_app/features/location/domain/repositories/location_repository.dart';
+import 'package:weather_app/features/location/domain/usecases/get_city_from_coordinates_use_case.dart';
+import 'package:weather_app/features/location/domain/usecases/get_current_position_use_case.dart';
 import 'package:weather_app/features/location/domain/usecases/open_app_settings_use_case.dart';
 import 'package:weather_app/features/location/domain/usecases/open_location_settings_use_case.dart';
 import 'package:weather_app/features/location/domain/usecases/request_location_permission_use_case.dart';
@@ -43,9 +51,21 @@ import 'package:weather_app/features/settings/data/repositories/settings_reposit
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:weather_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:weather_app/features/settings/domain/usecases/get_home_city_use_case.dart';
 import 'package:weather_app/features/settings/domain/usecases/get_settings_use_case.dart';
 import 'package:weather_app/features/settings/domain/usecases/set_home_city_use_case.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
+import 'package:weather_app/features/weather/data/datasources/weather_api.dart';
+import 'package:weather_app/features/weather/data/datasources/weather_local_data_source.dart';
+import 'package:weather_app/features/weather/data/datasources/weather_remote_data_source.dart';
+import 'package:weather_app/features/weather/data/repositories/weather_repository_impl.dart';
+import 'package:weather_app/features/weather/domain/repositories/weather_repository.dart';
+import 'package:weather_app/features/weather/domain/usecases/aggregate_daily_forecast_use_case.dart';
+import 'package:weather_app/features/weather/domain/usecases/fetch_weather_use_case.dart';
+import 'package:weather_app/features/weather/domain/usecases/get_cached_weather_use_case.dart';
+import 'package:weather_app/features/weather/domain/usecases/resolve_weather_location_use_case.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_state.dart';
 
 import '../../helpers/fake_path_provider.dart';
 
@@ -316,6 +336,92 @@ void main() {
         await getIt<GetOnboardingStatus>()(),
         const Result<bool>.success(true),
       );
+    });
+  });
+
+  group('F3 weather dependencies', () {
+    const pune = City(
+      name: 'Pune',
+      state: 'Maharashtra',
+      country: 'IN',
+      lat: 18.52,
+      lon: 73.86,
+    );
+    late Directory directory;
+
+    // The weather data sources use AppDatabase, which opens a file in the
+    // app documents directory.
+    setUp(() async {
+      directory = await Directory.systemTemp.createTemp('injection_test');
+      fakePathProvider(directory.path);
+    });
+
+    // Reset before the directory goes, so the database closes first.
+    tearDown(() async {
+      await getIt.reset();
+      tearDownFakePathProvider();
+      await directory.delete(recursive: true);
+    });
+
+    test('resolve the weather and location use cases', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<AggregateDailyForecast>(), isA<AggregateDailyForecast>());
+      expect(getIt<GetCachedWeather>(), isA<GetCachedWeather>());
+      expect(getIt<FetchWeather>(), isA<FetchWeather>());
+      expect(getIt<ResolveWeatherLocation>(), isA<ResolveWeatherLocation>());
+      expect(getIt<GetCurrentPosition>(), isA<GetCurrentPosition>());
+      expect(getIt<GetCityFromCoordinates>(), isA<GetCityFromCoordinates>());
+      expect(getIt<GetHomeCity>(), isA<GetHomeCity>());
+    });
+
+    test('bind the repositories and data sources as singletons', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<WeatherRepository>(), isA<WeatherRepositoryImpl>());
+      expect(getIt<GeocodingRepository>(), isA<GeocodingRepositoryImpl>());
+      expect(getIt<WeatherRepository>(), same(getIt<WeatherRepository>()));
+      expect(getIt<GeocodingRepository>(), same(getIt<GeocodingRepository>()));
+      expect(
+        getIt<WeatherRemoteDataSource>(),
+        same(getIt<WeatherRemoteDataSource>()),
+      );
+      expect(
+        getIt<WeatherLocalDataSource>(),
+        same(getIt<WeatherLocalDataSource>()),
+      );
+      expect(
+        getIt<GeocodingRemoteDataSource>(),
+        same(getIt<GeocodingRemoteDataSource>()),
+      );
+      expect(getIt<WeatherApi>(), same(getIt<WeatherApi>()));
+      expect(getIt<GeocodingApi>(), same(getIt<GeocodingApi>()));
+    });
+
+    test('use the system clock', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<Clock>(), isA<SystemClock>());
+    });
+
+    test('build a new WeatherBloc each time, starting initial', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      final first = getIt<WeatherBloc>();
+      final second = getIt<WeatherBloc>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.state, const WeatherState.initial());
+    });
+
+    test('read the saved home city through GetHomeCity', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      await getIt<SetHomeCity>()(pune);
+
+      expect(await getIt<GetHomeCity>()(), const Result<City?>.success(pune));
     });
   });
 }

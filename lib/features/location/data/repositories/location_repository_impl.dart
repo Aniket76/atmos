@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 import 'package:weather_app/core/error/result.dart';
 import 'package:weather_app/core/error/result_guard.dart';
+import 'package:weather_app/core/location/coordinates.dart';
 import 'package:weather_app/core/location/location_permission_status.dart';
 import 'package:weather_app/core/location/location_service.dart';
 import 'package:weather_app/features/location/domain/repositories/location_repository.dart';
@@ -32,4 +33,8 @@ class LocationRepositoryImpl implements LocationRepository {
   @override
   Future<Result<bool>> openLocationSettings() =>
       guardResult(_service.openLocationSettings);
+
+  @override
+  Future<Result<Coordinates>> getCurrentPosition() =>
+      guardResult(_service.getCurrentPosition);
 }

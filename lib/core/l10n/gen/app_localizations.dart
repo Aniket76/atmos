@@ -531,6 +531,272 @@ abstract class AppLocalizations {
   /// **'Allow location'**
   String get allowLocation;
 
+  /// Home empty state title when there is no location and no saved city.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should we look?'**
+  String get homeNoLocationTitle;
+
+  /// Home empty state body under the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location or pick a city to see the forecast.'**
+  String get homeNoLocationBody;
+
+  /// Home empty state primary button: asks for location access.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location'**
+  String get enableLocation;
+
+  /// Snackbar when a refresh fails offline and saved weather stays on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Showing saved weather'**
+  String get noConnectionShowingSaved;
+
+  /// Footer: the weather was fetched less than a minute ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated just now'**
+  String get updatedJustNow;
+
+  /// Footer: how many hours ago the weather was fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {hours} h ago'**
+  String updatedHoursAgo({required int hours});
+
+  /// Footer: how many days ago the weather was fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Updated 1 day ago} other{Updated {days} days ago}}'**
+  String updatedDaysAgo({required int days});
+
+  /// Hero caption under the city name: the country code and the local date.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} · {date}'**
+  String heroCaption({required String country, required String date});
+
+  /// Hero line with the apparent temperature and today's high and low.
+  ///
+  /// In en, this message translates to:
+  /// **'Feels like {feelsLike} · H {high} · L {low}'**
+  String feelsLikeHighLow({
+    required String feelsLike,
+    required String high,
+    required String low,
+  });
+
+  /// Screen reader label for the whole hero card.
+  ///
+  /// In en, this message translates to:
+  /// **'{city}, {temp} degrees, {condition}, feels like {feelsLike}, high {high}, low {low}'**
+  String heroSemanticLabel({
+    required String city,
+    required String temp,
+    required String condition,
+    required String feelsLike,
+    required String high,
+    required String low,
+  });
+
+  /// Screen reader label for an hourly forecast tile.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, {temp} degrees, {condition}'**
+  String hourlySemanticLabel({
+    required String time,
+    required String temp,
+    required String condition,
+  });
+
+  /// Screen reader label for an hourly tile with a chance of rain.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, {temp} degrees, {condition}, {percent} percent chance of rain'**
+  String hourlySemanticLabelWithRain({
+    required String time,
+    required String temp,
+    required String condition,
+    required int percent,
+  });
+
+  /// Screen reader label for a day row in the 5-day forecast.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, high {high}, low {low}, {condition}, opens details'**
+  String dailySemanticLabel({
+    required String day,
+    required String high,
+    required String low,
+    required String condition,
+  });
+
+  /// Screen reader label for the air quality card.
+  ///
+  /// In en, this message translates to:
+  /// **'Air quality {aqi} of 5, {label}'**
+  String aqiSemanticLabel({required int aqi, required String label});
+
+  /// Air quality level 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get aqiGood;
+
+  /// Air quality level 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get aqiFair;
+
+  /// Air quality level 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get aqiModerate;
+
+  /// Air quality level 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get aqiPoor;
+
+  /// Air quality level 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Very poor'**
+  String get aqiVeryPoor;
+
+  /// Pollutant name: fine particles.
+  ///
+  /// In en, this message translates to:
+  /// **'PM2.5'**
+  String get pollutantPm25;
+
+  /// Pollutant name: coarse particles.
+  ///
+  /// In en, this message translates to:
+  /// **'PM10'**
+  String get pollutantPm10;
+
+  /// Pollutant name: ozone.
+  ///
+  /// In en, this message translates to:
+  /// **'O₃'**
+  String get pollutantO3;
+
+  /// Pollutant name: nitrogen dioxide.
+  ///
+  /// In en, this message translates to:
+  /// **'NO₂'**
+  String get pollutantNo2;
+
+  /// Unit for pollutant concentrations.
+  ///
+  /// In en, this message translates to:
+  /// **'µg/m³'**
+  String get unitMicrogramsPerCubicMetre;
+
+  /// Screen reader label for the wind tile. units is metric or imperial; direction is the long compass name.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {speed} {units, select, imperial{miles per hour} other{kilometres per hour}} from {direction}'**
+  String windSemanticLabel({
+    required String speed,
+    required String units,
+    required String direction,
+  });
+
+  /// Short compass direction. direction is n, ne, e, se, s, sw, w or nw.
+  ///
+  /// In en, this message translates to:
+  /// **'{direction, select, n{N} ne{NE} e{E} se{SE} s{S} sw{SW} w{W} other{NW}}'**
+  String compassShort({required String direction});
+
+  /// Long compass direction, for screen readers. direction is n, ne, e, se, s, sw, w or nw.
+  ///
+  /// In en, this message translates to:
+  /// **'{direction, select, n{north} ne{north-east} e{east} se{south-east} s{south} sw{south-west} w{west} other{north-west}}'**
+  String compassLong({required String direction});
+
+  /// Screen reader label for the sunrise and sunset tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise {sunrise}, sunset {sunset}'**
+  String sunriseSunsetSemanticLabel({
+    required String sunrise,
+    required String sunset,
+  });
+
+  /// A temperature value with the degree sign.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}°'**
+  String degreesValue({required String value});
+
+  /// A percentage value.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percentValue({required String value});
+
+  /// Unit: degrees Celsius.
+  ///
+  /// In en, this message translates to:
+  /// **'°C'**
+  String get unitCelsius;
+
+  /// Unit: degrees Fahrenheit.
+  ///
+  /// In en, this message translates to:
+  /// **'°F'**
+  String get unitFahrenheit;
+
+  /// Unit: kilometres per hour.
+  ///
+  /// In en, this message translates to:
+  /// **'km/h'**
+  String get unitKmh;
+
+  /// Unit: miles per hour.
+  ///
+  /// In en, this message translates to:
+  /// **'mph'**
+  String get unitMph;
+
+  /// Unit: hectopascals.
+  ///
+  /// In en, this message translates to:
+  /// **'hPa'**
+  String get unitHpa;
+
+  /// Unit: inches of mercury.
+  ///
+  /// In en, this message translates to:
+  /// **'inHg'**
+  String get unitInHg;
+
+  /// Unit: kilometres.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get unitKm;
+
+  /// Unit: miles.
+  ///
+  /// In en, this message translates to:
+  /// **'mi'**
+  String get unitMi;
+
+  /// A value followed by its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {unit}'**
+  String valueWithUnit({required String value, required String unit});
+
   /// Screen reader label for a skeleton placeholder while content loads.
   ///
   /// In en, this message translates to:

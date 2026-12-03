@@ -1,0 +1,308 @@
+{
+  "cod": "200",
+  "message": 0,
+  "cnt": 8,
+  "list": [
+    {
+      "dt": 1764745200,
+      "main": {
+        "temp": 24,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 500,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02d"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "pop": 0.0,
+      "sys": {
+        "pod": "d"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    },
+    {
+      "dt": 1764756000,
+      "main": {
+        "temp": 25,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 801,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02d"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "pop": 0.1,
+      "sys": {
+        "pod": "d"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    },
+    {
+      "dt": 1764766800,
+      "main": {
+        "temp": 26,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 500,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02d"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "pop": 0.2,
+      "sys": {
+        "pod": "d"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    },
+    {
+      "dt": 1764777600,
+      "main": {
+        "temp": 24,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 801,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02n"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "pop": 0.3,
+      "sys": {
+        "pod": "n"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    },
+    {
+      "dt": 1764788400,
+      "main": {
+        "temp": 25,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 500,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02n"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "pop": 0.4,
+      "sys": {
+        "pod": "n"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    },
+    {
+      "dt": 1764799200,
+      "main": {
+        "temp": 26,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 801,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02n"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "pop": 0.5,
+      "sys": {
+        "pod": "n"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    },
+    {
+      "dt": 1764810000,
+      "main": {
+        "temp": 24,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 500,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02n"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "pop": 0.6,
+      "sys": {
+        "pod": "n"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    },
+    {
+      "dt": 1764820800,
+      "main": {
+        "temp": 25,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 801,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02d"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "pop": 0.7,
+      "sys": {
+        "pod": "d"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    }
+  ],
+  "city": {
+    "id": 1259229,
+    "name": "Pune",
+    "coord": {
+      "lat": 18.5204,
+      "lon": 73.8567
+    },
+    "country": "IN",
+    "population": 1,
+    "timezone": 19800,
+    "sunrise": 1764723600,
+    "sunset": 1764763800
+  }
+}

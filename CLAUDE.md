@@ -70,7 +70,7 @@ Clean Architecture, feature-first. Each feature: `data/ domain/ presentation/` (
 **Domain**
 - Entities: freezed, no JSON.
 - Repositories: abstract contracts returning `Future<Result<T>>` or `Stream<T>`.
-- Use cases: **one class per action**, one public `call()` method, `@injectable`. Pure logic like `ForecastAggregator` (D5) lives here with 100% test coverage.
+- Use cases: **one class per action**, one public `call()` method, `@injectable`. Pure logic like `AggregateDailyForecast` (D5's forecast aggregator) lives here with 100% test coverage.
 **Data**
 - Chain: the feature's Retrofit client (`WeatherApi`, `GeocodingApi`, in `data/datasources/`, sharing core's `Dio`) → `RemoteDataSource` (catches `DioException`, throws typed exceptions from `core/error/exceptions.dart`) → `RepositoryImpl` (catches exceptions, returns `Result` with a sealed `Failure`). Nothing above the repository sees an exception or a DTO.
 - DTOs: freezed + json_serializable in `models/`, with explicit mappers in `mappers/`. Never pass DTOs to presentation.
@@ -84,7 +84,7 @@ Clean Architecture, feature-first. Each feature: `data/ domain/ presentation/` (
 - Cubit for simple state, Bloc for event-driven flows; exact list in `project-overview.md` §10. Don't add Blocs that aren't in that table without asking.
 - States and events are freezed (sealed unions). No equatable.
 - Event transformers from `bloc_concurrency` / `stream_transform`: `SearchBloc.QueryChanged` = debounce ~400 ms + `restartable()`; `WeatherBloc.WeatherRefreshed` = `droppable()`.
-- Blocs depend on use cases only, never on repositories or data sources.
+- Blocs depend on use cases (and the `Clock` abstraction) only, never on repositories or data sources.
 - `WeatherBloc` emits cached data first, then fresh (D1).
 **DI**
 - get_it + injectable. Annotate classes (`@injectable`, `@lazySingleton`, `@LazySingleton(as: Contract)`); third-party instances go in `register_module.dart`. Injectable environments map to flavors.

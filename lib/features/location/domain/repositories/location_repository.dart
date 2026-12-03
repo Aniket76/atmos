@@ -1,11 +1,11 @@
 import 'package:weather_app/core/error/result.dart';
+import 'package:weather_app/core/location/coordinates.dart';
 import 'package:weather_app/core/location/location_permission_status.dart';
 
 /// The device's location: service status, permission and system settings.
 ///
-/// Separate from the `GeocodingRepository` that F3 and F6 add, which turns
-/// coordinates and names into cities over the network. F3 adds
-/// `checkPermission()` and `getCurrentPosition()` here.
+/// Separate from the `GeocodingRepository`, which turns coordinates and names
+/// into cities over the network.
 abstract interface class LocationRepository {
   /// Whether the device's location services are switched on.
   Future<Result<bool>> isServiceEnabled();
@@ -19,4 +19,8 @@ abstract interface class LocationRepository {
 
   /// Opens the system location settings. True when they opened.
   Future<Result<bool>> openLocationSettings();
+
+  /// The device's approximate position. Never prompts; fails with a location
+  /// failure when it can't be read.
+  Future<Result<Coordinates>> getCurrentPosition();
 }
