@@ -469,6 +469,37 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get everyThreeHours => 'हर 3 घंटे';
+
+  @override
+  String daySummarySemanticLabel({
+    required String day,
+    required String date,
+    required String condition,
+    required String high,
+    required String low,
+  }) {
+    return '$day, $date, $condition, अधिकतम $high, न्यूनतम $low';
+  }
+
+  @override
+  String daySlotSemanticLabel({
+    required String time,
+    required String temp,
+    required String condition,
+    required int rain,
+    required String speed,
+    required String units,
+    required int humidity,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(units, {
+      'imperial': 'मील प्रति घंटा',
+      'other': 'किलोमीटर प्रति घंटा',
+    });
+    return '$time, $temp डिग्री, $condition, बारिश की संभावना $rain प्रतिशत, हवा $speed $_temp0, नमी $humidity प्रतिशत';
+  }
+
+  @override
   String get loading => 'लोड हो रहा है';
 
   @override

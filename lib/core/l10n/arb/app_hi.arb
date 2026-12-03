@@ -124,6 +124,10 @@
   "unitMi": "मील",
   "valueWithUnit": "{value} {unit}",
 
+  "everyThreeHours": "हर 3 घंटे",
+  "daySummarySemanticLabel": "{day}, {date}, {condition}, अधिकतम {high}, न्यूनतम {low}",
+  "daySlotSemanticLabel": "{time}, {temp} डिग्री, {condition}, बारिश की संभावना {rain} प्रतिशत, हवा {speed} {units, select, imperial{मील प्रति घंटा} other{किलोमीटर प्रति घंटा}}, नमी {humidity} प्रतिशत",
+
   "loading": "लोड हो रहा है",
   "devRibbon": "DEV"
 }

@@ -40,6 +40,59 @@ void main() {
     });
   });
 
+  test('formats the Day detail labels', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final hi = lookupAppLocalizations(const Locale('hi'));
+
+    expect(en.everyThreeHours, 'Every 3 hours');
+    expect(
+      en.daySummarySemanticLabel(
+        day: 'Tuesday',
+        date: 'December 1',
+        condition: 'clear',
+        high: '30',
+        low: '20',
+      ),
+      'Tuesday, December 1, clear, high 30, low 20',
+    );
+    expect(
+      en.daySlotSemanticLabel(
+        time: '18:00',
+        temp: '27',
+        condition: 'partly cloudy',
+        rain: 20,
+        speed: '12',
+        units: 'metric',
+        humidity: 60,
+      ),
+      '18:00, 27 degrees, partly cloudy, 20 percent chance of rain, '
+      'wind 12 kilometres per hour, humidity 60 percent',
+    );
+    expect(
+      en.daySlotSemanticLabel(
+        time: '18:00',
+        temp: '81',
+        condition: 'partly cloudy',
+        rain: 20,
+        speed: '7',
+        units: 'imperial',
+        humidity: 60,
+      ),
+      contains('wind 7 miles per hour'),
+    );
+    final hiSlot = hi.daySlotSemanticLabel(
+      time: '18:00',
+      temp: '27',
+      condition: 'x',
+      rain: 20,
+      speed: '12',
+      units: 'metric',
+      humidity: 60,
+    );
+    expect(hiSlot, contains('किलोमीटर प्रति घंटा'));
+    expect(hiSlot, contains('बारिश की संभावना 20 प्रतिशत'));
+  });
+
   test('formats the plural and select keys', () {
     final en = lookupAppLocalizations(const Locale('en'));
     final hi = lookupAppLocalizations(const Locale('hi'));

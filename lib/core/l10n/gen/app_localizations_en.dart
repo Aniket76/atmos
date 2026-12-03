@@ -470,6 +470,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get everyThreeHours => 'Every 3 hours';
+
+  @override
+  String daySummarySemanticLabel({
+    required String day,
+    required String date,
+    required String condition,
+    required String high,
+    required String low,
+  }) {
+    return '$day, $date, $condition, high $high, low $low';
+  }
+
+  @override
+  String daySlotSemanticLabel({
+    required String time,
+    required String temp,
+    required String condition,
+    required int rain,
+    required String speed,
+    required String units,
+    required int humidity,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(units, {
+      'imperial': 'miles per hour',
+      'other': 'kilometres per hour',
+    });
+    return '$time, $temp degrees, $condition, $rain percent chance of rain, wind $speed $_temp0, humidity $humidity percent';
+  }
+
+  @override
   String get loading => 'Loading';
 
   @override

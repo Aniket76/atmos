@@ -815,6 +815,38 @@ abstract class AppLocalizations {
   /// **'{value} {unit}'**
   String valueWithUnit({required String value, required String unit});
 
+  /// Section header above the 3-hour slots on Day detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 3 hours'**
+  String get everyThreeHours;
+
+  /// Screen reader label for the Day detail summary. high and low are numbers without the degree sign; condition is lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {date}, {condition}, high {high}, low {low}'**
+  String daySummarySemanticLabel({
+    required String day,
+    required String date,
+    required String condition,
+    required String high,
+    required String low,
+  });
+
+  /// Screen reader label for one 3-hour slot on Day detail. units is metric or imperial.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, {temp} degrees, {condition}, {rain} percent chance of rain, wind {speed} {units, select, imperial{miles per hour} other{kilometres per hour}}, humidity {humidity} percent'**
+  String daySlotSemanticLabel({
+    required String time,
+    required String temp,
+    required String condition,
+    required int rain,
+    required String speed,
+    required String units,
+    required int humidity,
+  });
+
   /// Screen reader label for a skeleton placeholder while content loads.
   ///
   /// In en, this message translates to:

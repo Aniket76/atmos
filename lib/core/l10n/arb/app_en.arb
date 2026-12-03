@@ -269,6 +269,13 @@
   "valueWithUnit": "{value} {unit}",
   "@valueWithUnit": {"description": "A value followed by its unit.", "placeholders": {"value": {"type": "String", "example": "12"}, "unit": {"type": "String", "example": "km/h"}}},
 
+  "everyThreeHours": "Every 3 hours",
+  "@everyThreeHours": {"description": "Section header above the 3-hour slots on Day detail."},
+  "daySummarySemanticLabel": "{day}, {date}, {condition}, high {high}, low {low}",
+  "@daySummarySemanticLabel": {"description": "Screen reader label for the Day detail summary. high and low are numbers without the degree sign; condition is lower case.", "placeholders": {"day": {"type": "String", "example": "Tuesday"}, "date": {"type": "String", "example": "December 1"}, "condition": {"type": "String", "example": "clear"}, "high": {"type": "String", "example": "30"}, "low": {"type": "String", "example": "20"}}},
+  "daySlotSemanticLabel": "{time}, {temp} degrees, {condition}, {rain} percent chance of rain, wind {speed} {units, select, imperial{miles per hour} other{kilometres per hour}}, humidity {humidity} percent",
+  "@daySlotSemanticLabel": {"description": "Screen reader label for one 3-hour slot on Day detail. units is metric or imperial.", "placeholders": {"time": {"type": "String", "example": "18:00"}, "temp": {"type": "String", "example": "27"}, "condition": {"type": "String", "example": "partly cloudy"}, "rain": {"type": "int", "example": "20"}, "speed": {"type": "String", "example": "12"}, "units": {"type": "String", "example": "metric"}, "humidity": {"type": "int", "example": "60"}}},
+
   "loading": "Loading",
   "@loading": { "description": "Screen reader label for a skeleton placeholder while content loads." },
   "devRibbon": "DEV",
