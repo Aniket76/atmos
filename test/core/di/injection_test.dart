@@ -30,6 +30,9 @@ import 'package:weather_app/core/storage/preferences/preferences_store.dart';
 import 'package:weather_app/core/utils/clock.dart';
 import 'package:weather_app/core/utils/system_clock.dart';
 import 'package:weather_app/core/utils/units.dart';
+import 'package:weather_app/features/connectivity/domain/usecases/watch_connectivity_use_case.dart';
+import 'package:weather_app/features/connectivity/presentation/cubit/connectivity_cubit.dart';
+import 'package:weather_app/features/connectivity/presentation/cubit/connectivity_state.dart';
 import 'package:weather_app/features/favorites/data/datasources/favorites_local_data_source.dart';
 import 'package:weather_app/features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'package:weather_app/features/favorites/domain/entities/add_favorite_outcome.dart';
@@ -186,6 +189,26 @@ void main() {
       expect(getIt<Talker>().history.map((entry) => entry.message), [
         'kept in prod',
       ]);
+    });
+  });
+
+  group('F9 connectivity dependencies', () {
+    test('resolve WatchConnectivity', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<WatchConnectivity>(), isA<WatchConnectivity>());
+    });
+
+    test('build a new ConnectivityCubit each time, starting unknown', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      final first = getIt<ConnectivityCubit>();
+      final second = getIt<ConnectivityCubit>();
+
+      expect(first, isNot(same(second)));
+      expect(first.state, const ConnectivityState.unknown());
+      await first.close();
+      await second.close();
     });
   });
 
