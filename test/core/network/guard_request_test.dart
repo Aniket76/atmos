@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:weather_app/core/error/exceptions.dart';
 import 'package:weather_app/core/network/guard_request.dart';
 
@@ -40,6 +41,25 @@ void main() {
           isA<ServerException>()
               .having((e) => e.statusCode, 'statusCode', isNull)
               .having((e) => e.message, 'message', contains('cancel')),
+        ),
+      );
+    });
+
+    test('turns an unreadable payload into a ServerException with no status '
+        'code', () async {
+      await expectLater(
+        guardRequest<String>(
+          () async => throw CheckedFromJsonException(
+            <String, Object?>{},
+            'main',
+            'CurrentWeatherDto',
+            'missing',
+          ),
+        ),
+        throwsA(
+          isA<ServerException>()
+              .having((e) => e.statusCode, 'statusCode', isNull)
+              .having((e) => e.message, 'message', contains('main')),
         ),
       );
     });

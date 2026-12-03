@@ -1,0 +1,55 @@
+{
+  "cod": "200",
+  "message": 0,
+  "cnt": 1,
+  "list": [
+    {
+      "dt": 1764745200,
+      "main": {
+        "temp": 24,
+        "feels_like": 25,
+        "temp_min": 23,
+        "temp_max": 27,
+        "pressure": 1012,
+        "sea_level": 1012,
+        "grnd_level": 950,
+        "humidity": 55,
+        "temp_kf": 0
+      },
+      "weather": [
+        {
+          "id": 500,
+          "main": "Clouds",
+          "description": "few clouds",
+          "icon": "02d"
+        }
+      ],
+      "clouds": {
+        "all": 20
+      },
+      "wind": {
+        "speed": 3.2,
+        "deg": 280,
+        "gust": 4.4
+      },
+      "visibility": 10000,
+      "sys": {
+        "pod": "d"
+      },
+      "dt_txt": "2025-12-03 00:00:00"
+    }
+  ],
+  "city": {
+    "id": 1259229,
+    "name": "Pune",
+    "coord": {
+      "lat": 18.5204,
+      "lon": 73.8567
+    },
+    "country": "IN",
+    "population": 1,
+    "timezone": 19800,
+    "sunrise": 1764723600,
+    "sunset": 1764763800
+  }
+}

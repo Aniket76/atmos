@@ -7,8 +7,9 @@ import 'package:weather_app/app/router/guards/onboarding_guard.dart';
 ///
 /// The main shell is the start route; [OnboardingGuard] sends a first-time
 /// user to onboarding first (F1). Search sits at the root so both onboarding
-/// and the shell can push it (F2, F6). Phase 4 adds the `/home`, `/favorites`
-/// and `/settings` children under the shell.
+/// and the shell can push it (F2, F6). The shell holds the `/home`,
+/// `/favorites` and `/settings` tabs. Day detail (F5) is a root route that
+/// receives its `DailyForecast` as a typed argument.
 @AutoRouterConfig()
 @lazySingleton
 class AppRouter extends RootStackRouter {
@@ -25,7 +26,13 @@ class AppRouter extends RootStackRouter {
       path: '/',
       initial: true,
       guards: [_onboardingGuard],
+      children: [
+        AutoRoute(page: HomeRoute.page, path: 'home', initial: true),
+        AutoRoute(page: FavoritesRoute.page, path: 'favorites'),
+        AutoRoute(page: SettingsRoute.page, path: 'settings'),
+      ],
     ),
     AutoRoute(page: SearchRoute.page, path: '/search'),
+    AutoRoute(page: DayDetailRoute.page, path: '/city/day'),
   ];
 }

@@ -17,7 +17,7 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:talker_flutter/talker_flutter.dart' as _i207;
-import 'package:weather_app/app/router/app_router.dart' as _i646;
+import 'package:weather_app/app/router/app_router.dart' as _i647;
 import 'package:weather_app/app/router/guards/onboarding_guard.dart' as _i865;
 import 'package:weather_app/core/config/app_config.dart' as _i411;
 import 'package:weather_app/core/di/register_module.dart' as _i731;
@@ -35,10 +35,24 @@ import 'package:weather_app/core/network/network_info.dart' as _i866;
 import 'package:weather_app/core/storage/database/app_database.dart' as _i366;
 import 'package:weather_app/core/storage/preferences/preferences_store.dart'
     as _i963;
+import 'package:weather_app/core/utils/clock.dart' as _i178;
+import 'package:weather_app/core/utils/system_clock.dart' as _i807;
+import 'package:weather_app/features/location/data/datasources/geocoding_api.dart'
+    as _i541;
+import 'package:weather_app/features/location/data/datasources/geocoding_remote_data_source.dart'
+    as _i646;
+import 'package:weather_app/features/location/data/repositories/geocoding_repository_impl.dart'
+    as _i132;
 import 'package:weather_app/features/location/data/repositories/location_repository_impl.dart'
     as _i242;
+import 'package:weather_app/features/location/domain/repositories/geocoding_repository.dart'
+    as _i1006;
 import 'package:weather_app/features/location/domain/repositories/location_repository.dart'
     as _i547;
+import 'package:weather_app/features/location/domain/usecases/get_city_from_coordinates_use_case.dart'
+    as _i92;
+import 'package:weather_app/features/location/domain/usecases/get_current_position_use_case.dart'
+    as _i531;
 import 'package:weather_app/features/location/domain/usecases/open_app_settings_use_case.dart'
     as _i456;
 import 'package:weather_app/features/location/domain/usecases/open_location_settings_use_case.dart'
@@ -65,12 +79,34 @@ import 'package:weather_app/features/settings/domain/entities/app_settings.dart'
     as _i845;
 import 'package:weather_app/features/settings/domain/repositories/settings_repository.dart'
     as _i596;
+import 'package:weather_app/features/settings/domain/usecases/get_home_city_use_case.dart'
+    as _i658;
 import 'package:weather_app/features/settings/domain/usecases/get_settings_use_case.dart'
     as _i697;
 import 'package:weather_app/features/settings/domain/usecases/set_home_city_use_case.dart'
     as _i778;
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart'
     as _i478;
+import 'package:weather_app/features/weather/data/datasources/weather_api.dart'
+    as _i672;
+import 'package:weather_app/features/weather/data/datasources/weather_local_data_source.dart'
+    as _i113;
+import 'package:weather_app/features/weather/data/datasources/weather_remote_data_source.dart'
+    as _i355;
+import 'package:weather_app/features/weather/data/repositories/weather_repository_impl.dart'
+    as _i530;
+import 'package:weather_app/features/weather/domain/repositories/weather_repository.dart'
+    as _i504;
+import 'package:weather_app/features/weather/domain/usecases/aggregate_daily_forecast_use_case.dart'
+    as _i9;
+import 'package:weather_app/features/weather/domain/usecases/fetch_weather_use_case.dart'
+    as _i641;
+import 'package:weather_app/features/weather/domain/usecases/get_cached_weather_use_case.dart'
+    as _i91;
+import 'package:weather_app/features/weather/domain/usecases/resolve_weather_location_use_case.dart'
+    as _i41;
+import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart'
+    as _i950;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -80,6 +116,9 @@ extension GetItInjectableX on _i174.GetIt {
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
+    gh.factory<_i9.AggregateDailyForecast>(
+      () => const _i9.AggregateDailyForecast(),
+    );
     await gh.singletonAsync<_i460.SharedPreferencesWithCache>(
       () => registerModule.preferences(),
       preResolve: true,
@@ -90,6 +129,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i366.AppDatabase.open(),
       dispose: (i) => i.close(),
     );
+    gh.lazySingleton<_i113.WeatherLocalDataSource>(
+      () => _i113.WeatherLocalDataSource(gh<_i366.AppDatabase>()),
+    );
+    gh.lazySingleton<_i178.Clock>(() => const _i807.SystemClock());
     gh.lazySingleton<_i207.Talker>(
       () => registerModule.talker(gh<_i411.AppConfig>()),
     );
@@ -133,6 +176,9 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i851.OnboardingRepositoryImpl(gh<_i655.OnboardingLocalDataSource>()),
     );
+    gh.factory<_i531.GetCurrentPosition>(
+      () => _i531.GetCurrentPosition(gh<_i547.LocationRepository>()),
+    );
     gh.factory<_i456.OpenAppSettings>(
       () => _i456.OpenAppSettings(gh<_i547.LocationRepository>()),
     );
@@ -146,17 +192,27 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i294.AppBlocObserver(gh<_i207.Talker>(), gh<_i100.CrashReporter>()),
     );
+    gh.factory<_i658.GetHomeCity>(
+      () => _i658.GetHomeCity(gh<_i596.SettingsRepository>()),
+    );
     gh.factory<_i697.GetSettings>(
       () => _i697.GetSettings(gh<_i596.SettingsRepository>()),
     );
     gh.factory<_i778.SetHomeCity>(
       () => _i778.SetHomeCity(gh<_i596.SettingsRepository>()),
     );
+    gh.lazySingleton<_i541.GeocodingApi>(
+      () => _i541.GeocodingApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i672.WeatherApi>(() => _i672.WeatherApi(gh<_i361.Dio>()));
     gh.factory<_i119.CompleteOnboarding>(
       () => _i119.CompleteOnboarding(gh<_i318.OnboardingRepository>()),
     );
     gh.factory<_i192.GetOnboardingStatus>(
       () => _i192.GetOnboardingStatus(gh<_i318.OnboardingRepository>()),
+    );
+    gh.lazySingleton<_i646.GeocodingRemoteDataSource>(
+      () => _i646.GeocodingRemoteDataSource(gh<_i541.GeocodingApi>()),
     );
     gh.factory<_i424.OnboardingCubit>(
       () => _i424.OnboardingCubit(
@@ -167,14 +223,65 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i711.OpenLocationSettings>(),
       ),
     );
+    gh.factory<_i41.ResolveWeatherLocation>(
+      () => _i41.ResolveWeatherLocation(
+        gh<_i531.GetCurrentPosition>(),
+        gh<_i658.GetHomeCity>(),
+      ),
+    );
+    gh.lazySingleton<_i355.WeatherRemoteDataSource>(
+      () => _i355.WeatherRemoteDataSource(gh<_i672.WeatherApi>()),
+    );
+    gh.lazySingleton<_i1006.GeocodingRepository>(
+      () =>
+          _i132.GeocodingRepositoryImpl(gh<_i646.GeocodingRemoteDataSource>()),
+    );
     gh.lazySingleton<_i865.OnboardingGuard>(
       () => _i865.OnboardingGuard(
         gh<_i192.GetOnboardingStatus>(),
         gh<_i326.AppLogger>(),
       ),
     );
-    gh.lazySingleton<_i646.AppRouter>(
-      () => _i646.AppRouter(gh<_i865.OnboardingGuard>()),
+    gh.factory<_i92.GetCityFromCoordinates>(
+      () => _i92.GetCityFromCoordinates(gh<_i1006.GeocodingRepository>()),
+    );
+    gh.lazySingleton<_i647.AppRouter>(
+      () => _i647.AppRouter(gh<_i865.OnboardingGuard>()),
+    );
+    gh.lazySingleton<_i504.WeatherRepository>(
+      () => _i530.WeatherRepositoryImpl(
+        gh<_i355.WeatherRemoteDataSource>(),
+        gh<_i113.WeatherLocalDataSource>(),
+        gh<_i178.Clock>(),
+        gh<_i326.AppLogger>(),
+      ),
+    );
+    gh.factory<_i641.FetchWeather>(
+      () => _i641.FetchWeather(
+        gh<_i504.WeatherRepository>(),
+        gh<_i9.AggregateDailyForecast>(),
+        gh<_i178.Clock>(),
+      ),
+    );
+    gh.factory<_i91.GetCachedWeather>(
+      () => _i91.GetCachedWeather(
+        gh<_i504.WeatherRepository>(),
+        gh<_i9.AggregateDailyForecast>(),
+        gh<_i178.Clock>(),
+      ),
+    );
+    gh.factory<_i950.WeatherBloc>(
+      () => _i950.WeatherBloc(
+        gh<_i41.ResolveWeatherLocation>(),
+        gh<_i91.GetCachedWeather>(),
+        gh<_i92.GetCityFromCoordinates>(),
+        gh<_i641.FetchWeather>(),
+        gh<_i1015.RequestLocationPermission>(),
+        gh<_i778.SetHomeCity>(),
+        gh<_i456.OpenAppSettings>(),
+        gh<_i711.OpenLocationSettings>(),
+        gh<_i178.Clock>(),
+      ),
     );
     return this;
   }

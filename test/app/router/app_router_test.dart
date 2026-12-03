@@ -45,13 +45,34 @@ void main() {
       expect(route.guards, isEmpty);
     });
 
-    test('has exactly the onboarding, main shell and search root routes', () {
+    test('has Home (initial), Favourites and Settings under the shell', () {
+      final children = routeNamed(MainShellRoute.name).children!;
+
+      expect(children.map((r) => r.name), [
+        HomeRoute.name,
+        FavoritesRoute.name,
+        SettingsRoute.name,
+      ]);
+      expect(children.map((r) => r.path), ['home', 'favorites', 'settings']);
+      expect(children.first.initial, isTrue);
+    });
+
+    test('has day detail at /city/day with no guard', () {
+      final route = routeNamed(DayDetailRoute.name);
+
+      expect(route.path, '/city/day');
+      expect(route.guards, isEmpty);
+    });
+
+    test('has exactly the onboarding, main shell, search and day detail '
+        'root routes', () {
       expect(
         router.routes.map((route) => route.name),
         unorderedEquals([
           OnboardingRoute.name,
           MainShellRoute.name,
           SearchRoute.name,
+          DayDetailRoute.name,
         ]),
       );
     });

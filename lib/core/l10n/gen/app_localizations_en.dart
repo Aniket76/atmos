@@ -247,6 +247,218 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allowLocation => 'Allow location';
 
   @override
+  String get homeNoLocationTitle => 'Where should we look?';
+
+  @override
+  String get homeNoLocationBody =>
+      'Turn on location or pick a city to see the forecast.';
+
+  @override
+  String get enableLocation => 'Enable location';
+
+  @override
+  String get noConnectionShowingSaved => 'No connection. Showing saved weather';
+
+  @override
+  String get updatedJustNow => 'Updated just now';
+
+  @override
+  String updatedHoursAgo({required int hours}) {
+    return 'Updated $hours h ago';
+  }
+
+  @override
+  String updatedDaysAgo({required int days}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Updated $days days ago',
+      one: 'Updated 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String heroCaption({required String country, required String date}) {
+    return '$country · $date';
+  }
+
+  @override
+  String feelsLikeHighLow({
+    required String feelsLike,
+    required String high,
+    required String low,
+  }) {
+    return 'Feels like $feelsLike · H $high · L $low';
+  }
+
+  @override
+  String heroSemanticLabel({
+    required String city,
+    required String temp,
+    required String condition,
+    required String feelsLike,
+    required String high,
+    required String low,
+  }) {
+    return '$city, $temp degrees, $condition, feels like $feelsLike, high $high, low $low';
+  }
+
+  @override
+  String hourlySemanticLabel({
+    required String time,
+    required String temp,
+    required String condition,
+  }) {
+    return '$time, $temp degrees, $condition';
+  }
+
+  @override
+  String hourlySemanticLabelWithRain({
+    required String time,
+    required String temp,
+    required String condition,
+    required int percent,
+  }) {
+    return '$time, $temp degrees, $condition, $percent percent chance of rain';
+  }
+
+  @override
+  String dailySemanticLabel({
+    required String day,
+    required String high,
+    required String low,
+    required String condition,
+  }) {
+    return '$day, high $high, low $low, $condition, opens details';
+  }
+
+  @override
+  String aqiSemanticLabel({required int aqi, required String label}) {
+    return 'Air quality $aqi of 5, $label';
+  }
+
+  @override
+  String get aqiGood => 'Good';
+
+  @override
+  String get aqiFair => 'Fair';
+
+  @override
+  String get aqiModerate => 'Moderate';
+
+  @override
+  String get aqiPoor => 'Poor';
+
+  @override
+  String get aqiVeryPoor => 'Very poor';
+
+  @override
+  String get pollutantPm25 => 'PM2.5';
+
+  @override
+  String get pollutantPm10 => 'PM10';
+
+  @override
+  String get pollutantO3 => 'O₃';
+
+  @override
+  String get pollutantNo2 => 'NO₂';
+
+  @override
+  String get unitMicrogramsPerCubicMetre => 'µg/m³';
+
+  @override
+  String windSemanticLabel({
+    required String speed,
+    required String units,
+    required String direction,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(units, {
+      'imperial': 'miles per hour',
+      'other': 'kilometres per hour',
+    });
+    return 'Wind $speed $_temp0 from $direction';
+  }
+
+  @override
+  String compassShort({required String direction}) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'n': 'N',
+      'ne': 'NE',
+      'e': 'E',
+      'se': 'SE',
+      's': 'S',
+      'sw': 'SW',
+      'w': 'W',
+      'other': 'NW',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String compassLong({required String direction}) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'n': 'north',
+      'ne': 'north-east',
+      'e': 'east',
+      'se': 'south-east',
+      's': 'south',
+      'sw': 'south-west',
+      'w': 'west',
+      'other': 'north-west',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sunriseSunsetSemanticLabel({
+    required String sunrise,
+    required String sunset,
+  }) {
+    return 'Sunrise $sunrise, sunset $sunset';
+  }
+
+  @override
+  String degreesValue({required String value}) {
+    return '$value°';
+  }
+
+  @override
+  String percentValue({required String value}) {
+    return '$value%';
+  }
+
+  @override
+  String get unitCelsius => '°C';
+
+  @override
+  String get unitFahrenheit => '°F';
+
+  @override
+  String get unitKmh => 'km/h';
+
+  @override
+  String get unitMph => 'mph';
+
+  @override
+  String get unitHpa => 'hPa';
+
+  @override
+  String get unitInHg => 'inHg';
+
+  @override
+  String get unitKm => 'km';
+
+  @override
+  String get unitMi => 'mi';
+
+  @override
+  String valueWithUnit({required String value, required String unit}) {
+    return '$value $unit';
+  }
+
+  @override
   String get loading => 'Loading';
 
   @override

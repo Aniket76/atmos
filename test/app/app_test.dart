@@ -20,6 +20,7 @@ import 'package:weather_app/core/error/result.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/widgets/flavor_banner.dart';
+import 'package:weather_app/features/favorites/presentation/pages/favorites_page.dart';
 import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart';
 import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_state.dart';
@@ -28,6 +29,11 @@ import 'package:weather_app/features/settings/domain/entities/app_language.dart'
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
+import 'package:weather_app/features/settings/presentation/pages/settings_page.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_event.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_state.dart';
+import 'package:weather_app/features/weather/presentation/pages/home_page.dart';
 
 import '../helpers/fake_native_splash.dart';
 import '../helpers/pump_app.dart';
@@ -38,6 +44,9 @@ class _MockAppLogger extends Mock implements AppLogger;
 
 class _MockOnboardingCubit extends MockCubit<OnboardingState>
     implements OnboardingCubit;
+
+class _MockWeatherBloc extends MockBloc<WeatherEvent, WeatherState>
+    implements WeatherBloc;
 
 /// Lets a test change the settings the way Phase 4's update methods will,
 /// without adding a test-only API to the real cubit.
@@ -53,6 +62,7 @@ void main() {
   late AppRouter router;
   late _TestAppSettingsCubit cubit;
   late _MockOnboardingCubit onboardingCubit;
+  late _MockWeatherBloc weatherBloc;
   late StreamController<OnboardingState> onboardingStates;
 
   setUp(() {
@@ -64,6 +74,15 @@ void main() {
       initialState: const OnboardingState.idle(),
     );
     getIt.registerFactory<OnboardingCubit>(() => onboardingCubit);
+    // Static `noLocation`, so pumpAndSettle settles: the loading skeleton's
+    // shimmer never would.
+    weatherBloc = _MockWeatherBloc();
+    whenListen(
+      weatherBloc,
+      const Stream<WeatherState>.empty(),
+      initialState: const WeatherState.noLocation(),
+    );
+    getIt.registerFactory<WeatherBloc>(() => weatherBloc);
     getOnboardingStatus = _MockGetOnboardingStatus();
     splash = FakeNativeSplash();
     router = AppRouter(OnboardingGuard(getOnboardingStatus, _MockAppLogger()));
@@ -282,6 +301,26 @@ void main() {
 
       expect(find.byType(OnboardingPage), findsOneWidget);
       expect(find.byType(MainShellPage), findsNothing);
+    });
+
+    testWidgets('opens the main shell on the Home tab', (tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+
+    testWidgets('switches to the Favourites and Settings tabs', (tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Favourites'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FavoritesPage), findsOneWidget);
+
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsPage), findsOneWidget);
     });
 
     testWidgets('opens the main shell first when onboarding is completed', (

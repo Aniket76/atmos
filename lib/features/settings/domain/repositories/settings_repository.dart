@@ -12,4 +12,7 @@ abstract interface class SettingsRepository {
 
   /// Saves [city] as the home city, used when location is off.
   Future<Result<void>> setHomeCity(City city);
+
+  /// The saved home city, or null when none is saved or it can't be read.
+  Future<Result<City?>> getHomeCity();
 }

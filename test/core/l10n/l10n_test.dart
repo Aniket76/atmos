@@ -39,4 +39,39 @@ void main() {
       expect(find.text('10 में से 4'), findsOneWidget);
     });
   });
+
+  test('formats the plural and select keys', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final hi = lookupAppLocalizations(const Locale('hi'));
+
+    expect(en.updatedDaysAgo(days: 1), 'Updated 1 day ago');
+    expect(en.updatedDaysAgo(days: 3), 'Updated 3 days ago');
+    expect(hi.updatedDaysAgo(days: 3), '3 दिन पहले अपडेट हुआ');
+    expect(en.compassShort(direction: 'nw'), 'NW');
+    expect(hi.compassShort(direction: 'nw'), 'उप');
+    expect(
+      en.windSemanticLabel(
+        direction: 'north-west',
+        speed: '12',
+        units: 'metric',
+      ),
+      'Wind 12 kilometres per hour from north-west',
+    );
+    expect(
+      en.windSemanticLabel(
+        direction: 'north-west',
+        speed: '7',
+        units: 'imperial',
+      ),
+      'Wind 7 miles per hour from north-west',
+    );
+    expect(
+      hi.windSemanticLabel(
+        direction: 'उत्तर-पश्चिम',
+        speed: '12',
+        units: 'metric',
+      ),
+      'हवा 12 किलोमीटर प्रति घंटा उत्तर-पश्चिम से',
+    );
+  });
 }

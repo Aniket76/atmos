@@ -1,0 +1,15 @@
+{
+  "coord": {"lon": 73.8567, "lat": 18.5204},
+  "weather": [{"id": 802, "main": "Clouds", "description": "scattered clouds", "icon": "02d"}],
+  "base": "stations",
+  "main": {"temp": 28.4, "feels_like": 29.1, "temp_min": 26.0, "temp_max": 30.2, "pressure": 1012, "humidity": 58, "sea_level": 1012, "grnd_level": 950},
+  "visibility": 10000,
+  "wind": {"speed": 3.6, "deg": 300, "gust": 5.1},
+  "clouds": {"all": 40},
+  "dt": 1764745200,
+  "sys": {"type": 1, "id": 9052, "country": "IN", "sunrise": 1764723600, "sunset": 1764763800},
+  "timezone": 19800,
+  "id": 1259229,
+  "name": "Pune",
+  "cod": 200
+}

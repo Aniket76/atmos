@@ -46,6 +46,8 @@ bool _needsSystemSettings(Failure failure) => switch (failure) {
 /// Explains why location can't be used and offers the way out: system
 /// settings, or searching for a city (DESIGN.md §6.2).
 ///
+/// Shared by onboarding and Home (F3), so it lives in core.
+///
 /// The copy and actions come from [FailureCopy], so they match the same
 /// failure shown by `AppErrorView`. Shape, colour, scrim and drag handle come
 /// from the bottom-sheet theme. Open it with [showLocationAccessSheet].

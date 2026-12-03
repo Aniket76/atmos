@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:weather_app/core/utils/units.dart';
 import 'package:weather_app/features/settings/domain/entities/app_language.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
-import 'package:weather_app/features/settings/domain/entities/units.dart';
 
 part 'app_settings.freezed.dart';
 

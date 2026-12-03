@@ -246,6 +246,218 @@ class AppLocalizationsHi extends AppLocalizations {
   String get allowLocation => 'लोकेशन की अनुमति दें';
 
   @override
+  String get homeNoLocationTitle => 'हम कहाँ का मौसम देखें?';
+
+  @override
+  String get homeNoLocationBody =>
+      'पूर्वानुमान देखने के लिए लोकेशन चालू करें या कोई शहर चुनें।';
+
+  @override
+  String get enableLocation => 'लोकेशन चालू करें';
+
+  @override
+  String get noConnectionShowingSaved =>
+      'इंटरनेट कनेक्शन नहीं है। सहेजा गया मौसम दिख रहा है';
+
+  @override
+  String get updatedJustNow => 'अभी-अभी अपडेट हुआ';
+
+  @override
+  String updatedHoursAgo({required int hours}) {
+    return '$hours घंटे पहले अपडेट हुआ';
+  }
+
+  @override
+  String updatedDaysAgo({required int days}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन पहले अपडेट हुआ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String heroCaption({required String country, required String date}) {
+    return '$country · $date';
+  }
+
+  @override
+  String feelsLikeHighLow({
+    required String feelsLike,
+    required String high,
+    required String low,
+  }) {
+    return 'महसूस होता है $feelsLike · अधिकतम $high · न्यूनतम $low';
+  }
+
+  @override
+  String heroSemanticLabel({
+    required String city,
+    required String temp,
+    required String condition,
+    required String feelsLike,
+    required String high,
+    required String low,
+  }) {
+    return '$city, $temp डिग्री, $condition, महसूस होता है $feelsLike, अधिकतम $high, न्यूनतम $low';
+  }
+
+  @override
+  String hourlySemanticLabel({
+    required String time,
+    required String temp,
+    required String condition,
+  }) {
+    return '$time, $temp डिग्री, $condition';
+  }
+
+  @override
+  String hourlySemanticLabelWithRain({
+    required String time,
+    required String temp,
+    required String condition,
+    required int percent,
+  }) {
+    return '$time, $temp डिग्री, $condition, बारिश की संभावना $percent प्रतिशत';
+  }
+
+  @override
+  String dailySemanticLabel({
+    required String day,
+    required String high,
+    required String low,
+    required String condition,
+  }) {
+    return '$day, अधिकतम $high, न्यूनतम $low, $condition, विवरण खोलें';
+  }
+
+  @override
+  String aqiSemanticLabel({required int aqi, required String label}) {
+    return 'वायु गुणवत्ता 5 में से $aqi, $label';
+  }
+
+  @override
+  String get aqiGood => 'अच्छा';
+
+  @override
+  String get aqiFair => 'ठीक';
+
+  @override
+  String get aqiModerate => 'मध्यम';
+
+  @override
+  String get aqiPoor => 'खराब';
+
+  @override
+  String get aqiVeryPoor => 'बहुत खराब';
+
+  @override
+  String get pollutantPm25 => 'PM2.5';
+
+  @override
+  String get pollutantPm10 => 'PM10';
+
+  @override
+  String get pollutantO3 => 'O₃';
+
+  @override
+  String get pollutantNo2 => 'NO₂';
+
+  @override
+  String get unitMicrogramsPerCubicMetre => 'µg/m³';
+
+  @override
+  String windSemanticLabel({
+    required String speed,
+    required String units,
+    required String direction,
+  }) {
+    String _temp0 = intl.Intl.selectLogic(units, {
+      'imperial': 'मील प्रति घंटा',
+      'other': 'किलोमीटर प्रति घंटा',
+    });
+    return 'हवा $speed $_temp0 $direction से';
+  }
+
+  @override
+  String compassShort({required String direction}) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'n': 'उ',
+      'ne': 'उपू',
+      'e': 'पू',
+      'se': 'दपू',
+      's': 'द',
+      'sw': 'दप',
+      'w': 'प',
+      'other': 'उप',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String compassLong({required String direction}) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'n': 'उत्तर',
+      'ne': 'उत्तर-पूर्व',
+      'e': 'पूर्व',
+      'se': 'दक्षिण-पूर्व',
+      's': 'दक्षिण',
+      'sw': 'दक्षिण-पश्चिम',
+      'w': 'पश्चिम',
+      'other': 'उत्तर-पश्चिम',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sunriseSunsetSemanticLabel({
+    required String sunrise,
+    required String sunset,
+  }) {
+    return 'सूर्योदय $sunrise, सूर्यास्त $sunset';
+  }
+
+  @override
+  String degreesValue({required String value}) {
+    return '$value°';
+  }
+
+  @override
+  String percentValue({required String value}) {
+    return '$value%';
+  }
+
+  @override
+  String get unitCelsius => '°C';
+
+  @override
+  String get unitFahrenheit => '°F';
+
+  @override
+  String get unitKmh => 'किमी/घंटा';
+
+  @override
+  String get unitMph => 'मील/घंटा';
+
+  @override
+  String get unitHpa => 'hPa';
+
+  @override
+  String get unitInHg => 'inHg';
+
+  @override
+  String get unitKm => 'किमी';
+
+  @override
+  String get unitMi => 'मील';
+
+  @override
+  String valueWithUnit({required String value, required String unit}) {
+    return '$value $unit';
+  }
+
+  @override
   String get loading => 'लोड हो रहा है';
 
   @override

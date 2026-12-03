@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:weather_app/core/l10n/l10n.dart';
+import 'package:weather_app/core/utils/date_formatter.dart';
+
+void main() {
+  setUpAll(initializeDateFormatting);
+
+  final en = lookupAppLocalizations(const Locale('en'));
+  final hi = lookupAppLocalizations(const Locale('hi'));
+  const ist = Duration(hours: 5, minutes: 30);
+  // 2026-12-03 is a Thursday.
+  final noon = DateTime.utc(2026, 12, 3, 12);
+
+  test('shifts by a +05:30 offset', () {
+    expect(
+      DateFormatter.cityTime(noon, ist),
+      DateTime.utc(2026, 12, 3, 17, 30),
+    );
+  });
+
+  test('shifts by a -03:30 offset across midnight', () {
+    final t = DateTime.utc(2026, 12, 3, 2);
+
+    expect(
+      DateFormatter.cityTime(t, const Duration(hours: -3, minutes: -30)),
+      DateTime.utc(2026, 12, 2, 22, 30),
+    );
+  });
+
+  test('formats HH:mm in en and hi', () {
+    final t = DateTime.utc(2026, 12, 3, 12, 30);
+
+    expect(DateFormatter.time(t, ist, 'en'), '18:00');
+    expect(DateFormatter.time(t, ist, 'hi'), '18:00');
+  });
+
+  test('formats the short weekday in en and hi', () {
+    final day = DateTime.utc(2026, 12, 3);
+
+    expect(DateFormatter.weekdayShort(day, 'en'), 'Thu');
+    expect(DateFormatter.weekdayShort(day, 'hi'), isNotEmpty);
+  });
+
+  test("says Today for the city's today", () {
+    final day = DateTime.utc(2026, 12, 3);
+
+    expect(
+      DateFormatter.dayLabel(cityDate: day, isToday: true, l10n: en),
+      'Today',
+    );
+    expect(
+      DateFormatter.dayLabel(cityDate: day, isToday: false, l10n: en),
+      'Thu',
+    );
+    expect(
+      DateFormatter.dayLabel(cityDate: day, isToday: true, l10n: hi),
+      hi.today,
+    );
+  });
+
+  test('formats the hero date', () {
+    expect(DateFormatter.heroDate(noon, ist, 'en'), 'Thu, Dec 3');
+    expect(DateFormatter.heroDate(noon, ist, 'hi'), isNotEmpty);
+  });
+
+  group('updated', () {
+    String at(Duration age) =>
+        DateFormatter.updated(fetchedAt: noon, now: noon.add(age), l10n: en);
+
+    test('reads as just now under a minute and for a clock that ran back', () {
+      expect(at(const Duration(seconds: 30)), 'Updated just now');
+      expect(at(const Duration(seconds: 59)), 'Updated just now');
+      expect(at(const Duration(seconds: -5)), 'Updated just now');
+    });
+
+    test('counts minutes up to 59', () {
+      expect(at(const Duration(minutes: 1)), 'Updated 1 min ago');
+      expect(at(const Duration(minutes: 25)), 'Updated 25 min ago');
+      expect(at(const Duration(minutes: 59)), 'Updated 59 min ago');
+    });
+
+    test('counts hours up to 23', () {
+      expect(at(const Duration(minutes: 60)), 'Updated 1 h ago');
+      expect(at(const Duration(hours: 23)), 'Updated 23 h ago');
+    });
+
+    test('counts days from 24 hours', () {
+      expect(at(const Duration(hours: 24)), 'Updated 1 day ago');
+      expect(at(const Duration(days: 3)), 'Updated 3 days ago');
+    });
+  });
+}

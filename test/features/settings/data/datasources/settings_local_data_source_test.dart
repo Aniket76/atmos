@@ -7,12 +7,12 @@ import 'package:weather_app/core/error/exceptions.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/storage/preferences/preference_key.dart';
 import 'package:weather_app/core/storage/preferences/preferences_store.dart';
+import 'package:weather_app/core/utils/units.dart';
 import 'package:weather_app/features/location/domain/entities/city.dart';
 import 'package:weather_app/features/settings/data/datasources/settings_local_data_source.dart';
 import 'package:weather_app/features/settings/domain/entities/app_language.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
-import 'package:weather_app/features/settings/domain/entities/units.dart';
 
 import '../../../../helpers/failing_preferences.dart';
 
@@ -157,6 +157,48 @@ void main() {
           throwsA(isA<CacheException>()),
         );
       });
+    });
+
+    group('readHomeCity', () {
+      const saved =
+          '{"name":"Pune","country":"IN","lat":18.52,"lon":73.86,'
+          '"state":"Maharashtra"}';
+
+      test('returns null when nothing is saved', () async {
+        final dataSource = await dataSourceWith({});
+
+        expect(dataSource.readHomeCity(), isNull);
+        verifyNever(() => logger.warning(any()));
+      });
+
+      test('reads the saved city', () async {
+        final dataSource = await dataSourceWith({'homeCity': saved});
+
+        expect(
+          dataSource.readHomeCity(),
+          const City(
+            name: 'Pune',
+            state: 'Maharashtra',
+            country: 'IN',
+            lat: 18.52,
+            lon: 73.86,
+          ),
+        );
+      });
+
+      for (final (label, raw) in const [
+        ('text that is not JSON', 'not json'),
+        ('JSON that is not an object', '[1,2]'),
+        ('an object missing fields', '{"name":"Pune"}'),
+      ]) {
+        test('returns null and warns for $label', () async {
+          final dataSource = await dataSourceWith({'homeCity': raw});
+
+          expect(dataSource.readHomeCity(), isNull);
+          verify(() => logger.warning(any(that: isNot(contains('18.52')))))
+              .called(1);
+        });
+      }
     });
   });
 }
