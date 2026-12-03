@@ -5,6 +5,7 @@ import 'package:weather_app/core/error/failures.dart';
 import 'package:weather_app/core/widgets/app_error_view.dart';
 import 'package:weather_app/core/widgets/empty_state_view.dart';
 import 'package:weather_app/core/widgets/error_action.dart';
+import 'package:weather_app/core/widgets/failure_context.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -182,6 +183,45 @@ void main() {
 
       expect(find.text('आप ऑफ़लाइन हैं'), findsOneWidget);
       expect(find.text('फिर कोशिश करें'), findsOneWidget);
+    });
+  });
+
+  group('AppErrorView in the search context', () {
+    testWidgets('shows the search copy when failureContext is search', (
+      tester,
+    ) async {
+      final actions = <ErrorAction>[];
+      await tester.pumpApp(
+        AppErrorView(
+          failure: const Failure.server(statusCode: 500),
+          failureContext: FailureContext.search,
+          onAction: actions.add,
+        ),
+      );
+
+      expect(
+        find.text("We couldn't search right now. Please try again."),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Retry'));
+      expect(actions, [ErrorAction.retry]);
+    });
+
+    testWidgets('shows the dev hint for a 401 in the search context', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        AppErrorView(
+          failure: const Failure.unauthorized(),
+          failureContext: FailureContext.search,
+          onAction: (_) {},
+        ),
+      );
+
+      expect(
+        find.text('401 — check OPENWEATHER_API_KEY in env/dev.json'),
+        findsOneWidget,
+      );
     });
   });
 }

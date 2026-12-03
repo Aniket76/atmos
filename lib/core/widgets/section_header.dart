@@ -38,8 +38,12 @@ class SectionHeader extends StatelessWidget {
         AppSpacing.s2,
       ),
       child: Row(
+        // Both children are Flexible, not Expanded: each takes only the width
+        // it needs, so the action stays at the trailing edge, and at large text
+        // they share the row instead of overflowing.
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
+          Flexible(
             // Screen readers get the sentence-case title: some spell out
             // words in capitals letter by letter.
             child: Semantics(
@@ -56,7 +60,9 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
           if (label != null && action != null)
-            TextButton(onPressed: action, child: Text(label)),
+            Flexible(
+              child: TextButton(onPressed: action, child: Text(label)),
+            ),
         ],
       ),
     );

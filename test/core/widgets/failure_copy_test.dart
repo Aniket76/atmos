@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/core/error/failures.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/widgets/error_action.dart';
+import 'package:weather_app/core/widgets/failure_context.dart';
 import 'package:weather_app/core/widgets/failure_copy.dart';
 
 typedef _Expected = ({
@@ -160,6 +161,59 @@ void main() {
       expect(copy.primary.label, hi.turnOnLocation);
       expect(copy.secondary?.label, hi.searchCity);
       expect(copy.title, isNot(en.errorLocationServiceDisabledTitle));
+    });
+  });
+
+  group('FailureCopy in the search context', () {
+    FailureCopy search(Failure failure) =>
+        FailureCopy.of(failure, en, context: FailureContext.search);
+
+    for (final failure in <Failure>[
+      const Failure.server(statusCode: 500),
+      const Failure.unknown(),
+      const Failure.cache(),
+    ]) {
+      test('uses the search body for $failure', () {
+        final copy = search(failure);
+
+        expect(copy.title, 'Something went wrong');
+        expect(copy.body, "We couldn't search right now. Please try again.");
+        expect(copy.primary, (label: 'Retry', action: ErrorAction.retry));
+      });
+    }
+
+    test('uses the search offline copy for network', () {
+      final copy = search(const Failure.network());
+
+      expect(copy.title, "Can't search while offline");
+      expect(
+        copy.body,
+        'Your recent cities still open with their saved weather.',
+      );
+      expect(copy.primary.action, ErrorAction.retry);
+    });
+
+    for (final failure in <Failure>[
+      const Failure.unauthorized(),
+      const Failure.rateLimit(),
+      const Failure.notFound(),
+    ]) {
+      test('keeps the weather copy for $failure', () {
+        final weather = FailureCopy.of(failure, en);
+        final copy = search(failure);
+
+        expect(copy.title, weather.title);
+        expect(copy.body, weather.body);
+        expect(copy.primary, weather.primary);
+        expect(copy.devHint, weather.devHint);
+      });
+    }
+
+    test('defaults to the weather context', () {
+      expect(
+        FailureCopy.of(const Failure.unknown(), en).body,
+        "We couldn't load the weather. Please try again.",
+      );
     });
   });
 }
