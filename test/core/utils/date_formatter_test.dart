@@ -60,6 +60,50 @@ void main() {
     );
   });
 
+  test('formats the full weekday in en and hi', () {
+    final day = DateTime.utc(2026, 12);
+
+    expect(DateFormatter.weekdayLong(day, 'en'), 'Tuesday');
+    expect(DateFormatter.weekdayLong(day, 'hi'), 'मंगलवार');
+  });
+
+  test('formats a UTC-midnight city date as given, never shifted', () {
+    final day = DateTime.utc(2026, 12);
+    final lateDay = DateTime.utc(2026, 12, 1, 23, 59);
+
+    expect(DateFormatter.weekdayLong(day, 'en'), 'Tuesday');
+    expect(DateFormatter.dayMonth(day, 'en'), 'December 1');
+    expect(DateFormatter.weekdayLong(lateDay, 'en'), 'Tuesday');
+  });
+
+  test("says Today for the city's today, else the full weekday", () {
+    final day = DateTime.utc(2026, 12);
+
+    expect(
+      DateFormatter.dayName(cityDate: day, isToday: true, l10n: en),
+      'Today',
+    );
+    expect(
+      DateFormatter.dayName(cityDate: day, isToday: true, l10n: hi),
+      hi.today,
+    );
+    expect(
+      DateFormatter.dayName(cityDate: day, isToday: false, l10n: en),
+      'Tuesday',
+    );
+    expect(
+      DateFormatter.dayName(cityDate: day, isToday: false, l10n: hi),
+      'मंगलवार',
+    );
+  });
+
+  test('formats the day and month in en and hi', () {
+    final day = DateTime.utc(2026, 12);
+
+    expect(DateFormatter.dayMonth(day, 'en'), 'December 1');
+    expect(DateFormatter.dayMonth(day, 'hi'), '1 दिसंबर');
+  });
+
   test('formats the hero date', () {
     expect(DateFormatter.heroDate(noon, ist, 'en'), 'Thu, Dec 3');
     expect(DateFormatter.heroDate(noon, ist, 'hi'), isNotEmpty);

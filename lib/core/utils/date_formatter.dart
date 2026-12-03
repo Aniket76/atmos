@@ -26,6 +26,23 @@ abstract final class DateFormatter {
     required AppLocalizations l10n,
   }) => isToday ? l10n.today : weekdayShort(cityDate, l10n.localeName);
 
+  /// The full weekday of [cityDate], which is already city-local, so no shift
+  /// happens (D4).
+  static String weekdayLong(DateTime cityDate, String locale) =>
+      DateFormat.EEEE(locale).format(cityDate);
+
+  /// The full-weekday twin of [dayLabel], for Day detail (DESIGN.md §8.4).
+  static String dayName({
+    required DateTime cityDate,
+    required bool isToday,
+    required AppLocalizations l10n,
+  }) => isToday ? l10n.today : weekdayLong(cityDate, l10n.localeName);
+
+  /// The day and month of [cityDate] (`December 3`). [cityDate] is already
+  /// city-local, so no shift happens (D4).
+  static String dayMonth(DateTime cityDate, String locale) =>
+      DateFormat.MMMMd(locale).format(cityDate);
+
   /// The hero date in the city (`Tue, Dec 3`).
   static String heroDate(DateTime utc, Duration offset, String locale) =>
       DateFormat.MMMEd(locale).format(cityTime(utc, offset));
