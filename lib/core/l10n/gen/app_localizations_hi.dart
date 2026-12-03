@@ -188,6 +188,90 @@ class AppLocalizationsHi extends AppLocalizations {
   String get undo => 'वापस लें';
 
   @override
+  String get favoritesEmptyTitle => 'अभी कोई पसंदीदा शहर नहीं';
+
+  @override
+  String get favoritesEmptyBody => 'शहर सहेजें और एक नज़र में उनका मौसम देखें।';
+
+  @override
+  String favoritesCountSemanticLabel({required int count, required int max}) {
+    return '$max में से $count शहर सहेजे गए';
+  }
+
+  @override
+  String favoriteSubtitle({
+    required String country,
+    required String condition,
+  }) {
+    return '$country · $condition';
+  }
+
+  @override
+  String favoriteTileSemanticLabel({
+    required String city,
+    required String country,
+    required String temp,
+    required String condition,
+  }) {
+    return '$city, $country, $temp डिग्री, $condition';
+  }
+
+  @override
+  String favoriteTileStatusSemanticLabel({
+    required String label,
+    required String status,
+  }) {
+    return '$label, $status';
+  }
+
+  @override
+  String favoriteLoadingSemanticLabel({required String city}) {
+    return '$city, मौसम लोड हो रहा है';
+  }
+
+  @override
+  String get favoriteLoadFailed => 'मौसम लोड नहीं हो सका';
+
+  @override
+  String favoriteSavedAgo({required String age}) {
+    return '$age सहेजा गया';
+  }
+
+  @override
+  String favoriteRefreshFailed({required String age}) {
+    return 'रीफ़्रेश नहीं हो सका · $age सहेजा गया';
+  }
+
+  @override
+  String ageMinutes({required int minutes}) {
+    return '$minutes मिनट पहले';
+  }
+
+  @override
+  String ageHours({required int hours}) {
+    return '$hours घंटे पहले';
+  }
+
+  @override
+  String ageDays({required int days}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन पहले',
+      one: '1 दिन पहले',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remove => 'हटाएँ';
+
+  @override
+  String reorderCity({required String city}) {
+    return '$city का क्रम बदलें';
+  }
+
+  @override
   String get units => 'इकाइयाँ';
 
   @override

@@ -34,9 +34,15 @@ import 'package:weather_app/features/favorites/data/repositories/favorites_repos
 import 'package:weather_app/features/favorites/domain/entities/add_favorite_outcome.dart';
 import 'package:weather_app/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:weather_app/features/favorites/domain/usecases/add_favorite_use_case.dart';
+import 'package:weather_app/features/favorites/domain/usecases/refresh_favorites_weather_use_case.dart';
 import 'package:weather_app/features/favorites/domain/usecases/remove_favorite_use_case.dart';
+import 'package:weather_app/features/favorites/domain/usecases/reorder_favorites_use_case.dart';
+import 'package:weather_app/features/favorites/domain/usecases/restore_favorite_use_case.dart';
 import 'package:weather_app/features/favorites/domain/usecases/watch_favorites_count_use_case.dart';
+import 'package:weather_app/features/favorites/domain/usecases/watch_favorites_use_case.dart';
 import 'package:weather_app/features/favorites/domain/usecases/watch_is_favorite_use_case.dart';
+import 'package:weather_app/features/favorites/presentation/cubit/favorites_cubit.dart';
+import 'package:weather_app/features/favorites/presentation/cubit/favorites_state.dart';
 import 'package:weather_app/features/location/data/datasources/geocoding_api.dart';
 import 'package:weather_app/features/location/data/datasources/geocoding_remote_data_source.dart';
 import 'package:weather_app/features/location/data/repositories/geocoding_repository_impl.dart';
@@ -456,7 +462,7 @@ void main() {
     });
   });
 
-  group('F4 favourites dependencies', () {
+  group('F4 and F7 favourites dependencies', () {
     const pune = City(
       name: 'Pune',
       state: 'Maharashtra',
@@ -487,6 +493,27 @@ void main() {
       expect(getIt<WatchFavoritesCount>(), isA<WatchFavoritesCount>());
       expect(getIt<AddFavorite>(), isA<AddFavorite>());
       expect(getIt<RemoveFavorite>(), isA<RemoveFavorite>());
+    });
+
+    test('resolve the F7 favourites use cases', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<WatchFavorites>(), isA<WatchFavorites>());
+      expect(getIt<ReorderFavorites>(), isA<ReorderFavorites>());
+      expect(getIt<RestoreFavorite>(), isA<RestoreFavorite>());
+      expect(getIt<RefreshFavoritesWeather>(), isA<RefreshFavoritesWeather>());
+    });
+
+    test('build a new FavoritesCubit each time, starting loading', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      final first = getIt<FavoritesCubit>();
+      final second = getIt<FavoritesCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.state, const FavoritesState.loading());
     });
 
     test('bind FavoritesRepository and FavoritesLocalDataSource as '

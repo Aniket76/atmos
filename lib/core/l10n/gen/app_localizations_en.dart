@@ -189,6 +189,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
+  String get favoritesEmptyTitle => 'No favourite cities yet';
+
+  @override
+  String get favoritesEmptyBody =>
+      'Save cities to check their weather at a glance.';
+
+  @override
+  String favoritesCountSemanticLabel({required int count, required int max}) {
+    return '$count of $max cities saved';
+  }
+
+  @override
+  String favoriteSubtitle({
+    required String country,
+    required String condition,
+  }) {
+    return '$country · $condition';
+  }
+
+  @override
+  String favoriteTileSemanticLabel({
+    required String city,
+    required String country,
+    required String temp,
+    required String condition,
+  }) {
+    return '$city, $country, $temp degrees, $condition';
+  }
+
+  @override
+  String favoriteTileStatusSemanticLabel({
+    required String label,
+    required String status,
+  }) {
+    return '$label, $status';
+  }
+
+  @override
+  String favoriteLoadingSemanticLabel({required String city}) {
+    return '$city, loading weather';
+  }
+
+  @override
+  String get favoriteLoadFailed => 'Couldn\'t load weather';
+
+  @override
+  String favoriteSavedAgo({required String age}) {
+    return 'Saved $age';
+  }
+
+  @override
+  String favoriteRefreshFailed({required String age}) {
+    return 'Couldn\'t refresh · saved $age';
+  }
+
+  @override
+  String ageMinutes({required int minutes}) {
+    return '$minutes min ago';
+  }
+
+  @override
+  String ageHours({required int hours}) {
+    return '$hours h ago';
+  }
+
+  @override
+  String ageDays({required int days}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String reorderCity({required String city}) {
+    return 'Reorder $city';
+  }
+
+  @override
   String get units => 'Units';
 
   @override

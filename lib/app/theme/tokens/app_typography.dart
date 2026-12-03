@@ -39,6 +39,18 @@ abstract final class AppTextStyles {
     fontFeatures: _tabular,
   );
 
+  /// `temp-tile`, Anek 28/32 500, -0.25: the favourite tile temperature.
+  /// Tabular figures.
+  static const TextStyle tempTile = TextStyle(
+    fontFamily: FontFamily.anekLatin,
+    fontFamilyFallback: fontFamilyFallback,
+    fontSize: 28,
+    height: 32 / 28,
+    fontWeight: FontWeight.w500,
+    letterSpacing: -0.25,
+    fontFeatures: _tabular,
+  );
+
   /// `display`, Anek 34/40 600, -0.5 → `displaySmall`.
   static const TextStyle display = TextStyle(
     fontFamily: FontFamily.anekLatin,

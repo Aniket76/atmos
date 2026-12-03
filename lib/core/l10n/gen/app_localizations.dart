@@ -393,6 +393,104 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get undo;
 
+  /// Empty state title on the Favourites tab.
+  ///
+  /// In en, this message translates to:
+  /// **'No favourite cities yet'**
+  String get favoritesEmptyTitle;
+
+  /// Empty state body on the Favourites tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Save cities to check their weather at a glance.'**
+  String get favoritesEmptyBody;
+
+  /// Screen reader label of the Favourites header counter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} cities saved'**
+  String favoritesCountSemanticLabel({required int count, required int max});
+
+  /// Favourite tile subtitle: country code and weather condition.
+  ///
+  /// In en, this message translates to:
+  /// **'{country} · {condition}'**
+  String favoriteSubtitle({required String country, required String condition});
+
+  /// Screen reader label of a favourite tile with weather.
+  ///
+  /// In en, this message translates to:
+  /// **'{city}, {country}, {temp} degrees, {condition}'**
+  String favoriteTileSemanticLabel({
+    required String city,
+    required String country,
+    required String temp,
+    required String condition,
+  });
+
+  /// Screen reader label of a favourite tile followed by its status line.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {status}'**
+  String favoriteTileStatusSemanticLabel({
+    required String label,
+    required String status,
+  });
+
+  /// Screen reader label of a favourite tile whose weather is loading.
+  ///
+  /// In en, this message translates to:
+  /// **'{city}, loading weather'**
+  String favoriteLoadingSemanticLabel({required String city});
+
+  /// Favourite tile line when there is no weather to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load weather'**
+  String get favoriteLoadFailed;
+
+  /// Favourite tile status line for stale weather. [age] is a phrase like '25 min ago'.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {age}'**
+  String favoriteSavedAgo({required String age});
+
+  /// Favourite tile status line after a failed refresh. [age] is a phrase like '3 h ago'.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh · saved {age}'**
+  String favoriteRefreshFailed({required String age});
+
+  /// Short age phrase for under an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String ageMinutes({required int minutes});
+
+  /// Short age phrase for under a day.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h ago'**
+  String ageHours({required int hours});
+
+  /// Short age phrase for a day or more.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day ago} other{{days} days ago}}'**
+  String ageDays({required int days});
+
+  /// Screen reader action on a favourite tile: removes the city.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// Label of the drag handle on a favourite tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {city}'**
+  String reorderCity({required String city});
+
   /// Settings tile: metric or imperial units.
   ///
   /// In en, this message translates to:

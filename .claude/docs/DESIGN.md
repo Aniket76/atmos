@@ -127,7 +127,8 @@ Type scale (sizes in logical px; line height as px):
 | Style token | Family | Size / Line | Weight | Letter-spacing | Flutter `TextTheme` slot | Used for |
 |---|---|---|---|---|---|---|
 | `temp-hero` | Anek | 96 / 96 | 500 | -2 | custom (`AppTextStyles.tempHero`) | Hero temperature |
-| `temp-lg` | Anek | 40 / 44 | 500 | -0.5 | custom (`tempLarge`) | Tablet hero secondary, favourite tile temp |
+| `temp-lg` | Anek | 40 / 44 | 500 | -0.5 | custom (`tempLarge`) | Tablet hero secondary, large numerals |
+| `temp-tile` | Anek | 28 / 32 | 500 | -0.25 | custom (`AppTextStyles.tempTile`) | Favourite tile temp |
 | `display` | Anek | 34 / 40 | 600 | -0.5 | `displaySmall` | Onboarding title |
 | `headline` | Anek | 26 / 32 | 600 | -0.25 | `headlineSmall` | Page titles (large app bar), hero city name |
 | `title-lg` | Mukta | 20 / 28 | 600 | 0 | `titleLarge` | App bar title, sheet title |
@@ -360,10 +361,10 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
  
 | Widget | Spec |
 |---|---|
-| `FavoriteCityTile` | Card `surface`, `radius-md`, height 80, padding `space-4`. Left: drag handle (`drag_indicator_rounded`, 24, `ink-faint`, visible always for discoverability) + city `title` + "Country · condition" `body` muted. Right: 32 icon in a 44×44 `radius-sm` well filled with the condition `container` tint + 28 px temp (Anek 500, tabular). No coloured edge stripes. |
+| `FavoriteCityTile` | Card `surface`, `radius-md`, min height 80, padding start `space-1` (around a 48 × 48 handle) and end `space-4`. Left: drag handle (`drag_indicator_rounded`, 24, `ink-faint`, visible always for discoverability) + city `title` (max 2 lines) + a line that depends on the status. Right: 32 icon in a 44×44 `radius-sm` well filled with the condition `container` tint + 28 px temp (`temp-tile`, tabular, at least 48 wide). From text scale 1.6 the temperature moves under the well. No coloured edge stripes. Statuses: `fresh` "IN · Rain" (`body` muted); `stale` "Saved 25 min ago" and `refreshFailed` "Couldn't refresh · saved 3 h ago" (`caption` w600 `warning`, `schedule_rounded` 14); `loading` bones for the line, well and temperature (the name stays real); `unavailable` "Couldn't load weather" with an empty `surface-2` well and no temperature. Reads as one button with a "Remove" action; the handle is its own node, "Reorder Mumbai". |
 | Swipe-to-delete | `Dismissible` end-to-start, background `danger` with `delete_rounded` + "Remove" (`on-danger`), `radius-md`. On dismiss → snackbar "Mumbai removed" + "Undo". |
 | Reorder | `ReorderableListView` with `proxyDecorator` adding `shadow-float` + scale 1.02. |
-| Header | Large title "Favourites" + `caption` counter "4 of 10". When full: counter turns `warning`. |
+| Header | Large title "Favourites" + `caption` counter "4 of 10". When full: counter turns `warning` and gets a 14 `info_outline_rounded` icon. At text scale 2.0 the counter wraps under the title. |
 | Empty | `EmptyStateView`: star icon, "No favourite cities yet", "Save cities to check their weather at a glance", primary "Search a city". |
  
 ### 5.5 Settings feature
@@ -418,7 +419,7 @@ Phone frame reference: 390 × 844 (iPhone 14/15). Every screen below is drawn on
 - See §5.3. Keyboard open in the default state. On medium and expanded widths: one column centred at 640. A failed "Clear all" keeps the recents and shows a snackbar once. Result tap → saves recent → pushes City weather (or, in pick mode, pops with the picked city for the caller to save).
 - "Clear all" in the Recent header → `ConfirmDialog` "Clear recent searches?" / "This removes all {count} recent cities." / Cancel · Clear.
 ### 6.8 Favourites `/favorites`
-- Large title header "Favourites" + counter; list of `FavoriteCityTile`s; pull to refresh refreshes all; empty state; snackbar with Undo after delete.
+- Large title header "Favourites" + counter; list of `FavoriteCityTile`s; pull to refresh refreshes all; empty state; snackbar with Undo after delete. A search action sits in the app bar while the list isn't empty (the empty state has its own button). New favourites are added at the end of the list. Tiles show cached weather first; the tab fetches only missing or stale cities on open. On medium and expanded widths the list is one centred 640 column.
 ### 6.9 Settings `/settings`
 - Large title "Settings"; sections §5.5. Each picker opens `OptionSheet`. Changes apply instantly with `motion-base` cross-fade.
 ### 6.10 Logs `/dev/logs` (dev only)
@@ -567,3 +568,4 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
 - **v1.7 (2026-12-03):** F4 City weather. §5.1: `AppIconButton` gains an optional icon `color`. §5.2: `WeatherView.onHeroVisibilityChanged`, the shared `WeatherStateView`, and `FavoriteStarButton` details (`ink-faint` at the limit, merged `toggled` semantics, bounce to 1.2). §6.5: when the title shows. §8.2: `addToFavorites`, `removeFromFavorites` and `favoritesLimitReached` (`{max}`) are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review.
 - **v1.8 (2026-12-03):** F5 Day detail. §5.2: `DayDetailSlotTile` chips and layouts (the one-line layout also needs a card at least 560 × text scale wide), `DaySummaryHeader` details. §6.6: "Today" title, app bar grows with text scale, summary only for an empty day, one centred column on medium and expanded. §7: Day summary and Day slot labels. §8.2: `everyThreeHours`, `daySummarySemanticLabel` and `daySlotSemanticLabel` are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review. The artboards (`DayDetail`, `DayDetailToday`, `DayDetailTablet`) were not compared.
 - **v1.9 (2026-12-03):** F6 Search. §5.3: `CitySearchField` (64 row, `onBack`), `CityResultTile` (prefix 700 / rest 400, ISO code, chip, min height 64), `RecentSearchTile` (no trailing icon), the new `SearchOfflineNotice`, the pick-mode header copy, and the error state using `AppErrorView` in the search context with no compact variant. §6.7: offline state, one centred 640 column, clear-failure snackbar. §8.2: 14 new keys are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review. §8.3: `FailureContext.search`. The artboards were read from the canvas by the spec author, not compared as PNGs.
+- **v1.10 (2026-12-03):** F7 Favourites. §3.4: new `temp-tile` style (Anek 28/32, `AppTextStyles.tempTile`); `temp-lg` no longer names the favourite tile. §5.4: tile padding, the five statuses and their lines, the header's limit icon and large-text wrap, the merged semantics. §6.8: the app bar search action and the open-time refresh rule. §8.2: the F7 strings are in `app_en.arb` and `app_hi.arb` (including `favoriteTileStatusSemanticLabel`); the Hindi drafts need native review. The dark artboards (`FavoritesDark`, `FavoritesInteractDark`) were not compared.

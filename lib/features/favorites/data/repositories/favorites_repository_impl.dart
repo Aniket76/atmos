@@ -6,6 +6,8 @@ import 'package:weather_app/core/error/result_guard.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/utils/clock.dart';
 import 'package:weather_app/features/favorites/data/datasources/favorites_local_data_source.dart';
+import 'package:weather_app/features/favorites/data/mappers/favorite_mapper.dart';
+import 'package:weather_app/features/favorites/domain/entities/favorite_city.dart';
 import 'package:weather_app/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:weather_app/features/location/domain/entities/city.dart';
 
@@ -49,6 +51,32 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
   @override
   Future<Result<void>> remove(City city) =>
       guardResult<void>(() => _local.delete(city.lat, city.lon));
+
+  @override
+  Stream<List<FavoriteCity>> watchAll() => _local
+      .watchAll()
+      .map((rows) => [for (final row in rows) row.toEntity()])
+      .handleError(_logStreamError, test: _isException);
+
+  @override
+  Future<Result<void>> reorder(List<City> ordered) => guardResult<void>(
+    () => _local.reorder([for (final c in ordered) (lat: c.lat, lon: c.lon)]),
+  );
+
+  // Writes the saved addedAt and sortOrder, not the clock: Undo must put the
+  // city back exactly as it was.
+  @override
+  Future<Result<void>> restore(FavoriteCity favorite) => guardResult<void>(
+    () => _local.restore(
+      name: favorite.city.name,
+      state: favorite.city.state,
+      country: favorite.city.country,
+      lat: favorite.city.lat,
+      lon: favorite.city.lon,
+      addedAt: favorite.addedAt,
+      sortOrder: favorite.sortOrder,
+    ),
+  );
 
   // A Stream<T> can't carry a Result, so a stream failure is logged and
   // swallowed: subscribers keep their last value. An Error is a bug and still

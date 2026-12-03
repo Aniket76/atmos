@@ -45,12 +45,22 @@ import 'package:weather_app/features/favorites/domain/repositories/favorites_rep
     as _i173;
 import 'package:weather_app/features/favorites/domain/usecases/add_favorite_use_case.dart'
     as _i541;
+import 'package:weather_app/features/favorites/domain/usecases/refresh_favorites_weather_use_case.dart'
+    as _i387;
 import 'package:weather_app/features/favorites/domain/usecases/remove_favorite_use_case.dart'
     as _i901;
+import 'package:weather_app/features/favorites/domain/usecases/reorder_favorites_use_case.dart'
+    as _i740;
+import 'package:weather_app/features/favorites/domain/usecases/restore_favorite_use_case.dart'
+    as _i905;
 import 'package:weather_app/features/favorites/domain/usecases/watch_favorites_count_use_case.dart'
     as _i233;
+import 'package:weather_app/features/favorites/domain/usecases/watch_favorites_use_case.dart'
+    as _i549;
 import 'package:weather_app/features/favorites/domain/usecases/watch_is_favorite_use_case.dart'
     as _i695;
+import 'package:weather_app/features/favorites/presentation/cubit/favorites_cubit.dart'
+    as _i7;
 import 'package:weather_app/features/location/data/datasources/geocoding_api.dart'
     as _i542;
 import 'package:weather_app/features/location/data/datasources/geocoding_remote_data_source.dart'
@@ -243,8 +253,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i901.RemoveFavorite>(
       () => _i901.RemoveFavorite(gh<_i173.FavoritesRepository>()),
     );
+    gh.factory<_i740.ReorderFavorites>(
+      () => _i740.ReorderFavorites(gh<_i173.FavoritesRepository>()),
+    );
+    gh.factory<_i905.RestoreFavorite>(
+      () => _i905.RestoreFavorite(gh<_i173.FavoritesRepository>()),
+    );
     gh.factory<_i233.WatchFavoritesCount>(
       () => _i233.WatchFavoritesCount(gh<_i173.FavoritesRepository>()),
+    );
+    gh.factory<_i549.WatchFavorites>(
+      () => _i549.WatchFavorites(gh<_i173.FavoritesRepository>()),
     );
     gh.factory<_i695.WatchIsFavorite>(
       () => _i695.WatchIsFavorite(gh<_i173.FavoritesRepository>()),
@@ -367,6 +386,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i725.ClearRecentSearches>(),
       ),
     );
+    gh.factory<_i387.RefreshFavoritesWeather>(
+      () => _i387.RefreshFavoritesWeather(gh<_i641.FetchWeather>()),
+    );
     gh.factoryParam<_i950.WeatherBloc, _i203.WeatherTarget, dynamic>(
       (_target, _) => _i950.WeatherBloc(
         gh<_i41.ResolveWeatherLocation>(),
@@ -379,6 +401,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i711.OpenLocationSettings>(),
         gh<_i178.Clock>(),
         _target,
+      ),
+    );
+    gh.factory<_i7.FavoritesCubit>(
+      () => _i7.FavoritesCubit(
+        gh<_i549.WatchFavorites>(),
+        gh<_i91.GetCachedWeather>(),
+        gh<_i387.RefreshFavoritesWeather>(),
+        gh<_i901.RemoveFavorite>(),
+        gh<_i905.RestoreFavorite>(),
+        gh<_i740.ReorderFavorites>(),
+        gh<_i178.Clock>(),
       ),
     );
     return this;

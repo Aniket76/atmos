@@ -191,7 +191,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | location | `CheckLocationPermission` (only if a phase needs it), `RequestLocationPermission`, `GetCurrentPosition`, `GetCityFromCoordinates`, `OpenAppSettings`, `OpenLocationSettings` |
 | weather | `GetCachedWeather`, `FetchWeather` (current + forecast + AQI in parallel, then cached), `AggregateDailyForecast`, `ResolveWeatherLocation` (GPS, then home city) |
 | search | `SearchCities`, `GetRecentSearches`, `SaveRecentSearch`, `ClearRecentSearches` |
-| favorites | `WatchFavorites`, `WatchIsFavorite`, `WatchFavoritesCount` (F4, for the star's limit look), `AddFavorite` (returns `AddFavoriteOutcome`: `added` or `limitReached`; owns `maxFavorites = 10`, D6), `RemoveFavorite`, `ReorderFavorites`, `RefreshFavoritesWeather` |
+| favorites | `WatchFavorites`, `WatchIsFavorite`, `WatchFavoritesCount` (F4, for the star's limit look), `AddFavorite` (returns `AddFavoriteOutcome`: `added` or `limitReached`; owns `maxFavorites = 10`, D6), `RemoveFavorite`, `ReorderFavorites`, `RestoreFavorite` (Undo: puts a removed favourite back at its old place with its old `addedAt`, and enforces D6 like `AddFavorite`), `RefreshFavoritesWeather` (composes weather's `FetchWeather` for every favourite in parallel) |
 | settings | `GetSettings`, `UpdateUnits`, `UpdateThemeMode`, `UpdateLocale`, `GetHomeCity`, `SetHomeCity` |
  
 ---
@@ -205,7 +205,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | `OnboardingCubit` | Onboarding | Cubit | Permission flow |
 | `WeatherBloc` | Home, City weather | Bloc (takes a `WeatherTarget`: `currentLocation` for Home, `city` for City weather; the Home-only events are ignored for a city) | `WeatherRequested` (restartable), `WeatherRefreshed` (droppable); Home only: `LocationAccessRequested` (droppable), `HomeCityPicked`, `AppSettingsRequested`, `LocationSettingsRequested`. Emits cached data, then fresh |
 | `SearchBloc` | Search | Bloc | `Started` (loads recents), `QueryChanged` (debounce 400 ms + restartable; a repeat of the query already showing or running is dropped before `restartable`, so it can't cancel the search), `ResultSelected`, `RecentsCleared` (droppable) |
-| `FavoritesCubit` | Favorites tab | Cubit | Watches the Drift stream; delete with undo; reorder |
+| `FavoritesCubit` | Favorites tab | Cubit | Watches the Drift stream with cache-first tiles (`GetCachedWeather`), refreshes missing or stale weather on open and everything on pull, removes with Undo via `RestoreFavorite`, reorders |
 | `FavoriteToggleCubit` | City weather | Cubit | Star state via `WatchIsFavorite` + `WatchFavoritesCount`; lives in `weather/presentation/cubit/` and depends on favourites domain use cases only |
  
 ---
@@ -239,7 +239,7 @@ Device location (service status, permission, system settings) goes through a sep
 
 `cached_weather` rows hold `WeatherCityDto` and `WeatherPayloadDto` JSON (air quality is optional). A bad cached row is treated as a cache miss; a bad network payload is a `ServerFailure`.
 
-F4 writes v1 `favorites` rows. The v1 → v2 step (F7) must backfill `sortOrder` for existing rows (for example by `addedAt`).
+F4 writes v1 `favorites` rows. The v1 → v2 step (F7) adds `sortOrder` and backfills existing rows by `addedAt`, ties by `id`. `AddFavorite` appends (highest `sortOrder` + 1), and the list is read ordered by `sortOrder`, `addedAt`, `id`. Removing leaves gaps; the order still holds.
 
 `favorites` and `recent_searches` are unique on (lat, lon); `state` is nullable. F6 saves a recent search as an upsert on (lat, lon) and trims to the newest `SaveRecentSearch.maxRecents` (10) in the same transaction, ordered by `searchedAt` desc then `id` desc. `SearchCities` reads location's `GeocodingRepository.search`. Dates are stored as ISO-8601 text. Each version has a schema snapshot in `drift_schemas/`, and `test/core/storage/database/app_database/migration_test.dart` checks the tables against it (P3.5–P3.9).
  

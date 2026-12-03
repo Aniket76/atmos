@@ -65,7 +65,7 @@ void main() {
       final version = await second
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 1);
+      expect(version.read<int>('user_version'), 2);
     });
   });
 }

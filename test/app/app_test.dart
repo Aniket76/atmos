@@ -20,6 +20,8 @@ import 'package:weather_app/core/error/result.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/widgets/flavor_banner.dart';
+import 'package:weather_app/features/favorites/presentation/cubit/favorites_cubit.dart';
+import 'package:weather_app/features/favorites/presentation/cubit/favorites_state.dart';
 import 'package:weather_app/features/favorites/presentation/pages/favorites_page.dart';
 import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart';
 import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_cubit.dart';
@@ -48,6 +50,9 @@ class _MockOnboardingCubit extends MockCubit<OnboardingState>
 
 class _MockWeatherBloc extends MockBloc<WeatherEvent, WeatherState>
     implements WeatherBloc;
+
+class _MockFavoritesCubit extends MockCubit<FavoritesState>
+    implements FavoritesCubit;
 
 /// Lets a test change the settings the way Phase 4's update methods will,
 /// without adding a test-only API to the real cubit.
@@ -86,6 +91,18 @@ void main() {
     getIt.registerFactoryParam<WeatherBloc, WeatherTarget, void>(
       (_, _) => weatherBloc,
     );
+    // The Favourites tab: a static empty list, so pumpAndSettle settles.
+    final favoritesCubit = _MockFavoritesCubit();
+    whenListen(
+      favoritesCubit,
+      const Stream<FavoritesState>.empty(),
+      initialState: FavoritesState.loaded(
+        items: const [],
+        now: DateTime.utc(2026),
+      ),
+    );
+    when(favoritesCubit.start).thenReturn(null);
+    getIt.registerFactory<FavoritesCubit>(() => favoritesCubit);
     getOnboardingStatus = _MockGetOnboardingStatus();
     splash = FakeNativeSplash();
     router = AppRouter(OnboardingGuard(getOnboardingStatus, _MockAppLogger()));

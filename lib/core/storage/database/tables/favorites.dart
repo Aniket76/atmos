@@ -7,9 +7,8 @@ import 'package:drift/drift.dart';
 
 /// The user's saved cities (F7), at most 10 (D6, enforced in a use case).
 ///
-/// `sortOrder` is not here on purpose: it arrives in the v1 → v2 migration
-/// (Phase 7). Never edit this v1 table in place; bump `schemaVersion` and add
-/// a migration step instead.
+/// `sortOrder` arrived in schema v2 (F7). Never edit a released table in
+/// place; bump `schemaVersion` and add a migration step instead.
 @DataClassName('FavoriteRow')
 class Favorites extends Table {
   /// Row id.
@@ -32,6 +31,9 @@ class Favorites extends Table {
 
   /// When the city was added.
   DateTimeColumn get addedAt => dateTime()();
+
+  /// Position in the user's list, 0 first (F7). Added in schema v2.
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 
   // One row per place, so a double tap on the star can't add a city twice.
   @override

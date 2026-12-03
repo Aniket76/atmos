@@ -109,6 +109,46 @@ void main() {
     );
   });
 
+  test('formats the favourites copy', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final hi = lookupAppLocalizations(const Locale('hi'));
+
+    expect(en.favoriteSubtitle(country: 'IN', condition: 'Rain'), 'IN · Rain');
+    expect(
+      en.favoriteTileSemanticLabel(
+        city: 'Mumbai',
+        country: 'IN',
+        temp: '26',
+        condition: 'Rain',
+      ),
+      'Mumbai, IN, 26 degrees, Rain',
+    );
+    expect(
+      en.favoriteTileStatusSemanticLabel(
+        label: 'Mumbai',
+        status: 'Saved 25 min ago',
+      ),
+      'Mumbai, Saved 25 min ago',
+    );
+    expect(
+      en.favoritesCountSemanticLabel(count: 5, max: 10),
+      '5 of 10 cities saved',
+    );
+    expect(
+      hi.favoritesCountSemanticLabel(count: 5, max: 10),
+      '10 में से 5 शहर सहेजे गए',
+    );
+    expect(en.ageDays(days: 1), '1 day ago');
+    expect(en.ageDays(days: 3), '3 days ago');
+    expect(hi.ageDays(days: 1), '1 दिन पहले');
+    expect(hi.ageDays(days: 3), '3 दिन पहले');
+    expect(
+      en.favoriteRefreshFailed(age: '3 h ago'),
+      "Couldn't refresh · saved 3 h ago",
+    );
+    expect(en.reorderCity(city: 'Mumbai'), 'Reorder Mumbai');
+  });
+
   test('formats the plural and select keys', () {
     final en = lookupAppLocalizations(const Locale('en'));
     final hi = lookupAppLocalizations(const Locale('hi'));
