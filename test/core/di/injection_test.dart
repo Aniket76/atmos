@@ -29,6 +29,14 @@ import 'package:weather_app/core/storage/preferences/preference_key.dart';
 import 'package:weather_app/core/storage/preferences/preferences_store.dart';
 import 'package:weather_app/core/utils/clock.dart';
 import 'package:weather_app/core/utils/system_clock.dart';
+import 'package:weather_app/features/favorites/data/datasources/favorites_local_data_source.dart';
+import 'package:weather_app/features/favorites/data/repositories/favorites_repository_impl.dart';
+import 'package:weather_app/features/favorites/domain/entities/add_favorite_outcome.dart';
+import 'package:weather_app/features/favorites/domain/repositories/favorites_repository.dart';
+import 'package:weather_app/features/favorites/domain/usecases/add_favorite_use_case.dart';
+import 'package:weather_app/features/favorites/domain/usecases/remove_favorite_use_case.dart';
+import 'package:weather_app/features/favorites/domain/usecases/watch_favorites_count_use_case.dart';
+import 'package:weather_app/features/favorites/domain/usecases/watch_is_favorite_use_case.dart';
 import 'package:weather_app/features/location/data/datasources/geocoding_api.dart';
 import 'package:weather_app/features/location/data/datasources/geocoding_remote_data_source.dart';
 import 'package:weather_app/features/location/data/repositories/geocoding_repository_impl.dart';
@@ -66,6 +74,9 @@ import 'package:weather_app/features/weather/domain/usecases/get_cached_weather_
 import 'package:weather_app/features/weather/domain/usecases/resolve_weather_location_use_case.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_state.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_target.dart';
+import 'package:weather_app/features/weather/presentation/cubit/favorite_toggle_cubit.dart';
+import 'package:weather_app/features/weather/presentation/cubit/favorite_toggle_state.dart';
 
 import '../../helpers/fake_path_provider.dart';
 
@@ -407,13 +418,26 @@ void main() {
     test('build a new WeatherBloc each time, starting initial', () async {
       await configureDependencies(configFor(Flavor.dev));
 
-      final first = getIt<WeatherBloc>();
-      final second = getIt<WeatherBloc>();
+      final first = getIt<WeatherBloc>(
+        param1: const WeatherTarget.currentLocation(),
+      );
+      final second = getIt<WeatherBloc>(
+        param1: const WeatherTarget.currentLocation(),
+      );
       addTearDown(first.close);
       addTearDown(second.close);
 
       expect(first, isNot(same(second)));
       expect(first.state, const WeatherState.initial());
+    });
+
+    test('build a WeatherBloc for a city target', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      final bloc = getIt<WeatherBloc>(param1: const WeatherTarget.city(pune));
+      addTearDown(bloc.close);
+
+      expect(bloc.state, const WeatherState.initial());
     });
 
     test('read the saved home city through GetHomeCity', () async {
@@ -422,6 +446,80 @@ void main() {
       await getIt<SetHomeCity>()(pune);
 
       expect(await getIt<GetHomeCity>()(), const Result<City?>.success(pune));
+    });
+  });
+
+  group('F4 favourites dependencies', () {
+    const pune = City(
+      name: 'Pune',
+      state: 'Maharashtra',
+      country: 'IN',
+      lat: 18.52,
+      lon: 73.86,
+    );
+    late Directory directory;
+
+    // The favourites data source uses AppDatabase, which opens a file in the
+    // app documents directory.
+    setUp(() async {
+      directory = await Directory.systemTemp.createTemp('injection_test');
+      fakePathProvider(directory.path);
+    });
+
+    // Reset before the directory goes, so the database closes first.
+    tearDown(() async {
+      await getIt.reset();
+      tearDownFakePathProvider();
+      await directory.delete(recursive: true);
+    });
+
+    test('resolve the four favourites use cases', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<WatchIsFavorite>(), isA<WatchIsFavorite>());
+      expect(getIt<WatchFavoritesCount>(), isA<WatchFavoritesCount>());
+      expect(getIt<AddFavorite>(), isA<AddFavorite>());
+      expect(getIt<RemoveFavorite>(), isA<RemoveFavorite>());
+    });
+
+    test('bind FavoritesRepository and FavoritesLocalDataSource as '
+        'singletons', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<FavoritesRepository>(), isA<FavoritesRepositoryImpl>());
+      expect(getIt<FavoritesRepository>(), same(getIt<FavoritesRepository>()));
+      expect(
+        getIt<FavoritesLocalDataSource>(),
+        same(getIt<FavoritesLocalDataSource>()),
+      );
+    });
+
+    test(
+      'build a new FavoriteToggleCubit for a city, starting loading',
+      () async {
+        await configureDependencies(configFor(Flavor.dev));
+
+        final first = getIt<FavoriteToggleCubit>(param1: pune);
+        final second = getIt<FavoriteToggleCubit>(param1: pune);
+        addTearDown(first.close);
+        addTearDown(second.close);
+
+        expect(first, isNot(same(second)));
+        expect(first.state, const FavoriteToggleState.loading());
+      },
+    );
+
+    test('save and watch a favourite through the real database', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(
+        await getIt<AddFavorite>()(pune),
+        const Result<AddFavoriteOutcome>.success(AddFavoriteOutcome.added),
+      );
+      expect(await getIt<WatchIsFavorite>()(pune).first, isTrue);
+
+      await getIt<RemoveFavorite>()(pune);
+      expect(await getIt<WatchIsFavorite>()(pune).first, isFalse);
     });
   });
 }

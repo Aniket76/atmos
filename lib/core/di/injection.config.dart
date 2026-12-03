@@ -37,14 +37,30 @@ import 'package:weather_app/core/storage/preferences/preferences_store.dart'
     as _i963;
 import 'package:weather_app/core/utils/clock.dart' as _i178;
 import 'package:weather_app/core/utils/system_clock.dart' as _i807;
-import 'package:weather_app/features/location/data/datasources/geocoding_api.dart'
+import 'package:weather_app/features/favorites/data/datasources/favorites_local_data_source.dart'
+    as _i952;
+import 'package:weather_app/features/favorites/data/repositories/favorites_repository_impl.dart'
+    as _i784;
+import 'package:weather_app/features/favorites/domain/repositories/favorites_repository.dart'
+    as _i173;
+import 'package:weather_app/features/favorites/domain/usecases/add_favorite_use_case.dart'
     as _i541;
+import 'package:weather_app/features/favorites/domain/usecases/remove_favorite_use_case.dart'
+    as _i901;
+import 'package:weather_app/features/favorites/domain/usecases/watch_favorites_count_use_case.dart'
+    as _i233;
+import 'package:weather_app/features/favorites/domain/usecases/watch_is_favorite_use_case.dart'
+    as _i695;
+import 'package:weather_app/features/location/data/datasources/geocoding_api.dart'
+    as _i542;
 import 'package:weather_app/features/location/data/datasources/geocoding_remote_data_source.dart'
     as _i646;
 import 'package:weather_app/features/location/data/repositories/geocoding_repository_impl.dart'
     as _i132;
 import 'package:weather_app/features/location/data/repositories/location_repository_impl.dart'
     as _i242;
+import 'package:weather_app/features/location/domain/entities/city.dart'
+    as _i1059;
 import 'package:weather_app/features/location/domain/repositories/geocoding_repository.dart'
     as _i1006;
 import 'package:weather_app/features/location/domain/repositories/location_repository.dart'
@@ -107,6 +123,10 @@ import 'package:weather_app/features/weather/domain/usecases/resolve_weather_loc
     as _i41;
 import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart'
     as _i950;
+import 'package:weather_app/features/weather/presentation/bloc/weather_target.dart'
+    as _i203;
+import 'package:weather_app/features/weather/presentation/cubit/favorite_toggle_cubit.dart'
+    as _i880;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -128,6 +148,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i366.AppDatabase>(
       () => _i366.AppDatabase.open(),
       dispose: (i) => i.close(),
+    );
+    gh.lazySingleton<_i952.FavoritesLocalDataSource>(
+      () => _i952.FavoritesLocalDataSource(gh<_i366.AppDatabase>()),
     );
     gh.lazySingleton<_i113.WeatherLocalDataSource>(
       () => _i113.WeatherLocalDataSource(gh<_i366.AppDatabase>()),
@@ -156,6 +179,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i326.AppLogger>(
       () => _i326.AppLogger(gh<_i207.Talker>()),
+    );
+    gh.lazySingleton<_i173.FavoritesRepository>(
+      () => _i784.FavoritesRepositoryImpl(
+        gh<_i952.FavoritesLocalDataSource>(),
+        gh<_i178.Clock>(),
+        gh<_i326.AppLogger>(),
+      ),
     );
     gh.lazySingleton<_i221.SettingsLocalDataSource>(
       () => _i221.SettingsLocalDataSource(
@@ -188,9 +218,30 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1015.RequestLocationPermission>(
       () => _i1015.RequestLocationPermission(gh<_i547.LocationRepository>()),
     );
+    gh.factory<_i541.AddFavorite>(
+      () => _i541.AddFavorite(gh<_i173.FavoritesRepository>()),
+    );
+    gh.factory<_i901.RemoveFavorite>(
+      () => _i901.RemoveFavorite(gh<_i173.FavoritesRepository>()),
+    );
+    gh.factory<_i233.WatchFavoritesCount>(
+      () => _i233.WatchFavoritesCount(gh<_i173.FavoritesRepository>()),
+    );
+    gh.factory<_i695.WatchIsFavorite>(
+      () => _i695.WatchIsFavorite(gh<_i173.FavoritesRepository>()),
+    );
     gh.lazySingleton<_i294.AppBlocObserver>(
       () =>
           _i294.AppBlocObserver(gh<_i207.Talker>(), gh<_i100.CrashReporter>()),
+    );
+    gh.factoryParam<_i880.FavoriteToggleCubit, _i1059.City, dynamic>(
+      (_city, _) => _i880.FavoriteToggleCubit(
+        gh<_i695.WatchIsFavorite>(),
+        gh<_i233.WatchFavoritesCount>(),
+        gh<_i541.AddFavorite>(),
+        gh<_i901.RemoveFavorite>(),
+        _city,
+      ),
     );
     gh.factory<_i658.GetHomeCity>(
       () => _i658.GetHomeCity(gh<_i596.SettingsRepository>()),
@@ -201,8 +252,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i778.SetHomeCity>(
       () => _i778.SetHomeCity(gh<_i596.SettingsRepository>()),
     );
-    gh.lazySingleton<_i541.GeocodingApi>(
-      () => _i541.GeocodingApi(gh<_i361.Dio>()),
+    gh.lazySingleton<_i542.GeocodingApi>(
+      () => _i542.GeocodingApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i672.WeatherApi>(() => _i672.WeatherApi(gh<_i361.Dio>()));
     gh.factory<_i119.CompleteOnboarding>(
@@ -212,7 +263,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i192.GetOnboardingStatus(gh<_i318.OnboardingRepository>()),
     );
     gh.lazySingleton<_i646.GeocodingRemoteDataSource>(
-      () => _i646.GeocodingRemoteDataSource(gh<_i541.GeocodingApi>()),
+      () => _i646.GeocodingRemoteDataSource(gh<_i542.GeocodingApi>()),
     );
     gh.factory<_i424.OnboardingCubit>(
       () => _i424.OnboardingCubit(
@@ -270,8 +321,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i178.Clock>(),
       ),
     );
-    gh.factory<_i950.WeatherBloc>(
-      () => _i950.WeatherBloc(
+    gh.factoryParam<_i950.WeatherBloc, _i203.WeatherTarget, dynamic>(
+      (_target, _) => _i950.WeatherBloc(
         gh<_i41.ResolveWeatherLocation>(),
         gh<_i91.GetCachedWeather>(),
         gh<_i92.GetCityFromCoordinates>(),
@@ -281,6 +332,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i456.OpenAppSettings>(),
         gh<_i711.OpenLocationSettings>(),
         gh<_i178.Clock>(),
+        _target,
       ),
     );
     return this;

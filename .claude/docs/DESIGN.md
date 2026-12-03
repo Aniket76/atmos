@@ -316,7 +316,7 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
 | Widget | Location | Spec |
 |---|---|---|
 | `AppButton` | core/widgets | Variants `primary` (FilledButton), `secondary` (OutlinedButton, `border-strong`), `text` (TextButton). Height 52, `radius-full`, `label` style, optional leading icon 20. `isLoading` swaps label for 20 dp progress (keeps width). `expanded` = full width. |
-| `AppIconButton` | core/widgets | 48×48 hit area, 24 icon, required `tooltip`. Variant `tonal` = `surface-2` circle. |
+| `AppIconButton` | core/widgets | 48×48 hit area, 24 icon, required `tooltip`. Variant `tonal` = `surface-2` circle. Optional `color` for the icon (null = `ink`); the favourite star uses it. |
 | `AppLoader` | core/widgets | Wraps child in `Skeletonizer`; skeleton base `surface-2`, highlight `surface-3`, `radius-sm` bones (still `surface-2` bones under reduce motion). Shows the real layout with fake data (`WeatherBundle.placeholder()`), not a spinner. Screen readers hear "Loading", not the placeholder values. |
 | `AppErrorView` | core/widgets | Centred column, max width 320: 56 `ink-muted` icon in a `surface-2` circle 120 (cloud-off; `search_off` for not found, `location_off` for location failures), `title` message, `body` detail (`ink-muted`), `AppButton.primary` (+ secondary where §8.3 lists two actions). Takes a `Failure` and an `onAction(ErrorAction)` callback: the copy and labels come from `FailureCopy` (§8.3, shared with the onboarding location sheet), the screen decides what each action does. Dev flavor: extra `caption` dev hint (e.g. "Check OPENWEATHER_API_KEY in env/dev.json"). |
 | `EmptyStateView` | core/widgets | Same layout as error, with icon, title, body and up to two actions (primary + secondary), stacked full width. Scrolls instead of overflowing at large text scales. `isPrimaryLoading` shows the primary button's progress while an action runs (Home's "Enable location"). |
@@ -333,7 +333,7 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
  
 | Widget | Spec |
 |---|---|
-| `WeatherView` | The shared body for Home and City weather. Inputs: `WeatherBundle`, `Units`, `now` (UTC, from the state), `onRefresh` (null turns pull to refresh off), `onDayTap`. The layout (single column, centred 640 column, or two panes) comes from the available width. `RefreshIndicator` + `CustomScrollView`. Order: Hero → Hourly → AQI → Details → 5-day → "Last updated" footer. Expanded layout: two panes (§3.10). |
+| `WeatherView` | The shared body for Home and City weather. Inputs: `WeatherBundle`, `Units`, `now` (UTC, from the state), `onRefresh` (null turns pull to refresh off), `onDayTap`, optional `onHeroVisibilityChanged` (reports whether any of the hero is still in view, measured from the rendered hero; City weather uses it for its title). The layout (single column, centred 640 column, or two panes) comes from the available width. `RefreshIndicator` + `CustomScrollView`. Order: Hero → Hourly → AQI → Details → 5-day → "Last updated" footer. Expanded layout: two panes (§3.10). |
 | `WeatherHeroCard` | `radius-xl`, condition `container` bg, padding `space-5`. Row 1: location pin 18 + city name (`headline`, max 2 lines) + `caption` country/date. Row 2: `temp-hero` value + unit superscript (`title-lg`) left, 96 weather icon right. Row 3: condition label (`title`), then one `body` line "Feels like 30° · H 31° · L 21°". All text `on-container` / `on-container-muted`. Semantics: single merged label "Pune, 28 degrees, partly cloudy, feels like 30, high 31, low 21". Stale: a `caption` pill "Updated 25 min ago" below the card, `warning` text on a `surface` pill (the card's tint has no `warning` pairing that passes 4.5:1). Outside the merged semantics label, so it is announced separately. The date is `DateFormat.MMMEd` ("Thu, Dec 3"). At text scale 1.6 and above the icon moves below the temperature. |
 | `HourlyForecastStrip` | Card (`radius-lg`). `SectionHeader` "Next 24 hours". Horizontal `ListView`, 8 `HourlyTile`s (6 visible on a phone). Tile: 52 wide, column: time (`caption`, `ink-muted`; first = "Now"), 32 icon, temp (`title`, tabular), rain chance (`caption`, rain-blue `#26699F` light / `#7CC0EC` dark; hidden if < 10 %). Current tile has `primary-container` background, `radius-md`; it is built from the current weather, not from a forecast slot. |
 | `DailyForecastList` | Card (`radius-lg`). `SectionHeader` "5-day forecast". 5 `DailyForecastRow`s separated by `border` dividers. Row (min height 56, tappable → Day detail, chevron 20): day name (`title`, 64 wide; "Today"), 28 icon, rain chance caption, **temperature range bar** (min temp `body` muted – bar – max temp `title`). Range bar: 4 high, `radius-full`, track `surface-2`, fill from day min to day max positioned within the 5-day overall range, single `primary` fill (no hue ramp — keep it calm). |
@@ -342,7 +342,8 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
 | `LastUpdatedLabel` | `caption` `ink-faint`, centred: "Updated 2 min ago". Stale (> 10 min): `warning` colour + clock icon. |
 | `DayDetailSlotTile` | Row in Day detail: time (`title`, 56 wide), 32 icon + condition (`body`), temp (`title-lg`), rain % with drop icon, wind km/h, humidity %. Phone: two-line layout (time · icon · temp on line 1; rain · wind · humidity chips on line 2). |
 | `DaySummaryHeader` | Day detail top: condition tint container (`radius-xl`), day name `headline`, date `body`, icon 64, "H 30° · L 20°" `title-lg`, dominant condition label. |
-| `FavoriteStarButton` | App bar `AppIconButton`: `star_outline_rounded` (`ink`) ↔ `star_rounded` (`sun`). Scale bounce on toggle (`motion-fast`). Tooltip "Add to favourites" / "Remove from favourites". When 10 favourites reached: disabled-looking tap shows snackbar "You can save up to 10 cities". |
+| `FavoriteStarButton` | App bar `AppIconButton`: `star_outline_rounded` (`ink`) ↔ `star_rounded` (`sun`). Scale bounce on toggle: up to 1.2 and back over `motion-fast`, none under reduce motion. Tooltip "Add to favourites" / "Remove from favourites"; one merged semantics node with `toggled`. When 10 favourites reached: the outline star turns `ink-faint` but stays tappable, and a tap shows snackbar "You can save up to 10 cities". |
+| `WeatherStateView` | The body Home and City weather share: skeleton, content with pull to refresh, the refresh-failure snackbar and the error view. Reads `WeatherBloc` and `AppSettingsCubit`; Home passes a builder for its no-location state. |
  
 ### 5.3 Search feature
  
@@ -407,7 +408,7 @@ Phone frame reference: 390 × 844 (iPhone 14/15). Every screen below is drawn on
   - Error (401/429/5xx): `AppErrorView` with mapped copy.
 - Tablet (expanded): two panes as §3.10, rail on the left.
 ### 6.5 City weather `/city/:lat/:lon`
-- App bar: back, title = city name (`title-lg`, appears after scrolling past hero; hidden on top to avoid duplication), trailing `FavoriteStarButton`.
+- App bar: back, title = city name (`title-lg`, one line with an ellipsis; fades in once the hero is fully under the app bar, hidden on top to avoid duplication and while loading, always shown in the error state), trailing `FavoriteStarButton`.
 - Body: `WeatherView` (same component, same states).
 ### 6.6 Day detail `/city/day`
 - App bar: back, title "Tuesday" (+ city as `caption` subtitle).
@@ -493,6 +494,9 @@ Plain, calm, short. Sentence case everywhere (no Title Case Buttons). Numbers be
 | `recentSearches` | Recent searches | हाल की खोजें |
 | `clearAll` | Clear all | सब हटाएँ |
 | `favoritesCount` | {count} of {max} | {max} में से {count} |
+| `addToFavorites` | Add to favourites | पसंदीदा में जोड़ें |
+| `removeFromFavorites` | Remove from favourites | पसंदीदा से हटाएँ |
+| `favoritesLimitReached` | You can save up to {max} cities | आप ज़्यादा से ज़्यादा {max} शहर सहेज सकते हैं |
 | `cityRemoved` | {city} removed | {city} हटाया गया |
 | `undo` | Undo | वापस लें |
 | `units` / `theme` / `language` | Units / Theme / Language | इकाइयाँ / थीम / भाषा |
@@ -554,3 +558,5 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
 - **v1.5 (2026-12-03):** F2 onboarding. §6.2: the loading state covers the location-services check and the permission dialog (no GPS fix); the sheet body uses the §8.3 copy; the sheet icon well is 72 with a 36 icon. §5.1: `AppErrorView`'s copy now comes from `FailureCopy`, which the onboarding sheet shares. §5.3 and §6.7: in pick mode, Search returns the picked `City` and the caller saves it as the home city.
 
 - **v1.6 (2026-12-03):** F3 Home. §5.1 adds `LocationAccessSheet` (moved to core) and `EmptyStateView.isPrimaryLoading`. §5.2: `WeatherView` inputs, the hero's stale pill (a `surface` pill with `warning` text), its date format and large-text layout, and the "Now" hourly tile coming from current weather. §8.2: the F3 strings are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review.
+
+- **v1.7 (2026-12-03):** F4 City weather. §5.1: `AppIconButton` gains an optional icon `color`. §5.2: `WeatherView.onHeroVisibilityChanged`, the shared `WeatherStateView`, and `FavoriteStarButton` details (`ink-faint` at the limit, merged `toggled` semantics, bounce to 1.2). §6.5: when the title shows. §8.2: `addToFavorites`, `removeFromFavorites` and `favoritesLimitReached` (`{max}`) are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review.

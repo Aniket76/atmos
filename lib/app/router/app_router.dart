@@ -9,7 +9,8 @@ import 'package:weather_app/app/router/guards/onboarding_guard.dart';
 /// user to onboarding first (F1). Search sits at the root so both onboarding
 /// and the shell can push it (F2, F6). The shell holds the `/home`,
 /// `/favorites` and `/settings` tabs. Day detail (F5) is a root route that
-/// receives its `DailyForecast` as a typed argument.
+/// receives its `DailyForecast` as a typed argument. City weather (F4) takes
+/// a typed `City` and fills its `/city/:lat/:lon` path from it.
 @AutoRouterConfig()
 @lazySingleton
 class AppRouter extends RootStackRouter {
@@ -33,6 +34,7 @@ class AppRouter extends RootStackRouter {
       ],
     ),
     AutoRoute(page: SearchRoute.page, path: '/search'),
+    AutoRoute(page: CityWeatherRoute.page, path: '/city/:lat/:lon'),
     AutoRoute(page: DayDetailRoute.page, path: '/city/day'),
   ];
 }

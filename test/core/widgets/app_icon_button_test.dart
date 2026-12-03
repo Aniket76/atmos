@@ -75,6 +75,32 @@ void main() {
       });
     }
 
+    testWidgets('uses onSurface by default', (tester) async {
+      await tester.pumpApp(subject());
+
+      final style = tester.widget<IconButton>(find.byType(IconButton)).style;
+      expect(
+        style?.foregroundColor?.resolve({}),
+        AppTheme.light().colorScheme.onSurface,
+      );
+    });
+
+    testWidgets('uses the given colour', (tester) async {
+      await tester.pumpApp(
+        const Center(
+          child: AppIconButton(
+            icon: Icons.star_rounded,
+            tooltip: 'Star',
+            color: Color(0xFFFF0000),
+            onPressed: null,
+          ),
+        ),
+      );
+
+      final style = tester.widget<IconButton>(find.byType(IconButton)).style;
+      expect(style?.foregroundColor?.resolve({}), const Color(0xFFFF0000));
+    });
+
     testWidgets('plain has no background', (tester) async {
       await tester.pumpApp(subject());
 

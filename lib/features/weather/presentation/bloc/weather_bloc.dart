@@ -18,8 +18,10 @@ import 'package:weather_app/features/weather/domain/usecases/get_cached_weather_
 import 'package:weather_app/features/weather/domain/usecases/resolve_weather_location_use_case.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_event.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_state.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_target.dart';
 
-/// Loads the weather for Home (F3).
+/// Loads the weather for Home (F3) or for one chosen city (F4), depending on
+/// its [WeatherTarget].
 ///
 /// Cache first, then network (D1): a saved bundle shows at once while the
 /// fresh one loads. A newer `requested` replaces one still running
@@ -39,6 +41,7 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     this._openAppSettings,
     this._openLocationSettings,
     this._clock,
+    @factoryParam this._target,
   ) : super(const WeatherState.initial()) {
     on<WeatherRequested>(_onRequested, transformer: restartable());
     on<WeatherRefreshed>(_onRefreshed, transformer: droppable());
@@ -47,12 +50,8 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
       transformer: droppable(),
     );
     on<WeatherHomeCityPicked>(_onHomeCityPicked);
-    on<WeatherAppSettingsRequested>((_, _) async {
-      await _openAppSettings();
-    });
-    on<WeatherLocationSettingsRequested>((_, _) async {
-      await _openLocationSettings();
-    });
+    on<WeatherAppSettingsRequested>(_onAppSettings);
+    on<WeatherLocationSettingsRequested>(_onLocationSettings);
   }
 
   final ResolveWeatherLocation _resolveLocation;
@@ -64,6 +63,12 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
   final OpenAppSettings _openAppSettings;
   final OpenLocationSettings _openLocationSettings;
   final Clock _clock;
+  final WeatherTarget _target;
+
+  bool get _isCity => switch (_target) {
+    CityTarget() => true,
+    CurrentLocationTarget() => false,
+  };
 
   Future<void> _onRequested(
     WeatherRequested event,
@@ -103,12 +108,61 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     required WeatherBundle? onScreen,
     required bool showCache,
   }) async {
+    final located = await _locate(
+      emit,
+      onScreen: onScreen,
+      showCache: showCache,
+    );
+    if (located == null) return;
+    final (:cached, :target) = located;
+
+    if (showCache && cached != null) {
+      emit(
+        WeatherState.loaded(
+          bundle: cached,
+          now: _clock.now(),
+          isRefreshing: true,
+        ),
+      );
+    }
+
+    switch (await _fetchWeather(target)) {
+      case Success(:final value):
+        emit(WeatherState.loaded(bundle: value, now: _clock.now()));
+      case Err(:final failure):
+        _fail(emit, failure, fallback: (showCache ? cached : null) ?? onScreen);
+    }
+  }
+
+  /// Finds the place to load and its cached bundle, or returns null after
+  /// emitting why there is none (`noLocation` or a geocoding failure).
+  Future<({WeatherBundle? cached, City target})?> _locate(
+    Emitter<WeatherState> emit, {
+    required WeatherBundle? onScreen,
+    required bool showCache,
+  }) async {
+    switch (_target) {
+      case CityTarget(:final city):
+        // The route city's name wins over a bundle cached under another name
+        // for the same D7 key.
+        final cached = showCache
+            ? _cacheOrNull(
+                await _getCachedWeather(
+                  Coordinates(lat: city.lat, lon: city.lon),
+                ),
+              )?.copyWith(city: city)
+            : null;
+        return (cached: cached, target: city);
+      case CurrentLocationTarget():
+        break;
+    }
+
     final WeatherBundle? cached;
     final City target;
     switch (await _resolveLocation()) {
       case NoLocation():
         emit(const WeatherState.noLocation());
-        return;
+        return null;
       case HomeCityLocation(:final city):
         cached = _cacheOrNull(
           await _getCachedWeather(Coordinates(lat: city.lat, lon: city.lon)),
@@ -132,27 +186,11 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
               );
             case Err(:final failure):
               _fail(emit, failure, fallback: onScreen);
-              return;
+              return null;
           }
         }
     }
-
-    if (showCache && cached != null) {
-      emit(
-        WeatherState.loaded(
-          bundle: cached,
-          now: _clock.now(),
-          isRefreshing: true,
-        ),
-      );
-    }
-
-    switch (await _fetchWeather(target)) {
-      case Success(:final value):
-        emit(WeatherState.loaded(bundle: value, now: _clock.now()));
-      case Err(:final failure):
-        _fail(emit, failure, fallback: (showCache ? cached : null) ?? onScreen);
-    }
+    return (cached: cached, target: target);
   }
 
   /// A cache failure is a miss: the fetch still runs.
@@ -187,6 +225,8 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     WeatherLocationAccessRequested event,
     Emitter<WeatherState> emit,
   ) async {
+    // Home only: City weather never shows location UI.
+    if (_isCity) return;
     switch (state) {
       case WeatherNoLocation():
         break;
@@ -223,9 +263,29 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     WeatherHomeCityPicked event,
     Emitter<WeatherState> emit,
   ) async {
+    // Home only: City weather never shows location UI.
+    if (_isCity) return;
     // The result is ignored: the in-memory value still reads back this
     // session, as in onboarding.
     await _setHomeCity(event.city);
     add(const WeatherEvent.requested());
+  }
+
+  Future<void> _onAppSettings(
+    WeatherAppSettingsRequested event,
+    Emitter<WeatherState> emit,
+  ) async {
+    // Home only: City weather never shows location UI.
+    if (_isCity) return;
+    await _openAppSettings();
+  }
+
+  Future<void> _onLocationSettings(
+    WeatherLocationSettingsRequested event,
+    Emitter<WeatherState> emit,
+  ) async {
+    // Home only: City weather never shows location UI.
+    if (_isCity) return;
+    await _openLocationSettings();
   }
 }
