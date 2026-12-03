@@ -112,6 +112,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get addToFavorites => 'Add to favourites';
+
+  @override
+  String get removeFromFavorites => 'Remove from favourites';
+
+  @override
+  String favoritesLimitReached({required int max}) {
+    return 'You can save up to $max cities';
+  }
+
+  @override
   String cityRemoved({required String city}) {
     return '$city removed';
   }

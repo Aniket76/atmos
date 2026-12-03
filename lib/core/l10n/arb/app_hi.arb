@@ -35,6 +35,9 @@
   "clearAll": "सब हटाएँ",
 
   "favoritesCount": "{max} में से {count}",
+  "addToFavorites": "पसंदीदा में जोड़ें",
+  "removeFromFavorites": "पसंदीदा से हटाएँ",
+  "favoritesLimitReached": "आप ज़्यादा से ज़्यादा {max} शहर सहेज सकते हैं",
   "cityRemoved": "{city} हटाया गया",
   "undo": "वापस लें",
 

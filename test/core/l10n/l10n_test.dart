@@ -47,6 +47,8 @@ void main() {
     expect(en.updatedDaysAgo(days: 1), 'Updated 1 day ago');
     expect(en.updatedDaysAgo(days: 3), 'Updated 3 days ago');
     expect(hi.updatedDaysAgo(days: 3), '3 दिन पहले अपडेट हुआ');
+    expect(en.favoritesLimitReached(max: 10), 'You can save up to 10 cities');
+    expect(hi.favoritesLimitReached(max: 10), contains('10'));
     expect(en.compassShort(direction: 'nw'), 'NW');
     expect(hi.compassShort(direction: 'nw'), 'उप');
     expect(

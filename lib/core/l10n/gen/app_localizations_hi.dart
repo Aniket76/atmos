@@ -112,6 +112,17 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get addToFavorites => 'पसंदीदा में जोड़ें';
+
+  @override
+  String get removeFromFavorites => 'पसंदीदा से हटाएँ';
+
+  @override
+  String favoritesLimitReached({required int max}) {
+    return 'आप ज़्यादा से ज़्यादा $max शहर सहेज सकते हैं';
+  }
+
+  @override
   String cityRemoved({required String city}) {
     return '$city हटाया गया';
   }

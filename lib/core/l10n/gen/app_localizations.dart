@@ -279,6 +279,24 @@ abstract class AppLocalizations {
   /// **'{count} of {max}'**
   String favoritesCount({required int count, required int max});
 
+  /// Tooltip and screen reader label of the outline star on City weather: saves the city.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get addToFavorites;
+
+  /// Tooltip and screen reader label of the filled star on City weather: removes the city from favourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get removeFromFavorites;
+
+  /// Snackbar when the user taps the star with the maximum number of favourites saved.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to {max} cities'**
+  String favoritesLimitReached({required int max});
+
   /// Snackbar after a favourite city is swiped away.
   ///
   /// In en, this message translates to:
