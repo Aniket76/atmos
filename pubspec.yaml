@@ -43,8 +43,9 @@ dependencies:
   drift_flutter: ^0.3.1
   shared_preferences: ^2.5.6
 
-  # Device services: location and permissions.
+  # Device services: location, permissions and the installed app version.
   geolocator: ^14.0.1
+  package_info_plus: ^10.2.2
 
   # UI & assets: SVG icons, animations, skeleton loaders and native splash.
   flutter_native_splash: ^2.4.8

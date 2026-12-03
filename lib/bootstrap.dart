@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/widgets.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:weather_app/app/app.dart';
 import 'package:weather_app/app/flutter_native_splash_adapter.dart';
 import 'package:weather_app/app/initial_settings.dart';
@@ -7,6 +8,7 @@ import 'package:weather_app/app/native_splash.dart';
 import 'package:weather_app/app/router/app_router.dart';
 import 'package:weather_app/app/theme/font_licenses.dart';
 import 'package:weather_app/core/config/app_config.dart';
+import 'package:weather_app/core/config/app_info.dart';
 import 'package:weather_app/core/config/flavor.dart';
 import 'package:weather_app/core/di/injection.dart';
 import 'package:weather_app/core/monitoring/app_bloc_observer.dart';
@@ -22,7 +24,7 @@ import 'package:weather_app/features/settings/domain/usecases/get_settings_use_c
 /// they need its logger and crash reporter; a failure before them leaves the
 /// app on the splash, which is the intended fail-fast for a bad env. Saved
 /// settings load before `runApp`, so the first frame has the right theme and
-/// language.
+/// language. The installed version is read once, for Settings → About.
 Future<void> bootstrap(Flavor flavor) async {
   // 1. Hold the native splash until the first screen is ready.
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +36,9 @@ Future<void> bootstrap(Flavor flavor) async {
 
   // 3. Validated config; throws if the env file is missing a key.
   final config = AppConfig.fromEnvironment(flavor);
+
+  // 3b. The installed version for Settings → About; nothing secret.
+  final appInfo = AppInfo.fromPackageInfo(await PackageInfo.fromPlatform());
 
   // 4. Reserved: Firebase.initializeApp(...) for the flavor, once the Firebase
   // projects exist (F1 spec, open question 2). Until then crash reports go to
@@ -60,6 +65,8 @@ Future<void> bootstrap(Flavor flavor) async {
   runApp(
     App(
       config: config,
+      appInfo: appInfo,
+      logger: getIt<AppLogger>(),
       initialSettings: settings,
       router: getIt<AppRouter>(),
       nativeSplash: nativeSplash,

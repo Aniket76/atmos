@@ -10,24 +10,17 @@ import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/utils/units.dart';
 import 'package:weather_app/core/widgets/app_error_view.dart';
 import 'package:weather_app/core/widgets/section_header.dart';
-import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
 import 'package:weather_app/features/weather/domain/entities/daily_forecast.dart';
 import 'package:weather_app/features/weather/presentation/pages/day_detail_page.dart';
 import 'package:weather_app/features/weather/presentation/widgets/day_detail_slot_tile.dart';
 import 'package:weather_app/features/weather/presentation/widgets/day_summary_header.dart';
 
+import '../../../../helpers/app_settings_cubit_helper.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/weather_fixtures.dart';
 
 class _MockStackRouter extends Mock implements StackRouter;
-
-/// Lets a test change the settings the way F8's update methods will.
-class _TestAppSettingsCubit extends AppSettingsCubit {
-  new(super.initialState);
-
-  void set(AppSettings settings) => emit(settings);
-}
 
 void main() {
   const ist = Duration(hours: 5, minutes: 30);
@@ -41,14 +34,14 @@ void main() {
   ];
 
   late _MockStackRouter router;
-  late _TestAppSettingsCubit settings;
+  late AppSettingsCubit settings;
 
   setUp(() async {
     // Nothing is registered, so a getIt call in the page would throw.
     await getIt.reset();
     router = _MockStackRouter();
     when(() => router.maybePop<Object?>()).thenAnswer((_) async => true);
-    settings = _TestAppSettingsCubit(AppSettings.defaults);
+    settings = testAppSettingsCubit();
   });
 
   tearDown(() async {
@@ -192,7 +185,7 @@ void main() {
     await pumpPage(tester);
     expect(find.text('27°'), findsOneWidget);
 
-    settings.set(AppSettings.defaults.copyWith(units: Units.imperial));
+    await settings.unitsChanged(Units.imperial);
     await tester.pump();
 
     expect(find.text('81°'), findsOneWidget);

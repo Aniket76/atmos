@@ -2,8 +2,9 @@ import 'package:injectable/injectable.dart';
 import 'package:weather_app/core/error/exceptions.dart';
 import 'package:weather_app/core/storage/database/app_database.dart';
 
-/// Reads and writes the weather cache (D1). The only class that touches the
-/// `cached_weather` table.
+/// Reads, writes and clears the weather cache (D1).
+///
+/// The only class that touches the `cached_weather` table.
 @lazySingleton
 class WeatherLocalDataSource {
   /// Creates a data source on [_db].
@@ -42,6 +43,13 @@ class WeatherLocalDataSource {
           ),
         ),
   );
+
+  /// Deletes every cached row.
+  ///
+  /// Throws a [CacheException] when the database can't be written.
+  Future<void> clear() => _guard('clear', () async {
+    await _db.delete(_db.cachedWeather).go();
+  });
 
   Future<T> _guard<T>(String action, Future<T> Function() run) async {
     try {

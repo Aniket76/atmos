@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 import 'package:weather_app/app/app.dart';
 import 'package:weather_app/app/router/app_router.dart';
 import 'package:weather_app/app/router/app_router.gr.dart';
@@ -13,12 +14,14 @@ import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/app/theme/tokens/app_durations.dart';
 import 'package:weather_app/app/view/main_shell_page.dart';
 import 'package:weather_app/core/config/app_config.dart';
+import 'package:weather_app/core/config/app_info.dart';
 import 'package:weather_app/core/config/flavor.dart';
 import 'package:weather_app/core/di/injection.dart';
 import 'package:weather_app/core/error/failures.dart';
 import 'package:weather_app/core/error/result.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
+import 'package:weather_app/core/utils/units.dart';
 import 'package:weather_app/core/widgets/flavor_banner.dart';
 import 'package:weather_app/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:weather_app/features/favorites/presentation/cubit/favorites_state.dart';
@@ -31,6 +34,8 @@ import 'package:weather_app/features/settings/domain/entities/app_language.dart'
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
+import 'package:weather_app/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:weather_app/features/settings/presentation/cubit/settings_state.dart';
 import 'package:weather_app/features/settings/presentation/pages/settings_page.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_event.dart';
@@ -38,6 +43,7 @@ import 'package:weather_app/features/weather/presentation/bloc/weather_state.dar
 import 'package:weather_app/features/weather/presentation/bloc/weather_target.dart';
 import 'package:weather_app/features/weather/presentation/pages/home_page.dart';
 
+import '../helpers/app_settings_cubit_helper.dart';
 import '../helpers/fake_native_splash.dart';
 import '../helpers/pump_app.dart';
 
@@ -51,24 +57,21 @@ class _MockOnboardingCubit extends MockCubit<OnboardingState>
 class _MockWeatherBloc extends MockBloc<WeatherEvent, WeatherState>
     implements WeatherBloc;
 
+class _MockSettingsCubit extends MockCubit<SettingsState>
+    implements SettingsCubit;
+
 class _MockFavoritesCubit extends MockCubit<FavoritesState>
     implements FavoritesCubit;
-
-/// Lets a test change the settings the way Phase 4's update methods will,
-/// without adding a test-only API to the real cubit.
-class _TestAppSettingsCubit extends AppSettingsCubit {
-  new(super.initialState);
-
-  void set(AppSettings settings) => emit(settings);
-}
 
 void main() {
   late _MockGetOnboardingStatus getOnboardingStatus;
   late FakeNativeSplash splash;
   late AppRouter router;
-  late _TestAppSettingsCubit cubit;
+  late AppSettingsCubit cubit;
+  late AppLogger logger;
   late _MockOnboardingCubit onboardingCubit;
   late _MockWeatherBloc weatherBloc;
+  late _MockSettingsCubit settingsCubit;
   late StreamController<OnboardingState> onboardingStates;
 
   setUp(() {
@@ -103,11 +106,22 @@ void main() {
     );
     when(favoritesCubit.start).thenReturn(null);
     getIt.registerFactory<FavoritesCubit>(() => favoritesCubit);
+    // The Settings tab: a loaded, static state.
+    settingsCubit = _MockSettingsCubit();
+    whenListen(
+      settingsCubit,
+      const Stream<SettingsState>.empty(),
+      initialState: const SettingsState(isHomeCityLoaded: true),
+    );
+    when(settingsCubit.start).thenAnswer((_) async {});
+    when(settingsCubit.homeCityReloaded).thenAnswer((_) async {});
+    getIt.registerFactory<SettingsCubit>(() => settingsCubit);
+    logger = AppLogger(Talker(settings: TalkerSettings(useConsoleLogs: false)));
     getOnboardingStatus = _MockGetOnboardingStatus();
     splash = FakeNativeSplash();
     router = AppRouter(OnboardingGuard(getOnboardingStatus, _MockAppLogger()));
     getIt.registerFactoryParam<AppSettingsCubit, AppSettings, dynamic>(
-      (settings, _) => cubit = _TestAppSettingsCubit(settings),
+      (settings, _) => cubit = testAppSettingsCubit(settings),
     );
   });
 
@@ -133,6 +147,8 @@ void main() {
     await tester.pumpWidget(
       App(
         config: config ?? testConfig(flavor),
+        appInfo: testAppInfo,
+        logger: logger,
         initialSettings: settings,
         router: router,
         nativeSplash: splash,
@@ -286,10 +302,95 @@ void main() {
       await pumpApp(tester);
       await tester.pumpAndSettle();
 
-      cubit.set(AppSettings.defaults.copyWith(themeMode: AppThemeMode.dark));
+      await cubit.themeModeChanged(AppThemeMode.dark);
       await tester.pumpAndSettle();
 
       expect(materialApp(tester).themeMode, ThemeMode.dark);
+    });
+
+    testWidgets('exposes AppInfo and AppLogger to widgets below MaterialApp', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(MainShellPage));
+      expect(context.read<AppInfo>(), same(testAppInfo));
+      expect(context.read<AppLogger>(), same(logger));
+    });
+
+    testWidgets('switches Theme.of to dark when the theme changes to dark', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      await cubit.themeModeChanged(AppThemeMode.dark);
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(MainShellPage));
+      expect(Theme.of(context).brightness, Brightness.dark);
+    });
+
+    testWidgets('switches the locale to Hindi when the language changes', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+
+      await cubit.languageChanged(AppLanguage.hi);
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(MainShellPage));
+      expect(Localizations.localeOf(context), const Locale('hi'));
+      expect(context.l10n.tabHome, 'होम');
+    });
+
+    testWidgets(
+      'follows a device brightness change while the theme is system',
+      (tester) async {
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        tester.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light;
+        await pumpApp(tester);
+        await tester.pumpAndSettle();
+        final context = tester.element(find.byType(MainShellPage));
+        expect(Theme.of(context).brightness, Brightness.light);
+
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        await tester.pumpAndSettle();
+
+        expect(Theme.of(context).brightness, Brightness.dark);
+      },
+    );
+
+    testWidgets('skips the theme fade when the platform disables animations', (
+      tester,
+    ) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+
+      await pumpApp(tester);
+
+      expect(materialApp(tester).themeAnimationDuration, Duration.zero);
+    });
+
+    testWidgets('turns the theme fade off when reduce motion is switched on '
+        'while running', (tester) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpApp(tester);
+      expect(materialApp(tester).themeAnimationDuration, AppDurations.base);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pump();
+
+      expect(materialApp(tester).themeAnimationDuration, Duration.zero);
     });
 
     for (final (device, expected, tabHome) in [
@@ -310,6 +411,66 @@ void main() {
         expect(context.l10n.tabHome, tabHome);
       });
     }
+  });
+
+  group('Settings tab (F8)', () {
+    setUpAll(() => registerFallbackValue(const WeatherEvent.requested()));
+
+    Future<void> openSettings(WidgetTester tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('re-reads the home city when the Settings tab becomes active '
+        'again', (tester) async {
+      await openSettings(tester);
+      verify(settingsCubit.start).called(1);
+      verifyNever(settingsCubit.homeCityReloaded);
+
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      verifyNever(settingsCubit.homeCityReloaded);
+
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+
+      verify(settingsCubit.homeCityReloaded).called(1);
+      verifyNever(settingsCubit.start);
+    });
+
+    testWidgets('switching units sends no event to WeatherBloc', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      clearInteractions(weatherBloc);
+
+      await tester.tap(find.text('Units'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Imperial'));
+      await tester.pumpAndSettle();
+
+      expect(cubit.state.units, Units.imperial);
+      verifyNever(() => weatherBloc.add(any()));
+    });
+
+    testWidgets('switching to हिन्दी re-renders the app in Hindi with no '
+        'weather event', (tester) async {
+      await openSettings(tester);
+      clearInteractions(weatherBloc);
+
+      await tester.tap(find.text('Language'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('हिन्दी'));
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(MainShellPage));
+      expect(Localizations.localeOf(context), const Locale('hi'));
+      expect(find.text('सेटिंग्स'), findsWidgets);
+      expect(context.l10n.tabHome, 'होम');
+      verifyNever(() => weatherBloc.add(any()));
+    });
   });
 
   group('App start screen', () {
@@ -418,7 +579,7 @@ void main() {
       await pumpApp(tester);
       await tester.pumpAndSettle();
 
-      cubit.set(AppSettings.defaults.copyWith(themeMode: AppThemeMode.dark));
+      await cubit.themeModeChanged(AppThemeMode.dark);
       await tester.pumpAndSettle();
 
       expect(splash.removeCalls, 1);

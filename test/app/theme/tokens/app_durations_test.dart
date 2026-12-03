@@ -18,6 +18,22 @@ void main() {
       expect(AppDurations.snackBarWithAction, const Duration(seconds: 6));
     });
 
+    group('resolveFor', () {
+      test('returns the duration', () {
+        expect(
+          AppDurations.resolveFor(AppDurations.base, disableAnimations: false),
+          AppDurations.base,
+        );
+      });
+
+      test('returns zero when animations are disabled', () {
+        expect(
+          AppDurations.resolveFor(AppDurations.base, disableAnimations: true),
+          Duration.zero,
+        );
+      });
+    });
+
     group('resolve', () {
       Future<Duration> resolveWith(
         WidgetTester tester, {

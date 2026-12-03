@@ -53,5 +53,57 @@ void main() {
       throwsA(isA<CacheException>()),
     );
     await expectLater(write('{}'), throwsA(isA<CacheException>()));
+    await expectLater(dataSource.clear(), throwsA(isA<CacheException>()));
+  });
+
+  group('clear', () {
+    test('deletes every cached_weather row', () async {
+      await write('{"a":1}');
+      await dataSource.write(
+        key: '19.07,72.88',
+        cityJson: '{"name":"Mumbai"}',
+        payloadJson: '{}',
+        fetchedAt: fetchedAt,
+      );
+
+      await dataSource.clear();
+
+      expect(await db.select(db.cachedWeather).get(), isEmpty);
+    });
+
+    test('leaves favorites and recent_searches rows', () async {
+      await write('{"a":1}');
+      await db
+          .into(db.favorites)
+          .insert(
+            FavoritesCompanion.insert(
+              name: 'Pune',
+              country: 'IN',
+              lat: 18.52,
+              lon: 73.86,
+              addedAt: fetchedAt,
+            ),
+          );
+      await db
+          .into(db.recentSearches)
+          .insert(
+            RecentSearchesCompanion.insert(
+              name: 'Pune',
+              country: 'IN',
+              lat: 18.52,
+              lon: 73.86,
+              searchedAt: fetchedAt,
+            ),
+          );
+
+      await dataSource.clear();
+
+      expect(await db.select(db.favorites).get(), hasLength(1));
+      expect(await db.select(db.recentSearches).get(), hasLength(1));
+    });
+
+    test('succeeds on an empty table', () async {
+      await expectLater(dataSource.clear(), completes);
+    });
   });
 }

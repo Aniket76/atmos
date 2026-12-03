@@ -11,4 +11,8 @@ abstract interface class WeatherRepository {
   /// Current weather, forecast and air quality for [city], fetched in
   /// parallel and cached under [city]'s coordinates (D7).
   Future<Result<WeatherSnapshot>> fetch(City city);
+
+  /// Deletes every cached snapshot. Favourites, recent searches and settings
+  /// are not touched.
+  Future<Result<void>> clearCache();
 }

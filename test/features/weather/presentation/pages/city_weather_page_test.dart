@@ -29,6 +29,7 @@ import 'package:weather_app/features/weather/presentation/widgets/daily_forecast
 import 'package:weather_app/features/weather/presentation/widgets/favorite_star_button.dart';
 import 'package:weather_app/features/weather/presentation/widgets/weather_view.dart';
 
+import '../../../../helpers/app_settings_cubit_helper.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/weather_fixtures.dart';
 
@@ -69,7 +70,7 @@ void main() {
     router = _MockStackRouter();
     states = StreamController<WeatherState>.broadcast();
     favoriteStates = StreamController<FavoriteToggleState>.broadcast();
-    settings = AppSettingsCubit(AppSettings.defaults);
+    settings = testAppSettingsCubit();
     targets = [];
     cubitCities = [];
     when(() => router.push(any())).thenAnswer((_) async => null);

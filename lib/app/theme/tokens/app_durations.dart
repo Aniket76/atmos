@@ -32,7 +32,17 @@ abstract final class AppDurations {
   ///
   /// Use this for every explicit animation so reduce-motion is respected in
   /// one place rather than checked ad hoc in widgets.
-  static Duration resolve(BuildContext context, Duration duration) {
-    return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
-  }
+  static Duration resolve(BuildContext context, Duration duration) =>
+      resolveFor(
+        duration,
+        disableAnimations: MediaQuery.disableAnimationsOf(context),
+      );
+
+  /// Returns [duration], or [Duration.zero] when [disableAnimations].
+  ///
+  /// For code above `MaterialApp`'s `MediaQuery`, such as `App`'s theme fade.
+  static Duration resolveFor(
+    Duration duration, {
+    required bool disableAnimations,
+  }) => disableAnimations ? Duration.zero : duration;
 }

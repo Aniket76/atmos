@@ -284,6 +284,120 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeCity => 'मुख्य शहर';
 
   @override
+  String get settingsPreferences => 'प्राथमिकताएँ';
+
+  @override
+  String get settingsLocation => 'लोकेशन';
+
+  @override
+  String get settingsAbout => 'जानकारी';
+
+  @override
+  String get settingsDeveloper => 'डेवलपर';
+
+  @override
+  String get unitsMetric => 'मीट्रिक';
+
+  @override
+  String get unitsImperial => 'इंपीरियल';
+
+  @override
+  String get unitsMetricValue => 'मीट्रिक (°C)';
+
+  @override
+  String get unitsImperialValue => 'इंपीरियल (°F)';
+
+  @override
+  String get unitsMetricDetail => '°C · km/h · hPa · km';
+
+  @override
+  String get unitsImperialDetail => '°F · mph · inHg · mi';
+
+  @override
+  String get themeSystem => 'सिस्टम';
+
+  @override
+  String get themeSystemDefault => 'सिस्टम डिफ़ॉल्ट';
+
+  @override
+  String get themeSystemDetail => 'आपके डिवाइस की सेटिंग के अनुसार';
+
+  @override
+  String get themeLight => 'लाइट';
+
+  @override
+  String get themeDark => 'डार्क';
+
+  @override
+  String get languageNameEnglish => 'English';
+
+  @override
+  String get languageNameHindi => 'हिन्दी';
+
+  @override
+  String get languageEnglish => 'अंग्रेज़ी';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get homeCityNotSet => 'सेट नहीं है';
+
+  @override
+  String get version => 'वर्ज़न';
+
+  @override
+  String versionValue({required String version, required String build}) {
+    return '$version ($build)';
+  }
+
+  @override
+  String get flavor => 'फ्लेवर';
+
+  @override
+  String get openSourceLicences => 'ओपन-सोर्स लाइसेंस';
+
+  @override
+  String get appName => 'Weather';
+
+  @override
+  String get logs => 'लॉग';
+
+  @override
+  String get forceCrash => 'फ़ोर्स क्रैश';
+
+  @override
+  String get forceCrashTitle => 'टेस्ट क्रैश करें?';
+
+  @override
+  String get forceCrashBody =>
+      'यह एक टेस्ट एरर देगा और उसे क्रैश के रूप में रिपोर्ट करेगा।';
+
+  @override
+  String get forceCrashConfirm => 'अभी क्रैश करें';
+
+  @override
+  String get clearCache => 'कैश साफ़ करें';
+
+  @override
+  String get clearCacheTitle => 'सहेजा गया मौसम हटाएँ?';
+
+  @override
+  String get clearCacheBody =>
+      'सहेजे गए पूर्वानुमान हटा दिए जाएँगे। पसंदीदा, हाल की खोजें और सेटिंग्स बनी रहेंगी।';
+
+  @override
+  String get cacheCleared => 'कैश साफ़ हो गया';
+
+  @override
+  String settingsValueSemanticLabel({
+    required String label,
+    required String value,
+  }) {
+    return '$label, $value';
+  }
+
+  @override
   String get condClear => 'साफ़';
 
   @override

@@ -286,6 +286,120 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCity => 'Home city';
 
   @override
+  String get settingsPreferences => 'Preferences';
+
+  @override
+  String get settingsLocation => 'Location';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsDeveloper => 'Developer';
+
+  @override
+  String get unitsMetric => 'Metric';
+
+  @override
+  String get unitsImperial => 'Imperial';
+
+  @override
+  String get unitsMetricValue => 'Metric (°C)';
+
+  @override
+  String get unitsImperialValue => 'Imperial (°F)';
+
+  @override
+  String get unitsMetricDetail => '°C · km/h · hPa · km';
+
+  @override
+  String get unitsImperialDetail => '°F · mph · inHg · mi';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeSystemDefault => 'System default';
+
+  @override
+  String get themeSystemDetail => 'Follows your device setting';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get languageNameEnglish => 'English';
+
+  @override
+  String get languageNameHindi => 'हिन्दी';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageHindi => 'Hindi';
+
+  @override
+  String get homeCityNotSet => 'Not set';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String versionValue({required String version, required String build}) {
+    return '$version ($build)';
+  }
+
+  @override
+  String get flavor => 'Flavor';
+
+  @override
+  String get openSourceLicences => 'Open-source licences';
+
+  @override
+  String get appName => 'Weather';
+
+  @override
+  String get logs => 'Logs';
+
+  @override
+  String get forceCrash => 'Force crash';
+
+  @override
+  String get forceCrashTitle => 'Force a test crash?';
+
+  @override
+  String get forceCrashBody =>
+      'This throws a test error and reports it as a crash.';
+
+  @override
+  String get forceCrashConfirm => 'Crash now';
+
+  @override
+  String get clearCache => 'Clear cache';
+
+  @override
+  String get clearCacheTitle => 'Clear cached weather?';
+
+  @override
+  String get clearCacheBody =>
+      'Saved forecasts are removed. Favourites, recent searches and settings stay.';
+
+  @override
+  String get cacheCleared => 'Cache cleared';
+
+  @override
+  String settingsValueSemanticLabel({
+    required String label,
+    required String value,
+  }) {
+    return '$label, $value';
+  }
+
+  @override
   String get condClear => 'Clear';
 
   @override
