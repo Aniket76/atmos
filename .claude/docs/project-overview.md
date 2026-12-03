@@ -64,8 +64,8 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 - **Details grid:** humidity, wind speed and direction, pressure, visibility, cloud cover, sunrise and sunset (in the city's local time).
 - **Air quality card:** AQI 1–5 with a label and the main pollutants.
 - Pull to refresh, plus a "Last updated X min ago" label.
-- **Offline:** cached data with an offline banner. With no cache, a full error view with a retry button.
-- **Location source:** GPS if permission is granted, otherwise the home city. If neither exists, an empty state with "Enable location" and "Search a city" buttons.
+- **Offline:** cached data first, then the network (D1). Failed refreshes keep the cached data and show a snackbar. With no cache, a full error view with a retry button. The offline banner is deferred to Phase 8 (`ConnectivityCubit`).
+- **Location source:** GPS if permission is granted, otherwise the saved home city. If neither exists, an empty state with "Enable location" and "Search a city" buttons.
 ### F4. City weather (pushed)
 - The same `WeatherView` as Home, but for any city opened from Search or Favorites.
 - An app bar **star** to add or remove the city from favorites. It updates live by watching the database.
@@ -157,7 +157,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | D2 | **Always fetch metric and convert units in the presentation layer** | Switching units is instant, and the cache stays valid for every unit |
 | D3 | **Don't use OpenWeather's `lang` parameter.** Map condition codes to our own ARB strings | Switching language is instant, the cache works for every locale, and icons and text always match |
 | D4 | Display times in the **city's** local time using the API timezone offset | Correct sunrise and sunset for remote cities |
-| D5 | Build the daily forecast from the 3-hour data in a pure domain function (`ForecastAggregator`) | The free plan has no daily endpoint. This is business logic, so it belongs in the domain and gets full unit tests |
+| D5 | Build the daily forecast from the 3-hour data in a pure domain use case, `AggregateDailyForecast` (the forecast aggregator) | The free plan has no daily endpoint. This is business logic, so it belongs in the domain and gets full unit tests |
 | D6 | Cap favorites at 10 | Refreshing all favorites stays within free-plan limits |
 | D7 | Cache key = lat/lon rounded to 2 decimal places | Avoids duplicate cache entries from GPS jitter |
  
@@ -168,11 +168,13 @@ Main shell (AutoTabsRouter) ←────────────────�
 ### Entities (freezed, pure Dart)
 - `City`: name, state (nullable), country (ISO 3166 alpha-2 code), lat, lon
 - `CurrentWeather`: temp, feelsLike, tempMin, tempMax, humidity, pressure, windSpeed, windDeg, visibility, clouds, condition, sunrise, sunset, timezoneOffset
-- `WeatherCondition`: code, group (clear, clouds, rain, drizzle, thunderstorm, snow, atmosphere)
+- `WeatherCondition`: code, group (clear, clouds, rain, drizzle, thunderstorm, snow, atmosphere), `isDay`
 - `ForecastSlot`: time, temp, condition, pop, windSpeed, humidity
-- `DailyForecast`: date, min, max, dominantCondition, slots
-- `AirQuality`: aqi (1–5), components (pm2_5, pm10, o3, no2, so2, co)
-- `WeatherBundle`: city, current, hourly, daily, airQuality, fetchedAt, isStale
+- `DailyForecast`: date, min, max, dominantCondition, slots, `isToday`; a `pop` getter (the day's highest slot pop)
+- `AirQuality`: aqi (1–5), pm25, pm10, o3, no2, so2, co (optional on the bundle)
+- `WeatherSnapshot`: the weather as fetched (city, current, forecast slots, air quality, fetchedAt); what the repository returns and the cache holds
+- `WeatherBundle`: city, current, hourly, daily, airQuality, fetchedAt, isStale; built with `WeatherBundle.assemble`, restamped with `restampedAt`
+- `LocationSource`: where a weather request's coordinates came from (GPS or home city)
 - `AppSettings`: units, themeMode, locale
 - `FavoriteCity`: city, sortOrder, addedAt
 - `RecentSearch`: city, searchedAt
@@ -186,8 +188,8 @@ Main shell (AutoTabsRouter) ←────────────────�
 | Feature | Use cases |
 |---|---|
 | onboarding | `GetOnboardingStatus`, `CompleteOnboarding` |
-| location | `CheckLocationPermission`, `RequestLocationPermission`, `GetCurrentPosition`, `GetCityFromCoordinates`, `OpenAppSettings`, `OpenLocationSettings` |
-| weather | `GetCachedWeather`, `FetchWeather` (current + forecast + AQI in parallel, then cached), `AggregateDailyForecast` |
+| location | `CheckLocationPermission` (only if a phase needs it), `RequestLocationPermission`, `GetCurrentPosition`, `GetCityFromCoordinates`, `OpenAppSettings`, `OpenLocationSettings` |
+| weather | `GetCachedWeather`, `FetchWeather` (current + forecast + AQI in parallel, then cached), `AggregateDailyForecast`, `ResolveWeatherLocation` (GPS, then home city) |
 | search | `SearchCities`, `GetRecentSearches`, `SaveRecentSearch`, `ClearRecentSearches` |
 | favorites | `WatchFavorites`, `WatchIsFavorite`, `AddFavorite`, `RemoveFavorite`, `ReorderFavorites`, `RefreshFavoritesWeather` |
 | settings | `GetSettings`, `UpdateUnits`, `UpdateThemeMode`, `UpdateLocale`, `GetHomeCity`, `SetHomeCity` |
@@ -201,7 +203,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | `AppSettingsCubit` | App-wide | Cubit | Theme, units, locale |
 | `ConnectivityCubit` | App-wide | Cubit | Offline banner |
 | `OnboardingCubit` | Onboarding | Cubit | Permission flow |
-| `WeatherBloc` | Home, City weather | Bloc | `WeatherRequested`, `WeatherRefreshed` (droppable). Emits cached data, then fresh |
+| `WeatherBloc` | Home, City weather | Bloc | `WeatherRequested` (restartable), `WeatherRefreshed` (droppable); Home only: `LocationAccessRequested` (droppable), `HomeCityPicked`, `AppSettingsRequested`, `LocationSettingsRequested`. Emits cached data, then fresh |
 | `SearchBloc` | Search | Bloc | `QueryChanged` (debounce + restartable), `ResultSelected`, `RecentsCleared` |
 | `FavoritesCubit` | Favorites tab | Cubit | Watches the Drift stream; delete with undo; reorder |
 | `FavoriteToggleCubit` | City weather | Cubit | Star state via `WatchIsFavorite` |
@@ -219,7 +221,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | `GET /geo/1.0/direct` | City search | `GeocodingApi` (location) |
 | `GET /geo/1.0/reverse` | Coordinates → city | `GeocodingApi` (location) |
 
-Each client lives in its feature's `data/datasources/`, with its DTOs in that feature's `data/models/`, so core never imports feature code. Search uses geocoding through location's domain contract (`GeocodingRepository`), not its data layer.
+Each client lives in its feature's `data/datasources/`, with its DTOs in that feature's `data/models/`, so core never imports feature code. `GeocodingApi.reverse` sends `limit=1`. Search uses geocoding through location's domain contract (`GeocodingRepository`), not its data layer.
 
 Device location (service status, permission, system settings) goes through a separate contract, `LocationRepository`. `LocationRepositoryImpl` wraps core's `LocationService` directly, with no data source in between, because the service already is the device-side source and already throws typed exceptions.
  
@@ -234,6 +236,8 @@ Device location (service status, permission, system settings) goes through a sep
 | `favorites` | id, name, state, country, lat, lon, addedAt | v1 |
 | `favorites.sortOrder` | int | **v2 migration** |
 | `recent_searches` | id, name, state, country, lat, lon, searchedAt (keep last 10) | v1 |
+
+`cached_weather` rows hold `WeatherCityDto` and `WeatherPayloadDto` JSON (air quality is optional). A bad cached row is treated as a cache miss; a bad network payload is a `ServerFailure`.
 
 `favorites` and `recent_searches` are unique on (lat, lon); `state` is nullable. Dates are stored as ISO-8601 text. Each version has a schema snapshot in `drift_schemas/`, and `test/core/storage/database/app_database/migration_test.dart` checks the tables against it (P3.5–P3.9).
  
@@ -285,7 +289,7 @@ weather_app/
 │   │   ├── app.dart
 │   │   ├── router/      app_router.dart, guards/onboarding_guard.dart
 │   │   ├── theme/       app_theme.dart, tokens/, extensions/
-│   │   └── view/        main_shell_page.dart
+│   │   └── view/        main_shell_page.dart, adaptive_scaffold.dart
 │   ├── core/
 │   │   ├── config/      env.dart, flavor.dart, app_config.dart
 │   │   ├── di/          injection.dart, register_module.dart
@@ -295,9 +299,9 @@ weather_app/
 │   │   ├── location/    location_service.dart
 │   │   ├── monitoring/  crash_reporter.dart, app_logger.dart, app_bloc_observer.dart
 │   │   ├── l10n/        arb/app_en.arb, arb/app_hi.arb
-│   │   ├── utils/       unit_formatter.dart, date_formatter.dart, weather_icon_mapper.dart
+│   │   ├── utils/       unit_formatter.dart, date_formatter.dart, weather_icon_mapper.dart, clock.dart, system_clock.dart, units.dart, condition_label.dart, condition_tint_mapper.dart, compass_direction.dart
 │   │   ├── extensions/
-│   │   └── widgets/     app_loader, app_error_view, failure_copy, empty_state_view, offline_banner, flavor_banner
+│   │   └── widgets/     app_loader, app_error_view, failure_copy, empty_state_view, location_access_sheet, offline_banner, flavor_banner
 │   └── features/
 │       ├── onboarding/  data/ domain/ presentation/
 │       ├── location/    data/ domain/  (LocationRepository, GeocodingApi, GeocodingRepository)
