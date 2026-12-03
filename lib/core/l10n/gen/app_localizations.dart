@@ -273,6 +273,90 @@ abstract class AppLocalizations {
   /// **'Clear all'**
   String get clearAll;
 
+  /// Search header title in pick mode (onboarding home city).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your city'**
+  String get chooseYourCity;
+
+  /// Search helper line under the pick-mode title.
+  ///
+  /// In en, this message translates to:
+  /// **'This city will be used when location is off'**
+  String get chooseCityHelper;
+
+  /// Tooltip and screen reader label of the clear (x) button in the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// Search empty state title when there are no recent searches.
+  ///
+  /// In en, this message translates to:
+  /// **'Search any city in the world'**
+  String get searchEmptyTitle;
+
+  /// Search empty state body when there are no recent searches.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a city name. Your recent searches will show up here.'**
+  String get searchEmptyBody;
+
+  /// Search no-results title. The curly quotes are literal characters.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities match “{query}”'**
+  String searchNoResultsTitle({required String query});
+
+  /// Search no-results body.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling or try a nearby larger city.'**
+  String get searchNoResultsBody;
+
+  /// Search offline notice title, shown after a search fails without a connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t search while offline'**
+  String get searchOfflineTitle;
+
+  /// Search offline notice body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent cities still open with their saved weather.'**
+  String get searchOfflineBody;
+
+  /// Search error body. Replaces errorGenericBody in the search context.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t search right now. Please try again.'**
+  String get searchErrorBody;
+
+  /// Title of the confirm dialog for Clear all in recent searches.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear recent searches?'**
+  String get clearRecentsTitle;
+
+  /// Body of the clear recent searches dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This removes 1 recent city.} other{This removes all {count} recent cities.}}'**
+  String clearRecentsBody({required int count});
+
+  /// Destructive button in the clear recent searches dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// A place's subtitle: state, then country code. Without a state only the code shows.
+  ///
+  /// In en, this message translates to:
+  /// **'{state}, {country}'**
+  String placeStateCountry({required String state, required String country});
+
   /// Favourites header counter: saved cities out of the maximum allowed.
   ///
   /// In en, this message translates to:

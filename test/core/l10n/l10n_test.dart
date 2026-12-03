@@ -93,6 +93,22 @@ void main() {
     expect(hiSlot, contains('बारिश की संभावना 20 प्रतिशत'));
   });
 
+  test('formats the Search strings', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final hi = lookupAppLocalizations(const Locale('hi'));
+
+    expect(en.clearRecentsBody(count: 1), 'This removes 1 recent city.');
+    expect(en.clearRecentsBody(count: 5), 'This removes all 5 recent cities.');
+    expect(hi.clearRecentsBody(count: 1), contains('1'));
+    expect(hi.clearRecentsBody(count: 5), contains('5'));
+    expect(hi.clearRecentsBody(count: 1), isNot(hi.clearRecentsBody(count: 5)));
+    expect(en.searchNoResultsTitle(query: 'Londn'), 'No cities match “Londn”');
+    expect(
+      en.placeStateCountry(state: 'Maharashtra', country: 'IN'),
+      'Maharashtra, IN',
+    );
+  });
+
   test('formats the plural and select keys', () {
     final en = lookupAppLocalizations(const Locale('en'));
     final hi = lookupAppLocalizations(const Locale('hi'));
