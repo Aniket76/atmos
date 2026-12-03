@@ -80,6 +80,39 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     });
 
+    testWidgets('does not overflow with an action at text scale 2.0 on 320 '
+        'wide', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 568)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpApp(
+        SectionHeader(
+          title: 'Recent searches',
+          actionLabel: 'Clear all',
+          onAction: () {},
+        ),
+        textScale: 2,
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('puts the action at the trailing edge', (tester) async {
+      await tester.pumpApp(
+        SectionHeader(
+          title: 'Recent searches',
+          actionLabel: 'Clear all',
+          onAction: () {},
+        ),
+      );
+
+      final header = tester.getRect(find.byType(SectionHeader));
+      final button = tester.getRect(find.byType(TextButton));
+      expect(header.right - button.right, lessThanOrEqualTo(8));
+    });
+
     test('asserts that the action label and callback go together', () {
       expect(
         () => SectionHeader(title: 'Details', actionLabel: 'Clear all'),

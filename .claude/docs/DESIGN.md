@@ -349,10 +349,11 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
  
 | Widget | Spec |
 |---|---|
-| `CitySearchField` | In the app bar area: back button + filled field (`surface-2`, `radius-full`, height 48, search icon leading, clear ✕ trailing when not empty), autofocus, `textInputAction: search`, hint "Search for a city". |
-| `RecentSearchTile` | `ListTile`: history icon 20 `ink-muted`, city (`title`), "State, Country" (`body` muted), trailing `north_west` icon (fill field — optional). |
-| `CityResultTile` | `ListTile`: location icon, city name with **matched prefix in `label`-weight** (bold), "State, Country" (`body` muted), trailing 2-letter country code chip (`surface-2`, `radius-sm`, `caption`). No flag emoji. |
-| States | Idle (recents, or `EmptyStateView` "Search any city in the world" if no recents), Loading (3 skeleton tiles), Results, No results (`EmptyStateView` "No cities match "xyz"" + body "Check the spelling or try a nearby larger city"), Error (`AppErrorView` compact variant inline). |
+| `CitySearchField` | In the app bar area: a 64 row with back button (an `onBack` callback; the widget never touches the router) + filled field (`surface-2`, `radius-full`, height 48, search icon leading, clear ✕ trailing when not empty), autofocus, `textInputAction: search` (the key only hides the keyboard; search runs as you type), hint "Search for a city". |
+| `RecentSearchTile` | `ListTile`, min height 64: history icon 20 `ink-muted`, city (`title`), "State, IN" (`body` muted; the ISO code, there is no country-name table). No trailing icon in v1. |
+| `SearchOfflineNotice` | Card above the recents after a search fails offline: `surface-2`, `radius-md`, `cloud_off` icon, "Can't search while offline" (`label`) + body (`body` muted). A live region. Phase 8's app-wide strip is separate. |
+| `CityResultTile` | `ListTile`: location icon, city name with the **matched prefix at 700 and the rest at 400** (`title` is already 600, so a 600 prefix would show no difference), "State, IN" (`body` muted; ISO code), trailing country code chip (`surface-2`, `radius-sm`, `caption` w600, hidden from screen readers). Min height 64. No flag emoji. |
+| States | Idle (recents, or `EmptyStateView` "Search any city in the world" if no recents), Loading (3 skeleton tiles), Results, No results (`EmptyStateView` "No cities match "xyz"" + body "Check the spelling or try a nearby larger city"), Offline (`SearchOfflineNotice` above the recents, no "Clear all"), Error (`AppErrorView` in the search context, the standard layout; no compact variant). |
 | Onboarding / home-city mode | Same page with `SearchPurpose.pickHomeCity`: app bar title "Choose your city" above the field and a `caption` helper "This city will be used when location is off". Returns the picked `City`; the caller saves it as the home city. |
  
 ### 5.4 Favourites feature
@@ -414,7 +415,7 @@ Phone frame reference: 390 × 844 (iPhone 14/15). Every screen below is drawn on
 - App bar: back, title "Tuesday" ("Today" for today) + city as `caption` subtitle, one line each with an ellipsis. The app bar grows with the text scale so both lines fit at 2.0.
 - `DaySummaryHeader`, then `SectionHeader` "Every 3 hours", list of up to 8 `DayDetailSlotTile`s in a `radius-lg` card with dividers. No loading, error, stale or offline states (typed argument, no network). A day with no slots shows the summary only. Medium and expanded: one column centred at 640, not two panes.
 ### 6.7 Search `/search`
-- See §5.3. Keyboard open in the default state. Result tap → saves recent → pushes City weather (or, in pick mode, pops with the picked city for the caller to save).
+- See §5.3. Keyboard open in the default state. On medium and expanded widths: one column centred at 640. A failed "Clear all" keeps the recents and shows a snackbar once. Result tap → saves recent → pushes City weather (or, in pick mode, pops with the picked city for the caller to save).
 - "Clear all" in the Recent header → `ConfirmDialog` "Clear recent searches?" / "This removes all {count} recent cities." / Cancel · Clear.
 ### 6.8 Favourites `/favorites`
 - Large title header "Favourites" + counter; list of `FavoriteCityTile`s; pull to refresh refreshes all; empty state; snackbar with Undo after delete.
@@ -526,6 +527,9 @@ Condition labels (D3) come from ARB keys per OpenWeather code group: `condClear`
 - Times in **city local time** (D4), `HH:mm` for `en_IN`/`hi`, locale-aware via `intl`. Days: "Today", then short weekday ("Tue") in lists, full weekday in Day detail.
 ---
  
+
+`FailureContext.search` (used by Search) swaps two things only: the generic body becomes "We couldn't search right now. Please try again." and the network row becomes "Can't search while offline" / "Your recent cities still open with their saved weather." Every other row is unchanged.
+
 ## 9. Golden checklist (alchemist)
  
 Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text scale 1.0 + 2.0 for the starred ones:
@@ -562,3 +566,4 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
 
 - **v1.7 (2026-12-03):** F4 City weather. §5.1: `AppIconButton` gains an optional icon `color`. §5.2: `WeatherView.onHeroVisibilityChanged`, the shared `WeatherStateView`, and `FavoriteStarButton` details (`ink-faint` at the limit, merged `toggled` semantics, bounce to 1.2). §6.5: when the title shows. §8.2: `addToFavorites`, `removeFromFavorites` and `favoritesLimitReached` (`{max}`) are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review.
 - **v1.8 (2026-12-03):** F5 Day detail. §5.2: `DayDetailSlotTile` chips and layouts (the one-line layout also needs a card at least 560 × text scale wide), `DaySummaryHeader` details. §6.6: "Today" title, app bar grows with text scale, summary only for an empty day, one centred column on medium and expanded. §7: Day summary and Day slot labels. §8.2: `everyThreeHours`, `daySummarySemanticLabel` and `daySlotSemanticLabel` are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review. The artboards (`DayDetail`, `DayDetailToday`, `DayDetailTablet`) were not compared.
+- **v1.9 (2026-12-03):** F6 Search. §5.3: `CitySearchField` (64 row, `onBack`), `CityResultTile` (prefix 700 / rest 400, ISO code, chip, min height 64), `RecentSearchTile` (no trailing icon), the new `SearchOfflineNotice`, the pick-mode header copy, and the error state using `AppErrorView` in the search context with no compact variant. §6.7: offline state, one centred 640 column, clear-failure snackbar. §8.2: 14 new keys are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review. §8.3: `FailureContext.search`. The artboards were read from the canvas by the spec author, not compared as PNGs.

@@ -55,6 +55,13 @@ import 'package:weather_app/features/onboarding/domain/usecases/complete_onboard
 import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_status_use_case.dart';
 import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_state.dart';
+import 'package:weather_app/features/search/data/datasources/recent_searches_local_data_source.dart';
+import 'package:weather_app/features/search/data/repositories/recent_searches_repository_impl.dart';
+import 'package:weather_app/features/search/domain/repositories/recent_searches_repository.dart';
+import 'package:weather_app/features/search/domain/usecases/clear_recent_searches_use_case.dart';
+import 'package:weather_app/features/search/domain/usecases/get_recent_searches_use_case.dart';
+import 'package:weather_app/features/search/domain/usecases/save_recent_search_use_case.dart';
+import 'package:weather_app/features/search/domain/usecases/search_cities_use_case.dart';
 import 'package:weather_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
@@ -508,6 +515,33 @@ void main() {
         expect(first.state, const FavoriteToggleState.loading());
       },
     );
+
+    test('resolve the search use cases', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<SearchCities>(), isA<SearchCities>());
+      expect(getIt<GetRecentSearches>(), isA<GetRecentSearches>());
+      expect(getIt<SaveRecentSearch>(), isA<SaveRecentSearch>());
+      expect(getIt<ClearRecentSearches>(), isA<ClearRecentSearches>());
+    });
+
+    test('bind RecentSearchesRepository and RecentSearchesLocalDataSource as '
+        'singletons', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(
+        getIt<RecentSearchesRepository>(),
+        isA<RecentSearchesRepositoryImpl>(),
+      );
+      expect(
+        getIt<RecentSearchesRepository>(),
+        same(getIt<RecentSearchesRepository>()),
+      );
+      expect(
+        getIt<RecentSearchesLocalDataSource>(),
+        same(getIt<RecentSearchesLocalDataSource>()),
+      );
+    });
 
     test('save and watch a favourite through the real database', () async {
       await configureDependencies(configFor(Flavor.dev));

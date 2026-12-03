@@ -107,6 +107,63 @@ class AppLocalizationsHi extends AppLocalizations {
   String get clearAll => 'सब हटाएँ';
 
   @override
+  String get chooseYourCity => 'अपना शहर चुनें';
+
+  @override
+  String get chooseCityHelper => 'लोकेशन बंद होने पर इस शहर का इस्तेमाल होगा';
+
+  @override
+  String get clearSearch => 'खोज साफ़ करें';
+
+  @override
+  String get searchEmptyTitle => 'दुनिया का कोई भी शहर खोजें';
+
+  @override
+  String get searchEmptyBody =>
+      'शहर का नाम लिखें। आपकी हाल की खोजें यहाँ दिखेंगी।';
+
+  @override
+  String searchNoResultsTitle({required String query}) {
+    return '“$query” से मेल खाता कोई शहर नहीं मिला';
+  }
+
+  @override
+  String get searchNoResultsBody =>
+      'वर्तनी जाँचें या पास का कोई बड़ा शहर खोजें।';
+
+  @override
+  String get searchOfflineTitle => 'ऑफ़लाइन होने पर खोज नहीं हो सकती';
+
+  @override
+  String get searchOfflineBody =>
+      'आपके हाल के शहर सहेजे गए मौसम के साथ अब भी खुलते हैं।';
+
+  @override
+  String get searchErrorBody => 'अभी खोज नहीं हो सकी। कृपया फिर कोशिश करें।';
+
+  @override
+  String get clearRecentsTitle => 'हाल की खोजें हटाएँ?';
+
+  @override
+  String clearRecentsBody({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'इससे सभी $count हाल के शहर हट जाएँगे।',
+      one: 'इससे 1 हाल का शहर हट जाएगा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'हटाएँ';
+
+  @override
+  String placeStateCountry({required String state, required String country}) {
+    return '$state, $country';
+  }
+
+  @override
   String favoritesCount({required int count, required int max}) {
     return '$max में से $count';
   }

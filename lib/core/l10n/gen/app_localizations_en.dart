@@ -107,6 +107,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearAll => 'Clear all';
 
   @override
+  String get chooseYourCity => 'Choose your city';
+
+  @override
+  String get chooseCityHelper => 'This city will be used when location is off';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get searchEmptyTitle => 'Search any city in the world';
+
+  @override
+  String get searchEmptyBody =>
+      'Type a city name. Your recent searches will show up here.';
+
+  @override
+  String searchNoResultsTitle({required String query}) {
+    return 'No cities match “$query”';
+  }
+
+  @override
+  String get searchNoResultsBody =>
+      'Check the spelling or try a nearby larger city.';
+
+  @override
+  String get searchOfflineTitle => 'Can\'t search while offline';
+
+  @override
+  String get searchOfflineBody =>
+      'Your recent cities still open with their saved weather.';
+
+  @override
+  String get searchErrorBody =>
+      'We couldn\'t search right now. Please try again.';
+
+  @override
+  String get clearRecentsTitle => 'Clear recent searches?';
+
+  @override
+  String clearRecentsBody({required int count}) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This removes all $count recent cities.',
+      one: 'This removes 1 recent city.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String placeStateCountry({required String state, required String country}) {
+    return '$state, $country';
+  }
+
+  @override
   String favoritesCount({required int count, required int max}) {
     return '$count of $max';
   }

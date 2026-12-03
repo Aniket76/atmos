@@ -76,10 +76,10 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 - **Pattern:** auto_route typed, non-serializable arguments.
 ### F6. Search
 - A search field with a **debounce of about 400 ms** and **restartable** events, so older requests are cancelled when a new one starts.
-- Results come from OpenWeather direct geocoding: city, state, country.
+- Results come from OpenWeather direct geocoding (at most 5): city, state, country code.
 - An empty query shows **recent searches** (last 10, stored in Drift) with a "Clear all" option.
-- Tapping a result saves it to recents, then opens City weather (F4). During onboarding or when changing the home city, it returns the picked city to the caller, which saves it as the home city.
-- States: idle (recents), loading, results, no results, error.
+- Tapping a result or a recent saves it to recents, then opens City weather (F4). During onboarding or when changing the home city, it returns the picked city to the caller, which saves it as the home city. Pick mode also shows and saves recents.
+- States: idle (recents), loading, results, no results, offline (a failed search shows a notice and the recents), error.
 ### F7. Favorites (tab)
 - A list of saved cities, each showing its cached current temperature and condition. Pull to refresh updates all of them.
 - **Capped at 10 favorites** to stay within the free-plan API quota.
@@ -204,7 +204,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | `ConnectivityCubit` | App-wide | Cubit | Offline banner |
 | `OnboardingCubit` | Onboarding | Cubit | Permission flow |
 | `WeatherBloc` | Home, City weather | Bloc (takes a `WeatherTarget`: `currentLocation` for Home, `city` for City weather; the Home-only events are ignored for a city) | `WeatherRequested` (restartable), `WeatherRefreshed` (droppable); Home only: `LocationAccessRequested` (droppable), `HomeCityPicked`, `AppSettingsRequested`, `LocationSettingsRequested`. Emits cached data, then fresh |
-| `SearchBloc` | Search | Bloc | `QueryChanged` (debounce + restartable), `ResultSelected`, `RecentsCleared` |
+| `SearchBloc` | Search | Bloc | `Started` (loads recents), `QueryChanged` (debounce 400 ms + restartable; a repeat of the query already showing or running is dropped before `restartable`, so it can't cancel the search), `ResultSelected`, `RecentsCleared` (droppable) |
 | `FavoritesCubit` | Favorites tab | Cubit | Watches the Drift stream; delete with undo; reorder |
 | `FavoriteToggleCubit` | City weather | Cubit | Star state via `WatchIsFavorite` + `WatchFavoritesCount`; lives in `weather/presentation/cubit/` and depends on favourites domain use cases only |
  
@@ -241,7 +241,7 @@ Device location (service status, permission, system settings) goes through a sep
 
 F4 writes v1 `favorites` rows. The v1 → v2 step (F7) must backfill `sortOrder` for existing rows (for example by `addedAt`).
 
-`favorites` and `recent_searches` are unique on (lat, lon); `state` is nullable. Dates are stored as ISO-8601 text. Each version has a schema snapshot in `drift_schemas/`, and `test/core/storage/database/app_database/migration_test.dart` checks the tables against it (P3.5–P3.9).
+`favorites` and `recent_searches` are unique on (lat, lon); `state` is nullable. F6 saves a recent search as an upsert on (lat, lon) and trims to the newest `SaveRecentSearch.maxRecents` (10) in the same transaction, ordered by `searchedAt` desc then `id` desc. `SearchCities` reads location's `GeocodingRepository.search`. Dates are stored as ISO-8601 text. Each version has a schema snapshot in `drift_schemas/`, and `test/core/storage/database/app_database/migration_test.dart` checks the tables against it (P3.5–P3.9).
  
 ### Local: SharedPreferences
 `units`, `themeMode`, `locale`, `onboardingCompleted`, `homeCity` (JSON)

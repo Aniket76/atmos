@@ -87,6 +87,22 @@ import 'package:weather_app/features/onboarding/domain/usecases/get_onboarding_s
     as _i192;
 import 'package:weather_app/features/onboarding/presentation/cubit/onboarding_cubit.dart'
     as _i424;
+import 'package:weather_app/features/search/data/datasources/recent_searches_local_data_source.dart'
+    as _i888;
+import 'package:weather_app/features/search/data/repositories/recent_searches_repository_impl.dart'
+    as _i412;
+import 'package:weather_app/features/search/domain/repositories/recent_searches_repository.dart'
+    as _i459;
+import 'package:weather_app/features/search/domain/usecases/clear_recent_searches_use_case.dart'
+    as _i725;
+import 'package:weather_app/features/search/domain/usecases/get_recent_searches_use_case.dart'
+    as _i1021;
+import 'package:weather_app/features/search/domain/usecases/save_recent_search_use_case.dart'
+    as _i876;
+import 'package:weather_app/features/search/domain/usecases/search_cities_use_case.dart'
+    as _i68;
+import 'package:weather_app/features/search/presentation/bloc/search_bloc.dart'
+    as _i475;
 import 'package:weather_app/features/settings/data/datasources/settings_local_data_source.dart'
     as _i221;
 import 'package:weather_app/features/settings/data/repositories/settings_repository_impl.dart'
@@ -151,6 +167,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i952.FavoritesLocalDataSource>(
       () => _i952.FavoritesLocalDataSource(gh<_i366.AppDatabase>()),
+    );
+    gh.lazySingleton<_i888.RecentSearchesLocalDataSource>(
+      () => _i888.RecentSearchesLocalDataSource(gh<_i366.AppDatabase>()),
     );
     gh.lazySingleton<_i113.WeatherLocalDataSource>(
       () => _i113.WeatherLocalDataSource(gh<_i366.AppDatabase>()),
@@ -234,6 +253,13 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i294.AppBlocObserver(gh<_i207.Talker>(), gh<_i100.CrashReporter>()),
     );
+    gh.lazySingleton<_i459.RecentSearchesRepository>(
+      () => _i412.RecentSearchesRepositoryImpl(
+        gh<_i888.RecentSearchesLocalDataSource>(),
+        gh<_i178.Clock>(),
+        gh<_i326.AppLogger>(),
+      ),
+    );
     gh.factoryParam<_i880.FavoriteToggleCubit, _i1059.City, dynamic>(
       (_city, _) => _i880.FavoriteToggleCubit(
         gh<_i695.WatchIsFavorite>(),
@@ -274,6 +300,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i711.OpenLocationSettings>(),
       ),
     );
+    gh.factory<_i725.ClearRecentSearches>(
+      () => _i725.ClearRecentSearches(gh<_i459.RecentSearchesRepository>()),
+    );
+    gh.factory<_i1021.GetRecentSearches>(
+      () => _i1021.GetRecentSearches(gh<_i459.RecentSearchesRepository>()),
+    );
+    gh.factory<_i876.SaveRecentSearch>(
+      () => _i876.SaveRecentSearch(gh<_i459.RecentSearchesRepository>()),
+    );
     gh.factory<_i41.ResolveWeatherLocation>(
       () => _i41.ResolveWeatherLocation(
         gh<_i531.GetCurrentPosition>(),
@@ -295,6 +330,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i92.GetCityFromCoordinates>(
       () => _i92.GetCityFromCoordinates(gh<_i1006.GeocodingRepository>()),
+    );
+    gh.factory<_i68.SearchCities>(
+      () => _i68.SearchCities(gh<_i1006.GeocodingRepository>()),
     );
     gh.lazySingleton<_i647.AppRouter>(
       () => _i647.AppRouter(gh<_i865.OnboardingGuard>()),
@@ -319,6 +357,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i504.WeatherRepository>(),
         gh<_i9.AggregateDailyForecast>(),
         gh<_i178.Clock>(),
+      ),
+    );
+    gh.factory<_i475.SearchBloc>(
+      () => _i475.SearchBloc(
+        gh<_i68.SearchCities>(),
+        gh<_i1021.GetRecentSearches>(),
+        gh<_i876.SaveRecentSearch>(),
+        gh<_i725.ClearRecentSearches>(),
       ),
     );
     gh.factoryParam<_i950.WeatherBloc, _i203.WeatherTarget, dynamic>(

@@ -139,6 +139,106 @@ void main() {
         throwsA(isA<NetworkException>()),
       );
     });
+
+    group('direct search', () {
+      const directPath = '/geo/1.0/direct';
+
+      test('requests /geo/1.0/direct with q, limit=5, appid, units and no '
+          'lang', () async {
+        final query = <String, dynamic>{};
+        adapter.onGet(
+          directPath,
+          (s) => s.replyCallback(200, (o) {
+            query.addAll(o.queryParameters);
+            return fixture('direct_geocoding');
+          }),
+        );
+
+        await dataSource.search('London');
+
+        expect(query, {
+          'q': 'London',
+          'limit': 5,
+          'appid': 'key',
+          'units': 'metric',
+        });
+      });
+
+      test('returns every place in the API order', () async {
+        adapter.onGet(
+          directPath,
+          (s) => s.reply(200, fixture('direct_geocoding')),
+        );
+
+        final places = await dataSource.search('London');
+
+        expect(places.map((p) => p.name), [
+          'London',
+          'City of London',
+          'London',
+          'London',
+          'London',
+        ]);
+        expect(places.last.state, isNull);
+      });
+
+      test('returns an empty list for []', () async {
+        adapter.onGet(
+          directPath,
+          (s) => s.reply(200, fixture('direct_geocoding_empty')),
+        );
+
+        expect(await dataSource.search('Zzzz'), isEmpty);
+      });
+
+      for (final (status, matcher) in <(int, Matcher)>[
+        (401, isA<UnauthorizedException>()),
+        (429, isA<RateLimitException>()),
+        (500, isA<ServerException>()),
+      ]) {
+        test('throws the typed exception for $status', () async {
+          adapter.onGet(directPath, (s) => s.reply(status, {'cod': status}));
+
+          await expectLater(dataSource.search('x'), throwsA(matcher));
+        });
+      }
+
+      test('throws NetworkException for a connection error', () async {
+        adapter.onGet(
+          directPath,
+          (s) => s.throws(
+            0,
+            DioException(
+              requestOptions: RequestOptions(path: directPath),
+              type: DioExceptionType.connectionError,
+            ),
+          ),
+        );
+
+        await expectLater(
+          dataSource.search('x'),
+          throwsA(isA<NetworkException>()),
+        );
+      });
+
+      test('throws ServerException for a malformed body', () async {
+        adapter.onGet(
+          directPath,
+          (s) => s.reply(200, [
+            {'name': 1},
+          ]),
+        );
+
+        await expectLater(
+          dataSource.search('x'),
+          throwsA(isA<ServerException>()),
+        );
+      });
+
+      test('directLimit is 5', () {
+        expect(GeocodingRemoteDataSource.directLimit, 5);
+      });
+    });
   });
 
   group('GeocodingRepositoryImpl', () {
@@ -185,6 +285,58 @@ void main() {
         await repository.cityAt(coordinates),
         const Result<City>.err(Failure.network()),
       );
+    });
+
+    group('search', () {
+      test('maps the places to cities in order', () async {
+        when(() => remote.search('Pune')).thenAnswer(
+          (_) async => const [
+            CityDto(
+              name: 'Pune',
+              state: 'Maharashtra',
+              country: 'IN',
+              lat: 18.5204,
+              lon: 73.8567,
+            ),
+            CityDto(name: 'Singapore', country: 'SG', lat: 1.28, lon: 103.85),
+          ],
+        );
+
+        final result = await repository.search('Pune');
+
+        expect(
+          result,
+          const Result<List<City>>.success([
+            pune,
+            City(name: 'Singapore', country: 'SG', lat: 1.28, lon: 103.85),
+          ]),
+        );
+      });
+
+      test('returns Success([]) when nothing matches', () async {
+        when(() => remote.search(any())).thenAnswer((_) async => const []);
+
+        expect(
+          await repository.search('x'),
+          const Result<List<City>>.success([]),
+        );
+      });
+
+      for (final (exception, failure) in <(AppException, Failure)>[
+        (const NetworkException(), const Failure.network()),
+        (const UnauthorizedException(), const Failure.unauthorized()),
+        (const RateLimitException(), const Failure.rateLimit()),
+        (
+          const ServerException(statusCode: 500),
+          const Failure.server(statusCode: 500),
+        ),
+      ]) {
+        test('returns $failure when the request throws $exception', () async {
+          when(() => remote.search(any())).thenThrow(exception);
+
+          expect(await repository.search('x'), Result<List<City>>.err(failure));
+        });
+      }
     });
   });
 }
