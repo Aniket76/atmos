@@ -23,20 +23,41 @@ WeatherCondition condition(int code, {bool isDay = true}) => WeatherCondition(
   isDay: isDay,
 );
 
-/// A forecast slot at [time]. Defaults: 20 °C, clear (800), no rain, day.
+/// A forecast slot at [time]. Defaults: 20 °C, clear (800), no rain, day,
+/// 3 m/s wind and 50 % humidity.
 ForecastSlot slot(
   DateTime time, {
   double temp = 20,
   int code = 800,
   double pop = 0,
   bool isDay = true,
+  double windSpeed = 3,
+  int humidity = 50,
 }) => ForecastSlot(
   time: time,
   temp: temp,
   condition: condition(code, isDay: isDay),
   pop: pop,
-  windSpeed: 3,
-  humidity: 50,
+  windSpeed: windSpeed,
+  humidity: humidity,
+);
+
+/// A day for Day detail tests. 2026-12-01 is a Tuesday. The dominant condition
+/// is always a day one, as the aggregator builds it.
+DailyForecast dailyForecast({
+  DateTime? date,
+  double min = 20,
+  double max = 30,
+  int code = 800,
+  List<ForecastSlot> slots = const [],
+  bool isToday = false,
+}) => DailyForecast(
+  date: date ?? DateTime.utc(2026, 12),
+  min: min,
+  max: max,
+  dominantCondition: condition(code),
+  slots: slots,
+  isToday: isToday,
 );
 
 /// Current weather in Pune. Defaults: 28 °C, partly cloudy (802), +05:30,
