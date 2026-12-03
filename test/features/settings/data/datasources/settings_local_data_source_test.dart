@@ -128,6 +128,80 @@ void main() {
       verifyNever(() => logger.warning(any()));
     });
 
+    group('preference writes', () {
+      test('writeUnits stores the name under units', () async {
+        final dataSource = await dataSourceWith({});
+
+        await dataSource.writeUnits(Units.imperial);
+
+        expect(store.getString(PreferenceKey.units), 'imperial');
+      });
+
+      test('writeThemeMode stores the name under themeMode', () async {
+        final dataSource = await dataSourceWith({});
+
+        await dataSource.writeThemeMode(AppThemeMode.dark);
+
+        expect(store.getString(PreferenceKey.themeMode), 'dark');
+      });
+
+      test('writeLanguage stores the name under locale', () async {
+        final dataSource = await dataSourceWith({});
+
+        await dataSource.writeLanguage(AppLanguage.hi);
+
+        expect(store.getString(PreferenceKey.locale), 'hi');
+      });
+
+      test('round-trips every value through read()', () async {
+        final dataSource = await dataSourceWith({});
+
+        for (final units in Units.values) {
+          await dataSource.writeUnits(units);
+          expect(dataSource.read().units, units);
+        }
+        for (final mode in AppThemeMode.values) {
+          await dataSource.writeThemeMode(mode);
+          expect(dataSource.read().themeMode, mode);
+        }
+        for (final language in AppLanguage.values) {
+          await dataSource.writeLanguage(language);
+          expect(dataSource.read().language, language);
+        }
+      });
+
+      test(
+        'each write throws a CacheException when the disk write fails',
+        () async {
+          final dataSource = await dataSourceOn(FailingPreferences());
+
+          await expectLater(
+            dataSource.writeUnits(Units.imperial),
+            throwsA(isA<CacheException>()),
+          );
+          await expectLater(
+            dataSource.writeThemeMode(AppThemeMode.dark),
+            throwsA(isA<CacheException>()),
+          );
+          await expectLater(
+            dataSource.writeLanguage(AppLanguage.hi),
+            throwsA(isA<CacheException>()),
+          );
+        },
+      );
+
+      test('keeps the new value readable after a failed write', () async {
+        final dataSource = await dataSourceOn(FailingPreferences());
+
+        await expectLater(
+          dataSource.writeUnits(Units.imperial),
+          throwsA(isA<CacheException>()),
+        );
+
+        expect(dataSource.read().units, Units.imperial);
+      });
+    });
+
     group('writeHomeCity', () {
       const pune = City(
         name: 'Pune',

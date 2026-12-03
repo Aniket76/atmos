@@ -18,7 +18,6 @@ import 'package:weather_app/core/widgets/app_loader.dart';
 import 'package:weather_app/core/widgets/location_access_sheet.dart';
 import 'package:weather_app/features/location/domain/entities/city.dart';
 import 'package:weather_app/features/search/domain/entities/search_purpose.dart';
-import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
 import 'package:weather_app/features/weather/domain/entities/weather_bundle.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
@@ -29,6 +28,7 @@ import 'package:weather_app/features/weather/presentation/pages/home_page.dart';
 import 'package:weather_app/features/weather/presentation/widgets/daily_forecast_row.dart';
 import 'package:weather_app/features/weather/presentation/widgets/weather_view.dart';
 
+import '../../../../helpers/app_settings_cubit_helper.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/weather_fixtures.dart';
 
@@ -36,13 +36,6 @@ class _MockWeatherBloc extends MockBloc<WeatherEvent, WeatherState>
     implements WeatherBloc;
 
 class _MockStackRouter extends Mock implements StackRouter;
-
-/// Lets a test change the settings the way F8's update methods will.
-class _TestAppSettingsCubit extends AppSettingsCubit {
-  new(super.initialState);
-
-  void set(AppSettings settings) => emit(settings);
-}
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));
@@ -56,7 +49,7 @@ void main() {
   late List<WeatherTarget> targets;
   late _MockStackRouter router;
   late StreamController<WeatherState> states;
-  late _TestAppSettingsCubit settings;
+  late AppSettingsCubit settings;
 
   setUpAll(() {
     registerFallbackValue(SearchRoute());
@@ -72,7 +65,7 @@ void main() {
     bloc = _MockWeatherBloc();
     router = _MockStackRouter();
     states = StreamController<WeatherState>.broadcast();
-    settings = _TestAppSettingsCubit(AppSettings.defaults);
+    settings = testAppSettingsCubit();
     when(() => router.push<City>(any())).thenAnswer((_) async => null);
     targets = [];
     getIt.registerFactoryParam<WeatherBloc, WeatherTarget, void>((target, _) {
@@ -582,7 +575,7 @@ void main() {
       await pumpPage(tester, state: loaded());
       expect(find.text('°C', findRichText: true), findsOneWidget);
 
-      settings.set(AppSettings.defaults.copyWith(units: Units.imperial));
+      await settings.unitsChanged(Units.imperial);
       await tester.pump();
       await tester.pump();
 

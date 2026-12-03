@@ -43,6 +43,27 @@ class SettingsLocalDataSource {
     jsonEncode(city.toHomeCityDto().toJson()),
   );
 
+  /// Saves [units] under `units` as its name.
+  ///
+  /// Throws a `CacheException` when the disk write fails; the value still
+  /// reads back for the rest of this session.
+  Future<void> writeUnits(Units units) =>
+      _store.setString(PreferenceKey.units, units.name);
+
+  /// Saves [mode] under `themeMode` as its name.
+  ///
+  /// Throws a `CacheException` when the disk write fails; the value still
+  /// reads back for the rest of this session.
+  Future<void> writeThemeMode(AppThemeMode mode) =>
+      _store.setString(PreferenceKey.themeMode, mode.name);
+
+  /// Saves [language] under `locale` as its name.
+  ///
+  /// Throws a `CacheException` when the disk write fails; the value still
+  /// reads back for the rest of this session.
+  Future<void> writeLanguage(AppLanguage language) =>
+      _store.setString(PreferenceKey.locale, language.name);
+
   /// The saved home city, or null when none is saved or it can't be read.
   ///
   /// A damaged value is treated as none, so Home falls through to its empty

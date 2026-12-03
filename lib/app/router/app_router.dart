@@ -11,6 +11,10 @@ import 'package:weather_app/app/router/guards/onboarding_guard.dart';
 /// `/favorites` and `/settings` tabs. Day detail (F5) is a root route that
 /// receives its `DailyForecast` as a typed argument. City weather (F4) takes
 /// a typed `City` and fills its `/city/:lat/:lon` path from it.
+///
+/// The dev log viewer (F8) is a root route at `/dev/logs`. It has no guard: it
+/// is reachable only from Settings' dev-only section, and v1 has no deep
+/// links.
 @AutoRouterConfig()
 @lazySingleton
 class AppRouter extends RootStackRouter {
@@ -36,5 +40,6 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: SearchRoute.page, path: '/search'),
     AutoRoute(page: CityWeatherRoute.page, path: '/city/:lat/:lon'),
     AutoRoute(page: DayDetailRoute.page, path: '/city/day'),
+    AutoRoute(page: LogsRoute.page, path: '/dev/logs'),
   ];
 }

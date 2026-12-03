@@ -185,4 +185,21 @@ void main() {
       'हवा 12 किलोमीटर प्रति घंटा उत्तर-पश्चिम से',
     );
   });
+
+  test('formats the F8 Settings strings', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final hi = lookupAppLocalizations(const Locale('hi'));
+
+    expect(en.versionValue(version: '1.0.0', build: '1'), '1.0.0 (1)');
+    expect(hi.versionValue(version: '1.0.0', build: '1'), '1.0.0 (1)');
+    expect(
+      en.settingsValueSemanticLabel(label: 'Units', value: 'Metric (°C)'),
+      'Units, Metric (°C)',
+    );
+    expect(en.languageNameHindi, 'हिन्दी');
+    expect(hi.languageNameHindi, 'हिन्दी');
+    expect(en.languageHindi, 'Hindi');
+    expect(hi.languageHindi, 'हिन्दी');
+    expect(hi.languageEnglish, 'अंग्रेज़ी');
+  });
 }

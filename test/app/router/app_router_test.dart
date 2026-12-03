@@ -66,6 +66,13 @@ void main() {
       expect(route.guards, isEmpty);
     });
 
+    test('has logs at /dev/logs with no guard', () {
+      final route = routeNamed(LogsRoute.name);
+
+      expect(route.path, '/dev/logs');
+      expect(route.guards, isEmpty);
+    });
+
     test('has city weather at /city/:lat/:lon with no guard', () {
       final route = routeNamed(CityWeatherRoute.name);
 
@@ -81,8 +88,8 @@ void main() {
       expect(route.rawPathParams, {'lat': pune.lat, 'lon': pune.lon});
     });
 
-    test('has exactly the onboarding, main shell, search, city weather and '
-        'day detail root routes', () {
+    test('has exactly the onboarding, main shell, search, city weather, day '
+        'detail and logs root routes', () {
       expect(
         router.routes.map((route) => route.name),
         unorderedEquals([
@@ -91,6 +98,7 @@ void main() {
           SearchRoute.name,
           CityWeatherRoute.name,
           DayDetailRoute.name,
+          LogsRoute.name,
         ]),
       );
     });

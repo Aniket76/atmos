@@ -222,4 +222,22 @@ void main() {
       verify(() => logger.warning(any(that: contains('cache')))).called(1);
     });
   });
+
+  group('clearCache', () {
+    test('returns Success when the data source clears', () async {
+      when(local.clear).thenAnswer((_) async {});
+
+      expect(await repository.clearCache(), const Result<void>.success(null));
+      verify(local.clear).called(1);
+    });
+
+    test('returns Err(CacheFailure) on a CacheException', () async {
+      when(local.clear).thenThrow(const CacheException('disk'));
+
+      expect(
+        await repository.clearCache(),
+        const Result<void>.err(Failure.cache()),
+      );
+    });
+  });
 }

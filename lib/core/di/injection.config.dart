@@ -127,8 +127,16 @@ import 'package:weather_app/features/settings/domain/usecases/get_settings_use_c
     as _i697;
 import 'package:weather_app/features/settings/domain/usecases/set_home_city_use_case.dart'
     as _i778;
+import 'package:weather_app/features/settings/domain/usecases/update_locale_use_case.dart'
+    as _i101;
+import 'package:weather_app/features/settings/domain/usecases/update_theme_mode_use_case.dart'
+    as _i1040;
+import 'package:weather_app/features/settings/domain/usecases/update_units_use_case.dart'
+    as _i491;
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart'
     as _i478;
+import 'package:weather_app/features/settings/presentation/cubit/settings_cubit.dart'
+    as _i97;
 import 'package:weather_app/features/weather/data/datasources/weather_api.dart'
     as _i672;
 import 'package:weather_app/features/weather/data/datasources/weather_local_data_source.dart'
@@ -141,6 +149,8 @@ import 'package:weather_app/features/weather/domain/repositories/weather_reposit
     as _i504;
 import 'package:weather_app/features/weather/domain/usecases/aggregate_daily_forecast_use_case.dart'
     as _i9;
+import 'package:weather_app/features/weather/domain/usecases/clear_weather_cache_use_case.dart'
+    as _i745;
 import 'package:weather_app/features/weather/domain/usecases/fetch_weather_use_case.dart'
     as _i641;
 import 'package:weather_app/features/weather/domain/usecases/get_cached_weather_use_case.dart'
@@ -197,9 +207,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i866.NetworkInfo>(
       () => _i160.ConnectivityNetworkInfo(gh<_i895.Connectivity>()),
     );
-    gh.factoryParam<_i478.AppSettingsCubit, _i845.AppSettings, dynamic>(
-      (initialState, _) => _i478.AppSettingsCubit(initialState),
-    );
     gh.lazySingleton<_i655.OnboardingLocalDataSource>(
       () => _i655.OnboardingLocalDataSource(gh<_i963.PreferencesStore>()),
     );
@@ -222,9 +229,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i326.AppLogger>(),
       ),
     );
-    gh.lazySingleton<_i596.SettingsRepository>(
-      () => _i635.SettingsRepositoryImpl(gh<_i221.SettingsLocalDataSource>()),
-    );
     gh.lazySingleton<_i361.Dio>(
       () => registerModule.dio(gh<_i411.AppConfig>(), gh<_i326.AppLogger>()),
     );
@@ -246,6 +250,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1015.RequestLocationPermission>(
       () => _i1015.RequestLocationPermission(gh<_i547.LocationRepository>()),
+    );
+    gh.lazySingleton<_i596.SettingsRepository>(
+      () => _i635.SettingsRepositoryImpl(
+        gh<_i221.SettingsLocalDataSource>(),
+        gh<_i326.AppLogger>(),
+      ),
     );
     gh.factory<_i541.AddFavorite>(
       () => _i541.AddFavorite(gh<_i173.FavoritesRepository>()),
@@ -297,10 +307,27 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i778.SetHomeCity>(
       () => _i778.SetHomeCity(gh<_i596.SettingsRepository>()),
     );
+    gh.factory<_i101.UpdateLocale>(
+      () => _i101.UpdateLocale(gh<_i596.SettingsRepository>()),
+    );
+    gh.factory<_i1040.UpdateThemeMode>(
+      () => _i1040.UpdateThemeMode(gh<_i596.SettingsRepository>()),
+    );
+    gh.factory<_i491.UpdateUnits>(
+      () => _i491.UpdateUnits(gh<_i596.SettingsRepository>()),
+    );
     gh.lazySingleton<_i542.GeocodingApi>(
       () => _i542.GeocodingApi(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i672.WeatherApi>(() => _i672.WeatherApi(gh<_i361.Dio>()));
+    gh.factoryParam<_i478.AppSettingsCubit, _i845.AppSettings, dynamic>(
+      (initialState, _) => _i478.AppSettingsCubit(
+        initialState,
+        gh<_i491.UpdateUnits>(),
+        gh<_i1040.UpdateThemeMode>(),
+        gh<_i101.UpdateLocale>(),
+      ),
+    );
     gh.factory<_i119.CompleteOnboarding>(
       () => _i119.CompleteOnboarding(gh<_i318.OnboardingRepository>()),
     );
@@ -389,6 +416,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i387.RefreshFavoritesWeather>(
       () => _i387.RefreshFavoritesWeather(gh<_i641.FetchWeather>()),
     );
+    gh.factory<_i745.ClearWeatherCache>(
+      () => _i745.ClearWeatherCache(gh<_i504.WeatherRepository>()),
+    );
     gh.factoryParam<_i950.WeatherBloc, _i203.WeatherTarget, dynamic>(
       (_target, _) => _i950.WeatherBloc(
         gh<_i41.ResolveWeatherLocation>(),
@@ -412,6 +442,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i905.RestoreFavorite>(),
         gh<_i740.ReorderFavorites>(),
         gh<_i178.Clock>(),
+      ),
+    );
+    gh.factory<_i97.SettingsCubit>(
+      () => _i97.SettingsCubit(
+        gh<_i658.GetHomeCity>(),
+        gh<_i778.SetHomeCity>(),
+        gh<_i745.ClearWeatherCache>(),
       ),
     );
     return this;

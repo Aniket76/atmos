@@ -22,6 +22,7 @@ import 'package:weather_app/features/favorites/presentation/widgets/favorite_cit
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
 
+import '../../../../helpers/app_settings_cubit_helper.dart';
 import '../../../../helpers/favorites_fixtures.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/search_fixtures.dart';
@@ -70,7 +71,7 @@ void main() {
     // Sync, like the cubit's own emit inside onDismissed: a Dismissible must
     // leave the tree in the frame it was dismissed.
     states = StreamController<FavoritesState>.broadcast(sync: true);
-    settings = AppSettingsCubit(AppSettings.defaults);
+    settings = testAppSettingsCubit();
     when(() => router.push(any())).thenAnswer((_) async => null);
     when(() => cubit.start()).thenReturn(null);
     when(() => cubit.refreshAll()).thenAnswer((_) async {});

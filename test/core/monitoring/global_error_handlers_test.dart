@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/monitoring/crash_reporter.dart';
+import 'package:weather_app/core/monitoring/forced_test_crash.dart';
 import 'package:weather_app/core/monitoring/global_error_handlers.dart';
 
 class _MockCrashReporter extends Mock implements CrashReporter;
@@ -62,6 +63,18 @@ void main() {
       final entry = talker.history.single;
       expect(entry.logLevel, LogLevel.error);
       expect(entry.exception, same(error));
+    });
+
+    test('logs a ForcedTestCrash and reports it as fatal', () {
+      final error = ForcedTestCrash();
+      final stackTrace = StackTrace.current;
+
+      final handled = PlatformDispatcher.instance.onError!(error, stackTrace);
+
+      expect(handled, isTrue);
+      verify(() => crashReporter.recordError(error, stackTrace, fatal: true))
+          .called(1);
+      expect(talker.history.single.exception, same(error));
     });
   });
 }

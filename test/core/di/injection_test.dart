@@ -29,6 +29,7 @@ import 'package:weather_app/core/storage/preferences/preference_key.dart';
 import 'package:weather_app/core/storage/preferences/preferences_store.dart';
 import 'package:weather_app/core/utils/clock.dart';
 import 'package:weather_app/core/utils/system_clock.dart';
+import 'package:weather_app/core/utils/units.dart';
 import 'package:weather_app/features/favorites/data/datasources/favorites_local_data_source.dart';
 import 'package:weather_app/features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'package:weather_app/features/favorites/domain/entities/add_favorite_outcome.dart';
@@ -75,13 +76,19 @@ import 'package:weather_app/features/settings/domain/repositories/settings_repos
 import 'package:weather_app/features/settings/domain/usecases/get_home_city_use_case.dart';
 import 'package:weather_app/features/settings/domain/usecases/get_settings_use_case.dart';
 import 'package:weather_app/features/settings/domain/usecases/set_home_city_use_case.dart';
+import 'package:weather_app/features/settings/domain/usecases/update_locale_use_case.dart';
+import 'package:weather_app/features/settings/domain/usecases/update_theme_mode_use_case.dart';
+import 'package:weather_app/features/settings/domain/usecases/update_units_use_case.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
+import 'package:weather_app/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:weather_app/features/settings/presentation/cubit/settings_state.dart';
 import 'package:weather_app/features/weather/data/datasources/weather_api.dart';
 import 'package:weather_app/features/weather/data/datasources/weather_local_data_source.dart';
 import 'package:weather_app/features/weather/data/datasources/weather_remote_data_source.dart';
 import 'package:weather_app/features/weather/data/repositories/weather_repository_impl.dart';
 import 'package:weather_app/features/weather/domain/repositories/weather_repository.dart';
 import 'package:weather_app/features/weather/domain/usecases/aggregate_daily_forecast_use_case.dart';
+import 'package:weather_app/features/weather/domain/usecases/clear_weather_cache_use_case.dart';
 import 'package:weather_app/features/weather/domain/usecases/fetch_weather_use_case.dart';
 import 'package:weather_app/features/weather/domain/usecases/get_cached_weather_use_case.dart';
 import 'package:weather_app/features/weather/domain/usecases/resolve_weather_location_use_case.dart';
@@ -359,6 +366,61 @@ void main() {
       expect(
         await getIt<GetOnboardingStatus>()(),
         const Result<bool>.success(true),
+      );
+    });
+  });
+
+  group('F8 settings dependencies', () {
+    late Directory directory;
+
+    // ClearWeatherCache reaches AppDatabase, which opens a file in the app
+    // documents directory.
+    setUp(() async {
+      directory = await Directory.systemTemp.createTemp('injection_test');
+      fakePathProvider(directory.path);
+    });
+
+    tearDown(() async {
+      await getIt.reset();
+      tearDownFakePathProvider();
+      await directory.delete(recursive: true);
+    });
+
+    test('resolve the F8 use cases', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      expect(getIt<UpdateUnits>(), isA<UpdateUnits>());
+      expect(getIt<UpdateThemeMode>(), isA<UpdateThemeMode>());
+      expect(getIt<UpdateLocale>(), isA<UpdateLocale>());
+      expect(getIt<ClearWeatherCache>(), isA<ClearWeatherCache>());
+    });
+
+    test('build a new SettingsCubit each time, starting empty', () async {
+      await configureDependencies(configFor(Flavor.dev));
+
+      final first = getIt<SettingsCubit>();
+      final second = getIt<SettingsCubit>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+
+      expect(first, isNot(same(second)));
+      expect(first.state, const SettingsState());
+    });
+
+    test('save units to preferences through UpdateUnits', () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      await configureDependencies(configFor(Flavor.dev));
+
+      final saved = await getIt<UpdateUnits>()(Units.imperial);
+      final read = await getIt<GetSettings>()();
+
+      expect(saved, const Result<void>.success(null));
+      expect(
+        read,
+        Result<AppSettings>.success(
+          AppSettings.defaults.copyWith(units: Units.imperial),
+        ),
       );
     });
   });

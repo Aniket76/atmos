@@ -119,6 +119,9 @@ class WeatherRepositoryImpl implements WeatherRepository {
     return snapshot;
   });
 
+  @override
+  Future<Result<void>> clearCache() => guardResult(_local.clear);
+
   /// Air quality is optional: Home hides its card instead of failing (Q14).
   Future<AirPollutionDto?> _airOrNull(City city) async {
     try {

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/core/config/app_config.dart';
+import 'package:weather_app/core/config/app_info.dart';
 import 'package:weather_app/core/config/flavor.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
 
@@ -13,8 +14,11 @@ AppConfig testConfig([Flavor flavor = Flavor.dev]) => AppConfig.create(
   openWeatherBaseUrl: 'https://api.example.com',
 );
 
+/// The version Settings → About shows in tests.
+const testAppInfo = AppInfo(version: '1.0.0', buildNumber: '1');
+
 /// Pumps widgets the way `App` hosts them: the Atmos theme, the generated
-/// strings and the `AppConfig` provider.
+/// strings and the `AppConfig` and `AppInfo` providers.
 extension PumpApp on WidgetTester {
   /// Pumps [widget] as the body of a `Scaffold`.
   ///
@@ -29,8 +33,11 @@ extension PumpApp on WidgetTester {
     bool disableAnimations = false,
   }) {
     return pumpWidget(
-      RepositoryProvider<AppConfig>.value(
-        value: testConfig(flavor),
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<AppConfig>.value(value: testConfig(flavor)),
+          RepositoryProvider<AppInfo>.value(value: testAppInfo),
+        ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: theme ?? AppTheme.light(),

@@ -515,6 +515,219 @@ abstract class AppLocalizations {
   /// **'Home city'**
   String get homeCity;
 
+  /// Settings section header: units, theme and language.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get settingsPreferences;
+
+  /// Settings section header: the home city.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get settingsLocation;
+
+  /// Settings section header: version, flavor and licences.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// Settings section header for dev-flavor tools; shown only in the dev build.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get settingsDeveloper;
+
+  /// Units sheet row: metric system.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric'**
+  String get unitsMetric;
+
+  /// Units sheet row: imperial system.
+  ///
+  /// In en, this message translates to:
+  /// **'Imperial'**
+  String get unitsImperial;
+
+  /// Settings tile value when units are metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric (°C)'**
+  String get unitsMetricValue;
+
+  /// Settings tile value when units are imperial.
+  ///
+  /// In en, this message translates to:
+  /// **'Imperial (°F)'**
+  String get unitsImperialValue;
+
+  /// Units sheet subtitle listing the metric units.
+  ///
+  /// In en, this message translates to:
+  /// **'°C · km/h · hPa · km'**
+  String get unitsMetricDetail;
+
+  /// Units sheet subtitle listing the imperial units.
+  ///
+  /// In en, this message translates to:
+  /// **'°F · mph · inHg · mi'**
+  String get unitsImperialDetail;
+
+  /// Settings tile value when the theme follows the device.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Theme sheet row: follow the device setting.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get themeSystemDefault;
+
+  /// Theme sheet subtitle for the system default row.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows your device setting'**
+  String get themeSystemDetail;
+
+  /// Theme name: light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// Theme name: dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// The language's own name; same in every locale.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageNameEnglish;
+
+  /// The language's own name; same in every locale.
+  ///
+  /// In en, this message translates to:
+  /// **'हिन्दी'**
+  String get languageNameHindi;
+
+  /// Language sheet subtitle: English, written in the current UI language.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Language sheet subtitle: Hindi, written in the current UI language.
+  ///
+  /// In en, this message translates to:
+  /// **'Hindi'**
+  String get languageHindi;
+
+  /// Settings tile value when no home city is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get homeCityNotSet;
+
+  /// Settings → About row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// Settings → About version text, such as 1.0.0 (1).
+  ///
+  /// In en, this message translates to:
+  /// **'{version} ({build})'**
+  String versionValue({required String version, required String build});
+
+  /// Settings → About row label; the value is the build flavor id (dev or prod), not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Flavor'**
+  String get flavor;
+
+  /// Settings → About row that opens the licences page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get openSourceLicences;
+
+  /// The app's display name, as on the home screen; not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get appName;
+
+  /// Dev log viewer: row label and page title.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get logs;
+
+  /// Dev tools row that throws a test crash.
+  ///
+  /// In en, this message translates to:
+  /// **'Force crash'**
+  String get forceCrash;
+
+  /// Force crash dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Force a test crash?'**
+  String get forceCrashTitle;
+
+  /// Force crash dialog body (dev only). The app does not close; the error is logged and reported.
+  ///
+  /// In en, this message translates to:
+  /// **'This throws a test error and reports it as a crash.'**
+  String get forceCrashBody;
+
+  /// Force crash dialog confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash now'**
+  String get forceCrashConfirm;
+
+  /// Dev tools row that clears cached weather.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get clearCache;
+
+  /// Clear cache dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cached weather?'**
+  String get clearCacheTitle;
+
+  /// Clear cache dialog body.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved forecasts are removed. Favourites, recent searches and settings stay.'**
+  String get clearCacheBody;
+
+  /// Snackbar after the weather cache is cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared'**
+  String get cacheCleared;
+
+  /// Screen reader label for a settings row or header followed by its value or badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {value}'**
+  String settingsValueSemanticLabel({
+    required String label,
+    required String value,
+  });
+
   /// Weather condition: clear sky (OpenWeather code 800).
   ///
   /// In en, this message translates to:

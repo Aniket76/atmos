@@ -9,7 +9,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:weather_app/core/error/failures.dart';
 import 'package:weather_app/core/widgets/app_error_view.dart';
 import 'package:weather_app/core/widgets/error_action.dart';
-import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/presentation/cubit/app_settings_cubit.dart';
 import 'package:weather_app/features/weather/domain/entities/weather_bundle.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
@@ -18,6 +17,7 @@ import 'package:weather_app/features/weather/presentation/bloc/weather_state.dar
 import 'package:weather_app/features/weather/presentation/widgets/weather_state_view.dart';
 import 'package:weather_app/features/weather/presentation/widgets/weather_view.dart';
 
+import '../../../../helpers/app_settings_cubit_helper.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/weather_fixtures.dart';
 
@@ -33,7 +33,7 @@ void main() {
 
   setUp(() {
     bloc = _MockWeatherBloc();
-    settings = AppSettingsCubit(AppSettings.defaults);
+    settings = testAppSettingsCubit();
   });
 
   tearDown(() => settings.close());
