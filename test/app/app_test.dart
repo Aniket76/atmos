@@ -33,6 +33,7 @@ import 'package:weather_app/features/settings/presentation/pages/settings_page.d
 import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_event.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_state.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_target.dart';
 import 'package:weather_app/features/weather/presentation/pages/home_page.dart';
 
 import '../helpers/fake_native_splash.dart';
@@ -82,7 +83,9 @@ void main() {
       const Stream<WeatherState>.empty(),
       initialState: const WeatherState.noLocation(),
     );
-    getIt.registerFactory<WeatherBloc>(() => weatherBloc);
+    getIt.registerFactoryParam<WeatherBloc, WeatherTarget, void>(
+      (_, _) => weatherBloc,
+    );
     getOnboardingStatus = _MockGetOnboardingStatus();
     splash = FakeNativeSplash();
     router = AppRouter(OnboardingGuard(getOnboardingStatus, _MockAppLogger()));

@@ -34,6 +34,7 @@ void main() {
     ValueChanged<DailyForecast>? onDayTap,
     ThemeData? theme,
     bool disableAnimations = false,
+    ValueChanged<bool>? onHeroVisibilityChanged,
   }) async {
     tester.view
       ..physicalSize = size
@@ -46,6 +47,7 @@ void main() {
         now: now,
         onDayTap: onDayTap ?? (_) {},
         onRefresh: onRefresh,
+        onHeroVisibilityChanged: onHeroVisibilityChanged,
       ),
       locale: locale,
       textScale: textScale,
@@ -227,5 +229,105 @@ void main() {
     await pumpView(tester, disableAnimations: true);
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('hero visibility', () {
+    testWidgets('reports the hero visible after the first layout', (
+      tester,
+    ) async {
+      final reports = <bool>[];
+      await pumpView(tester, onHeroVisibilityChanged: reports.add);
+      await tester.pump();
+
+      expect(reports, [true]);
+    });
+
+    testWidgets(
+      'reports hidden once the hero scrolls fully under the top, and visible '
+      'again on scroll back',
+      (tester) async {
+        final reports = <bool>[];
+        await pumpView(tester, onHeroVisibilityChanged: reports.add);
+        await tester.pump();
+
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+        await tester.pump();
+        expect(reports, [true, false]);
+
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
+        await tester.pump();
+        expect(reports, [true, false, true]);
+      },
+    );
+
+    testWidgets('does not report while part of the hero is still visible', (
+      tester,
+    ) async {
+      final reports = <bool>[];
+      await pumpView(tester, onHeroVisibilityChanged: reports.add);
+      await tester.pump();
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -60));
+      await tester.pump();
+
+      expect(reports, [true]);
+    });
+
+    testWidgets('ignores the hourly strip scrolling sideways', (tester) async {
+      final reports = <bool>[];
+      await pumpView(tester, onHeroVisibilityChanged: reports.add);
+      await tester.pump();
+
+      await tester.drag(
+        find.byType(HourlyForecastStrip),
+        const Offset(-200, 0),
+      );
+      await tester.pump();
+
+      expect(reports, [true]);
+    });
+
+    testWidgets('reports from the left pane in the two-pane layout', (
+      tester,
+    ) async {
+      final reports = <bool>[];
+      await pumpView(
+        tester,
+        size: const Size(1194, 600),
+        onHeroVisibilityChanged: reports.add,
+      );
+      await tester.pump();
+      expect(reports, [true]);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pump();
+
+      expect(reports.last, isA<bool>());
+    });
+
+    testWidgets('reports again after a resize changes the answer', (
+      tester,
+    ) async {
+      final reports = <bool>[];
+      await pumpView(tester, onHeroVisibilityChanged: reports.add);
+      await tester.pump();
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pump();
+
+      tester.view.physicalSize = const Size(1194, 1200);
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(reports.first, isTrue);
+    });
+
+    testWidgets('works without a callback', (tester) async {
+      await pumpView(tester);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

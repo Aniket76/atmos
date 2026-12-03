@@ -83,6 +83,21 @@
       "max": { "type": "int", "example": "10" }
     }
   },
+  "addToFavorites": "Add to favourites",
+  "@addToFavorites": {
+    "description": "Tooltip and screen reader label of the outline star on City weather: saves the city."
+  },
+  "removeFromFavorites": "Remove from favourites",
+  "@removeFromFavorites": {
+    "description": "Tooltip and screen reader label of the filled star on City weather: removes the city from favourites."
+  },
+  "favoritesLimitReached": "You can save up to {max} cities",
+  "@favoritesLimitReached": {
+    "description": "Snackbar when the user taps the star with the maximum number of favourites saved.",
+    "placeholders": {
+      "max": { "type": "int", "example": "10" }
+    }
+  },
   "cityRemoved": "{city} removed",
   "@cityRemoved": {
     "description": "Snackbar after a favourite city is swiped away.",

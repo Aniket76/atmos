@@ -14,6 +14,7 @@ class AppIconButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.tonal = false,
+    this.color,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class AppIconButton extends StatelessWidget {
   /// Whether to draw the `surface-2` circle behind the icon.
   final bool tonal;
 
+  /// The icon colour. Null uses `ink` (`onSurface`).
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -41,7 +45,7 @@ class AppIconButton extends StatelessWidget {
         style: IconButton.styleFrom(
           minimumSize: const Size.square(AppSpacing.s12),
           backgroundColor: tonal ? scheme.surfaceContainer : null,
-          foregroundColor: scheme.onSurface,
+          foregroundColor: color ?? scheme.onSurface,
         ),
       ),
     );

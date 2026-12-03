@@ -20,6 +20,7 @@ import 'package:weather_app/features/weather/domain/usecases/resolve_weather_loc
 import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_event.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_state.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_target.dart';
 
 import '../../../../helpers/fake_clock.dart';
 import '../../../../helpers/weather_fixtures.dart';
@@ -95,6 +96,20 @@ void main() {
     appSettings,
     locationSettings,
     clock,
+    const WeatherTarget.currentLocation(),
+  );
+
+  WeatherBloc buildCity([City city = pune]) => WeatherBloc(
+    resolve,
+    cached,
+    geocode,
+    fetch,
+    request,
+    setHome,
+    appSettings,
+    locationSettings,
+    clock,
+    WeatherTarget.city(city),
   );
 
   void source(LocationSource s) =>
@@ -521,6 +536,243 @@ void main() {
       'emits nothing when no event is added',
       build: build,
       expect: () => <WeatherState>[],
+    );
+  });
+
+  group('city target', () {
+    final staleBundle = fresh.copyWith(
+      fetchedAt: now.subtract(const Duration(minutes: 11)),
+    );
+    final cityState = loaded;
+
+    blocTest<WeatherBloc, WeatherState>(
+      'emits [loading, loaded(fresh)] for a city with no cache',
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.requested()),
+      expect: () => [const WeatherState.loading(), cityState(fresh)],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'emits [loading, loaded(cached, refreshing), loaded(fresh)] for a city '
+      'when a cache exists and the fetch succeeds',
+      setUp: () => cache(cachedBundle),
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.requested()),
+      expect: () => [
+        const WeatherState.loading(),
+        cityState(cachedBundle.copyWith(city: pune), refreshing: true),
+        cityState(fresh),
+      ],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'keeps the cached bundle restamped with refreshFailure when the city '
+      'fetch fails after a cache hit',
+      setUp: () {
+        cache(cachedBundle);
+        when(() => fetch(any()))
+            .thenAnswer((_) async => const Result.err(Failure.network()));
+      },
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.requested()),
+      expect: () => [
+        const WeatherState.loading(),
+        cityState(cachedBundle.copyWith(city: pune), refreshing: true),
+        cityState(
+          cachedBundle.copyWith(city: pune).restampedAt(now),
+          failure: const Failure.network(),
+        ),
+      ],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'emits [loading, error] when the city fetch fails with no cache',
+      setUp: () => when(() => fetch(any())).thenAnswer(
+        (_) async => const Result.err(Failure.server(statusCode: 500)),
+      ),
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.requested()),
+      expect: () => [
+        const WeatherState.loading(),
+        const WeatherState.error(Failure.server(statusCode: 500)),
+      ],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'treats a city cache CacheFailure as a miss',
+      setUp: () =>
+          when(() => cached(any()))
+              .thenAnswer((_) async => const Result.err(Failure.cache())),
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.requested()),
+      expect: () => [const WeatherState.loading(), cityState(fresh)],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'shows the route city name over a cached bundle saved under another '
+      'name',
+      setUp: () => cache(
+        cachedBundle.copyWith(city: pune.copyWith(name: 'Shivajinagar')),
+      ),
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.requested()),
+      verify: (_) {},
+      expect: () => [
+        const WeatherState.loading(),
+        cityState(cachedBundle.copyWith(city: pune), refreshing: true),
+        cityState(fresh),
+      ],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'reads the cache and fetches with the route city coordinates',
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.requested()),
+      verify: (_) {
+        verify(() => cached(Coordinates(lat: pune.lat, lon: pune.lon)))
+            .called(1);
+        verify(() => fetch(pune)).called(1);
+      },
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'never resolves the device location for a city target',
+      build: buildCity,
+      seed: () => cityState(fresh),
+      act: (b) => b
+        ..add(const WeatherEvent.requested())
+        ..add(const WeatherEvent.refreshed()),
+      verify: (_) {
+        verifyNever(resolve.call);
+        verifyNever(() => geocode(any()));
+      },
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'emits [loaded(refreshing), loaded(fresh)] on a city refresh',
+      build: buildCity,
+      seed: () => cityState(cachedBundle),
+      act: (b) => b.add(const WeatherEvent.refreshed()),
+      expect: () => [
+        cityState(cachedBundle, refreshing: true),
+        cityState(fresh),
+      ],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'keeps the content restamped with NetworkFailure when a city refresh '
+      'fails',
+      setUp: () =>
+          when(() => fetch(any()))
+              .thenAnswer((_) async => const Result.err(Failure.network())),
+      build: buildCity,
+      seed: () => cityState(staleBundle),
+      act: (b) => b.add(const WeatherEvent.refreshed()),
+      expect: () => [
+        cityState(staleBundle, refreshing: true),
+        cityState(
+          staleBundle.restampedAt(now),
+          failure: const Failure.network(),
+        ),
+      ],
+      verify: (b) => expect((b.state as WeatherLoaded).bundle.isStale, isTrue),
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'does not read the cache on a city refresh',
+      build: buildCity,
+      seed: () => cityState(fresh),
+      act: (b) => b.add(const WeatherEvent.refreshed()),
+      verify: (_) => verifyNever(() => cached(any())),
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'drops a second refresh for a city while one is running',
+      setUp: () {
+        final completer = Completer<Result<WeatherBundle>>();
+        when(() => fetch(any())).thenAnswer((_) => completer.future);
+        addTearDown(() => completer.complete(Result.success(fresh)));
+      },
+      build: buildCity,
+      seed: () => cityState(fresh),
+      act: (b) => b
+        ..add(const WeatherEvent.refreshed())
+        ..add(const WeatherEvent.refreshed()),
+      verify: (_) => verify(() => fetch(any())).called(1),
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'does nothing on a city refresh from initial',
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.refreshed()),
+      expect: () => <WeatherState>[],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'does nothing on a city refresh from loading',
+      build: buildCity,
+      seed: () => const WeatherState.loading(),
+      act: (b) => b.add(const WeatherEvent.refreshed()),
+      expect: () => <WeatherState>[],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'does nothing on a city refresh from error',
+      build: buildCity,
+      seed: () => const WeatherState.error(Failure.network()),
+      act: (b) => b.add(const WeatherEvent.refreshed()),
+      expect: () => <WeatherState>[],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'ignores locationAccessRequested for a city target',
+      build: buildCity,
+      seed: () => const WeatherState.noLocation(),
+      act: (b) => b.add(const WeatherEvent.locationAccessRequested()),
+      expect: () => <WeatherState>[],
+      verify: (_) => verifyNever(request.call),
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'ignores homeCityPicked for a city target',
+      build: buildCity,
+      act: (b) => b.add(const WeatherEvent.homeCityPicked(pune)),
+      expect: () => <WeatherState>[],
+      verify: (_) => verifyNever(() => setHome(any())),
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'ignores appSettingsRequested and locationSettingsRequested for a '
+      'city target',
+      build: buildCity,
+      act: (b) => b
+        ..add(const WeatherEvent.appSettingsRequested())
+        ..add(const WeatherEvent.locationSettingsRequested()),
+      expect: () => <WeatherState>[],
+      verify: (_) {
+        verifyNever(appSettings.call);
+        verifyNever(locationSettings.call);
+      },
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'restarts the city load when requested again',
+      setUp: () {
+        final completer = Completer<Result<WeatherBundle>>();
+        var calls = 0;
+        when(() => fetch(any())).thenAnswer((_) {
+          calls++;
+          return calls == 1
+              ? completer.future
+              : Future.value(Result.success(fresh));
+        });
+        addTearDown(() => completer.complete(Result.success(cachedBundle)));
+      },
+      build: buildCity,
+      act: (b) => b
+        ..add(const WeatherEvent.requested())
+        ..add(const WeatherEvent.requested()),
+      verify: (b) => expect(b.state, cityState(fresh)),
     );
   });
 }

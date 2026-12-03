@@ -24,6 +24,7 @@ import 'package:weather_app/features/weather/domain/entities/weather_bundle.dart
 import 'package:weather_app/features/weather/presentation/bloc/weather_bloc.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_event.dart';
 import 'package:weather_app/features/weather/presentation/bloc/weather_state.dart';
+import 'package:weather_app/features/weather/presentation/bloc/weather_target.dart';
 import 'package:weather_app/features/weather/presentation/pages/home_page.dart';
 import 'package:weather_app/features/weather/presentation/widgets/daily_forecast_row.dart';
 import 'package:weather_app/features/weather/presentation/widgets/weather_view.dart';
@@ -52,6 +53,7 @@ void main() {
   );
 
   late _MockWeatherBloc bloc;
+  late List<WeatherTarget> targets;
   late _MockStackRouter router;
   late StreamController<WeatherState> states;
   late _TestAppSettingsCubit settings;
@@ -72,7 +74,11 @@ void main() {
     states = StreamController<WeatherState>.broadcast();
     settings = _TestAppSettingsCubit(AppSettings.defaults);
     when(() => router.push<City>(any())).thenAnswer((_) async => null);
-    getIt.registerFactory<WeatherBloc>(() => bloc);
+    targets = [];
+    getIt.registerFactoryParam<WeatherBloc, WeatherTarget, void>((target, _) {
+      targets.add(target);
+      return bloc;
+    });
   });
 
   // very_good test runs every file in one isolate, so getIt must be empty
@@ -132,6 +138,14 @@ void main() {
       await pumpPage(tester, state: loaded());
 
       verify(() => bloc.add(const WeatherEvent.requested())).called(1);
+    });
+
+    testWidgets('creates the WeatherBloc for the current location', (
+      tester,
+    ) async {
+      await pumpPage(tester, state: loaded());
+
+      expect(targets, [const WeatherTarget.currentLocation()]);
     });
 
     for (final (label, state) in [

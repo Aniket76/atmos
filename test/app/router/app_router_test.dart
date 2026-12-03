@@ -5,6 +5,8 @@ import 'package:weather_app/app/router/app_router.dart';
 import 'package:weather_app/app/router/app_router.gr.dart';
 import 'package:weather_app/app/router/guards/onboarding_guard.dart';
 
+import '../../helpers/weather_fixtures.dart';
+
 class _MockOnboardingGuard extends Mock implements OnboardingGuard;
 
 void main() {
@@ -64,14 +66,30 @@ void main() {
       expect(route.guards, isEmpty);
     });
 
-    test('has exactly the onboarding, main shell, search and day detail '
-        'root routes', () {
+    test('has city weather at /city/:lat/:lon with no guard', () {
+      final route = routeNamed(CityWeatherRoute.name);
+
+      expect(route.path, '/city/:lat/:lon');
+      expect(route.guards, isEmpty);
+    });
+
+    test('carries the typed City and fills the path params', () {
+      final route = CityWeatherRoute(lat: pune.lat, lon: pune.lon, city: pune);
+
+      expect(route.args, isA<CityWeatherRouteArgs>());
+      expect(route.args!.city, pune);
+      expect(route.rawPathParams, {'lat': pune.lat, 'lon': pune.lon});
+    });
+
+    test('has exactly the onboarding, main shell, search, city weather and '
+        'day detail root routes', () {
       expect(
         router.routes.map((route) => route.name),
         unorderedEquals([
           OnboardingRoute.name,
           MainShellRoute.name,
           SearchRoute.name,
+          CityWeatherRoute.name,
           DayDetailRoute.name,
         ]),
       );

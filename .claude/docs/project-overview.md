@@ -112,7 +112,7 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 | 3b | Favorites | Tab | `/favorites` |
 | 3c | Settings | Tab | `/settings` |
 | 4 | Search | Pushed, full screen | `/search` |
-| 5 | City weather | Pushed | `/city/:lat/:lon` |
+| 5 | City weather | Pushed | `/city/:lat/:lon` (typed `City` argument; the path params are filled from it; no deep links in v1) |
 | 6 | Day detail | Pushed | `/city/day` (typed argument) |
 | 7 | Logs (dev only) | Pushed | `/dev/logs` |
  
@@ -191,7 +191,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | location | `CheckLocationPermission` (only if a phase needs it), `RequestLocationPermission`, `GetCurrentPosition`, `GetCityFromCoordinates`, `OpenAppSettings`, `OpenLocationSettings` |
 | weather | `GetCachedWeather`, `FetchWeather` (current + forecast + AQI in parallel, then cached), `AggregateDailyForecast`, `ResolveWeatherLocation` (GPS, then home city) |
 | search | `SearchCities`, `GetRecentSearches`, `SaveRecentSearch`, `ClearRecentSearches` |
-| favorites | `WatchFavorites`, `WatchIsFavorite`, `AddFavorite`, `RemoveFavorite`, `ReorderFavorites`, `RefreshFavoritesWeather` |
+| favorites | `WatchFavorites`, `WatchIsFavorite`, `WatchFavoritesCount` (F4, for the star's limit look), `AddFavorite` (returns `AddFavoriteOutcome`: `added` or `limitReached`; owns `maxFavorites = 10`, D6), `RemoveFavorite`, `ReorderFavorites`, `RefreshFavoritesWeather` |
 | settings | `GetSettings`, `UpdateUnits`, `UpdateThemeMode`, `UpdateLocale`, `GetHomeCity`, `SetHomeCity` |
  
 ---
@@ -203,10 +203,10 @@ Main shell (AutoTabsRouter) ←────────────────�
 | `AppSettingsCubit` | App-wide | Cubit | Theme, units, locale |
 | `ConnectivityCubit` | App-wide | Cubit | Offline banner |
 | `OnboardingCubit` | Onboarding | Cubit | Permission flow |
-| `WeatherBloc` | Home, City weather | Bloc | `WeatherRequested` (restartable), `WeatherRefreshed` (droppable); Home only: `LocationAccessRequested` (droppable), `HomeCityPicked`, `AppSettingsRequested`, `LocationSettingsRequested`. Emits cached data, then fresh |
+| `WeatherBloc` | Home, City weather | Bloc (takes a `WeatherTarget`: `currentLocation` for Home, `city` for City weather; the Home-only events are ignored for a city) | `WeatherRequested` (restartable), `WeatherRefreshed` (droppable); Home only: `LocationAccessRequested` (droppable), `HomeCityPicked`, `AppSettingsRequested`, `LocationSettingsRequested`. Emits cached data, then fresh |
 | `SearchBloc` | Search | Bloc | `QueryChanged` (debounce + restartable), `ResultSelected`, `RecentsCleared` |
 | `FavoritesCubit` | Favorites tab | Cubit | Watches the Drift stream; delete with undo; reorder |
-| `FavoriteToggleCubit` | City weather | Cubit | Star state via `WatchIsFavorite` |
+| `FavoriteToggleCubit` | City weather | Cubit | Star state via `WatchIsFavorite` + `WatchFavoritesCount`; lives in `weather/presentation/cubit/` and depends on favourites domain use cases only |
  
 ---
  
@@ -238,6 +238,8 @@ Device location (service status, permission, system settings) goes through a sep
 | `recent_searches` | id, name, state, country, lat, lon, searchedAt (keep last 10) | v1 |
 
 `cached_weather` rows hold `WeatherCityDto` and `WeatherPayloadDto` JSON (air quality is optional). A bad cached row is treated as a cache miss; a bad network payload is a `ServerFailure`.
+
+F4 writes v1 `favorites` rows. The v1 → v2 step (F7) must backfill `sortOrder` for existing rows (for example by `addedAt`).
 
 `favorites` and `recent_searches` are unique on (lat, lon); `state` is nullable. Dates are stored as ISO-8601 text. Each version has a schema snapshot in `drift_schemas/`, and `test/core/storage/database/app_database/migration_test.dart` checks the tables against it (P3.5–P3.9).
  
@@ -305,7 +307,7 @@ weather_app/
 │   └── features/
 │       ├── onboarding/  data/ domain/ presentation/
 │       ├── location/    data/ domain/  (LocationRepository, GeocodingApi, GeocodingRepository)
-│       ├── weather/     data/ domain/ presentation/  (WeatherApi, home_page, city_weather_page, day_detail_page, widgets/)
+│       ├── weather/     data/ domain/ presentation/  (WeatherApi, home_page, city_weather_page, day_detail_page, cubit/favorite_toggle_cubit, widgets/ incl. weather_state_view)
 │       ├── search/      data/ domain/ presentation/
 │       ├── favorites/   data/ domain/ presentation/
 │       ├── settings/    data/ domain/ presentation/
