@@ -13,6 +13,7 @@ import 'package:weather_app/app/router/guards/onboarding_guard.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/app/theme/tokens/app_durations.dart';
 import 'package:weather_app/app/view/main_shell_page.dart';
+import 'package:weather_app/app/view/offline_banner_host.dart';
 import 'package:weather_app/core/config/app_config.dart';
 import 'package:weather_app/core/config/app_info.dart';
 import 'package:weather_app/core/config/flavor.dart';
@@ -23,6 +24,9 @@ import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/utils/units.dart';
 import 'package:weather_app/core/widgets/flavor_banner.dart';
+import 'package:weather_app/core/widgets/offline_banner.dart';
+import 'package:weather_app/features/connectivity/presentation/cubit/connectivity_cubit.dart';
+import 'package:weather_app/features/connectivity/presentation/cubit/connectivity_state.dart';
 import 'package:weather_app/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:weather_app/features/favorites/presentation/cubit/favorites_state.dart';
 import 'package:weather_app/features/favorites/presentation/pages/favorites_page.dart';
@@ -44,6 +48,7 @@ import 'package:weather_app/features/weather/presentation/bloc/weather_target.da
 import 'package:weather_app/features/weather/presentation/pages/home_page.dart';
 
 import '../helpers/app_settings_cubit_helper.dart';
+import '../helpers/connectivity_helper.dart';
 import '../helpers/fake_native_splash.dart';
 import '../helpers/pump_app.dart';
 
@@ -73,8 +78,16 @@ void main() {
   late _MockWeatherBloc weatherBloc;
   late _MockSettingsCubit settingsCubit;
   late StreamController<OnboardingState> onboardingStates;
+  late MockConnectivityCubit connectivityCubit;
+  late StreamController<ConnectivityState> connectivityStates;
 
   setUp(() {
+    connectivityStates = StreamController<ConnectivityState>.broadcast();
+    connectivityCubit = connectivityCubitWith(
+      const ConnectivityState.online(),
+      changes: connectivityStates.stream,
+    );
+    getIt.registerFactory<ConnectivityCubit>(() => connectivityCubit);
     onboardingCubit = _MockOnboardingCubit();
     onboardingStates = StreamController<OnboardingState>.broadcast();
     whenListen(
@@ -129,6 +142,7 @@ void main() {
   // again for the next file.
   tearDown(() async {
     await onboardingStates.close();
+    await connectivityStates.close();
     router.dispose();
     await getIt.reset();
   });
@@ -470,6 +484,125 @@ void main() {
       expect(find.text('सेटिंग्स'), findsWidgets);
       expect(context.l10n.tabHome, 'होम');
       verifyNever(() => weatherBloc.add(any()));
+    });
+  });
+
+  group('Offline strip (F9)', () {
+    setUpAll(() => registerFallbackValue(const WeatherEvent.requested()));
+
+    const stripText = "You're offline · Showing saved weather";
+
+    Future<void> setConnectivity(
+      WidgetTester tester,
+      ConnectivityState state,
+    ) async {
+      connectivityStates.add(state);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('creates and starts ConnectivityCubit once, eagerly', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pump();
+
+      verify(connectivityCubit.start).called(1);
+    });
+
+    testWidgets('shows the strip above the Home tab when offline', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      await setConnectivity(tester, const ConnectivityState.offline());
+
+      expect(find.text(stripText), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byType(Navigator),
+          matching: find.byType(OfflineBannerHost),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(
+          of: find.byType(OfflineBannerHost),
+          matching: find.byType(FlavorBanner),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('keeps the strip on another route', (tester) async {
+      await pumpApp(tester, status: () => const Result<bool>.success(false));
+      await tester.pumpAndSettle();
+      await setConnectivity(tester, const ConnectivityState.offline());
+
+      expect(find.byType(OnboardingPage), findsOneWidget);
+      expect(find.text(stripText), findsOneWidget);
+    });
+
+    testWidgets('hides the strip again when the network returns', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      await setConnectivity(tester, const ConnectivityState.offline());
+      await setConnectivity(tester, const ConnectivityState.online());
+
+      expect(tester.getSize(find.byType(OfflineBanner)).height, 0);
+    });
+
+    testWidgets('draws the DEV ribbon over the strip in dev', (tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      await setConnectivity(tester, const ConnectivityState.offline());
+
+      expect(
+        find.ancestor(
+          of: find.byType(OfflineBannerHost),
+          matching: find.byType(Banner),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows the strip with no ribbon in prod', (tester) async {
+      await pumpApp(tester, flavor: Flavor.prod);
+      await tester.pumpAndSettle();
+      await setConnectivity(tester, const ConnectivityState.offline());
+
+      expect(find.byType(Banner), findsNothing);
+      expect(find.text(stripText), findsOneWidget);
+    });
+
+    testWidgets('sends no weather event when connectivity changes', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      clearInteractions(weatherBloc);
+
+      await setConnectivity(tester, const ConnectivityState.offline());
+      await setConnectivity(tester, const ConnectivityState.online());
+      await setConnectivity(tester, const ConnectivityState.offline());
+
+      verifyNever(() => weatherBloc.add(any()));
+    });
+
+    testWidgets('keeps the strip visible above an open sheet', (tester) async {
+      await pumpApp(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await setConnectivity(tester, const ConnectivityState.offline());
+
+      await tester.tap(find.text('Units'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Imperial'), findsOneWidget);
+      expect(find.text(stripText), findsOneWidget);
+      expect(tester.getRect(find.byType(OfflineBanner)).top, 0);
     });
   });
 

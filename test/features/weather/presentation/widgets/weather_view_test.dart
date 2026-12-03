@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/core/utils/units.dart';
@@ -328,6 +330,97 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('reading order (DESIGN.md §7)', () {
+    Rect globalRect(SemanticsNode node) {
+      var rect = node.rect;
+      SemanticsNode? current = node;
+      while (current != null) {
+        final transform = current.transform;
+        if (transform != null) {
+          rect = MatrixUtils.transformRect(transform, rect);
+        }
+        current = current.parent;
+      }
+      return rect;
+    }
+
+    // The index of the first labelled node, in screen-reader order, that sits
+    // inside [section].
+    int firstNodeIn(WidgetTester tester, Type section) {
+      final rect = tester.getRect(find.byType(section));
+      final nodes = tester.semantics.simulatedAccessibilityTraversal().toList();
+      final index = nodes.indexWhere(
+        (node) =>
+            node.label.isNotEmpty && rect.contains(globalRect(node).center),
+      );
+      expect(index, isNonNegative, reason: '$section has no labelled node');
+      return index;
+    }
+
+    void expectOrder(WidgetTester tester) {
+      final indexes = [
+        firstNodeIn(tester, WeatherHeroCard),
+        firstNodeIn(tester, HourlyForecastStrip),
+        firstNodeIn(tester, AirQualityCard),
+        firstNodeIn(tester, WeatherDetailsGrid),
+        firstNodeIn(tester, DailyForecastList),
+      ];
+      expect(indexes, orderedEquals([...indexes]..sort()));
+      expect(indexes.toSet(), hasLength(5));
+    }
+
+    testWidgets(
+      'reads hero, hourly, AQI, details and daily in that order at 1194 × 834',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpView(tester, size: const Size(1194, 834));
+
+        expectOrder(tester);
+        handle.dispose();
+      },
+    );
+
+    testWidgets('reads the sections in the same order in one column at 390', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpView(tester, size: const Size(390, 4000));
+
+      expectOrder(tester);
+      handle.dispose();
+    });
+
+    testWidgets('moves keyboard focus through the daily rows in list order', (
+      tester,
+    ) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      await pumpView(tester, size: const Size(1194, 834));
+      final rows = find.byType(DailyForecastRow);
+      expect(rows, findsWidgets);
+
+      // The hero, hourly strip, air quality and details hold no control, so
+      // the first Tab lands on the first daily row and the next on the second.
+      for (var i = 0; i < 2; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        final focus = FocusManager.instance.primaryFocus!.context!;
+        expect(
+          find.descendant(
+            of: rows.at(i),
+            matching: find.byElementPredicate((e) => e == focus),
+          ),
+          findsOneWidget,
+          reason: 'Tab $i',
+        );
+      }
     });
   });
 }

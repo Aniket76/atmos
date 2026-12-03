@@ -64,7 +64,7 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 - **Details grid:** humidity, wind speed and direction, pressure, visibility, cloud cover, sunrise and sunset (in the city's local time).
 - **Air quality card:** AQI 1–5 with a label and the main pollutants.
 - Pull to refresh, plus a "Last updated X min ago" label.
-- **Offline:** cached data first, then the network (D1). Failed refreshes keep the cached data and show a snackbar. With no cache, a full error view with a retry button. The offline banner is deferred to Phase 8 (`ConnectivityCubit`).
+- **Offline:** cached data first, then the network (D1). Failed refreshes keep the cached data and show a snackbar. With no cache, a full error view with a retry button. The app-wide offline strip (F9, `ConnectivityCubit`) shows above it.
 - **Location source:** GPS if permission is granted, otherwise the saved home city. If neither exists, an empty state with "Enable location" and "Search a city" buttons.
 ### F4. City weather (pushed)
 - The same `WeatherView` as Home, but for any city opened from Search or Favorites.
@@ -192,6 +192,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 | weather | `GetCachedWeather`, `FetchWeather` (current + forecast + AQI in parallel, then cached), `AggregateDailyForecast`, `ResolveWeatherLocation` (GPS, then home city), `ClearWeatherCache` (Settings → Developer; clears `cached_weather` only) |
 | search | `SearchCities`, `GetRecentSearches`, `SaveRecentSearch`, `ClearRecentSearches` |
 | favorites | `WatchFavorites`, `WatchIsFavorite`, `WatchFavoritesCount` (F4, for the star's limit look), `AddFavorite` (returns `AddFavoriteOutcome`: `added` or `limitReached`; owns `maxFavorites = 10`, D6), `RemoveFavorite`, `ReorderFavorites`, `RestoreFavorite` (Undo: puts a removed favourite back at its old place with its old `addedAt`, and enforces D6 like `AddFavorite`), `RefreshFavoritesWeather` (composes weather's `FetchWeather` for every favourite in parallel) |
+| connectivity | `WatchConnectivity` (current status, then changes; wraps core's `NetworkInfo`, no repository) |
 | settings | `GetSettings`, `UpdateUnits`, `UpdateThemeMode`, `UpdateLocale`, `GetHomeCity`, `SetHomeCity` |
  
 ---
@@ -202,7 +203,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 |---|---|---|---|
 | `AppSettingsCubit` | App-wide | Cubit | Theme, units, locale; the update methods emit at once, then save (`UpdateUnits` / `UpdateThemeMode` / `UpdateLocale`) |
 | `SettingsCubit` | Settings tab | Cubit | Home city tile (re-read when the tab becomes active), saving a picked home city, dev Clear cache; uses `GetHomeCity`, `SetHomeCity`, `ClearWeatherCache` |
-| `ConnectivityCubit` | App-wide | Cubit | Offline banner |
+| `ConnectivityCubit` | App-wide | Cubit | Offline banner; `unknown` / `online` / `offline`; lives in `features/connectivity/presentation/cubit/`; created and started in `App` (not lazy); no Bloc listens to it |
 | `OnboardingCubit` | Onboarding | Cubit | Permission flow |
 | `WeatherBloc` | Home, City weather | Bloc (takes a `WeatherTarget`: `currentLocation` for Home, `city` for City weather; the Home-only events are ignored for a city) | `WeatherRequested` (restartable), `WeatherRefreshed` (droppable); Home only: `LocationAccessRequested` (droppable), `HomeCityPicked`, `AppSettingsRequested`, `LocationSettingsRequested`. Emits cached data, then fresh |
 | `SearchBloc` | Search | Bloc | `Started` (loads recents), `QueryChanged` (debounce 400 ms + restartable; a repeat of the query already showing or running is dropped before `restartable`, so it can't cancel the search), `ResultSelected`, `RecentsCleared` (droppable) |
@@ -292,7 +293,7 @@ weather_app/
 │   │   ├── app.dart
 │   │   ├── router/      app_router.dart, guards/onboarding_guard.dart
 │   │   ├── theme/       app_theme.dart, tokens/, extensions/
-│   │   └── view/        main_shell_page.dart, adaptive_scaffold.dart
+│   │   └── view/        main_shell_page.dart, adaptive_scaffold.dart, offline_banner_host.dart
 │   ├── core/
 │   │   ├── config/      env.dart, flavor.dart, app_config.dart
 │   │   ├── di/          injection.dart, register_module.dart
@@ -310,6 +311,7 @@ weather_app/
 │       ├── location/    data/ domain/  (LocationRepository, GeocodingApi, GeocodingRepository)
 │       ├── weather/     data/ domain/ presentation/  (WeatherApi, home_page, city_weather_page, day_detail_page, cubit/favorite_toggle_cubit, widgets/ incl. weather_state_view)
 │       ├── search/      data/ domain/ presentation/
+│       ├── connectivity/ domain/ presentation/  (WatchConnectivity, ConnectivityCubit; no data/)
 │       ├── favorites/   data/ domain/ presentation/
 │       ├── settings/    data/ domain/ presentation/
 │       └── dev_tools/   presentation/ (logs_page)

@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
+import 'package:weather_app/app/view/offline_banner_host.dart';
 import 'package:weather_app/core/config/app_config.dart';
 import 'package:weather_app/core/config/app_info.dart';
 import 'package:weather_app/core/config/flavor.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
+import 'package:weather_app/features/connectivity/presentation/cubit/connectivity_cubit.dart';
+import 'package:weather_app/features/connectivity/presentation/cubit/connectivity_state.dart';
+
+import 'connectivity_helper.dart';
 
 /// A valid config for [flavor], with a fake key.
 AppConfig testConfig([Flavor flavor = Flavor.dev]) => AppConfig.create(
@@ -23,7 +28,8 @@ extension PumpApp on WidgetTester {
   /// Pumps [widget] as the body of a `Scaffold`.
   ///
   /// [textScale] and [disableAnimations] override the platform settings, for
-  /// large-text and reduce-motion tests.
+  /// large-text and reduce-motion tests. A non-null [connectivity] also hosts
+  /// the app-wide offline strip, in that state, above the page.
   Future<void> pumpApp(
     Widget widget, {
     ThemeData? theme,
@@ -31,6 +37,7 @@ extension PumpApp on WidgetTester {
     Flavor flavor = Flavor.dev,
     double textScale = 1,
     bool disableAnimations = false,
+    ConnectivityState? connectivity,
   }) {
     return pumpWidget(
       MultiRepositoryProvider(
@@ -49,7 +56,12 @@ extension PumpApp on WidgetTester {
               textScaler: TextScaler.linear(textScale),
               disableAnimations: disableAnimations,
             ),
-            child: child!,
+            child: connectivity == null
+                ? child!
+                : BlocProvider<ConnectivityCubit>.value(
+                    value: connectivityCubitWith(connectivity),
+                    child: OfflineBannerHost(child: child!),
+                  ),
           ),
           home: Scaffold(body: widget),
         ),

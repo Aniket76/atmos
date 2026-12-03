@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/core/widgets/app_icon_button.dart';
@@ -106,6 +107,33 @@ void main() {
 
       final style = tester.widget<IconButton>(find.byType(IconButton)).style;
       expect(style?.backgroundColor?.resolve({}), isNull);
+    });
+
+    testWidgets('paints the focus ring when focused with the keyboard', (
+      tester,
+    ) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      await tester.pumpApp(subject());
+      final scheme = Theme.of(tester.element(find.byType(IconButton)))
+          .colorScheme;
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      final material = tester.widget<Material>(
+        find.descendant(
+          of: find.byType(IconButton),
+          matching: find.byType(Material),
+        ),
+      );
+      final side = (material.shape! as OutlinedBorder).side;
+      expect(side.color, scheme.primary);
+      expect(side.width, 2);
     });
   });
 }

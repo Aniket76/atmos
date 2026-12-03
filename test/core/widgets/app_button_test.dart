@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/core/widgets/app_button.dart';
 
@@ -213,6 +214,36 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('paints the focus ring when focused with the keyboard', (
+      tester,
+    ) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      await tester.pumpApp(
+        Center(
+          child: AppButton.primary(label: 'Retry', onPressed: () {}),
+        ),
+      );
+      final scheme = Theme.of(tester.element(find.text('Retry'))).colorScheme;
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      final material = tester.widget<Material>(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.byType(Material),
+        ),
+      );
+      final shape = material.shape! as StadiumBorder;
+      expect(shape.side.color, scheme.primary);
+      expect(shape.side.width, 2);
     });
   });
 }

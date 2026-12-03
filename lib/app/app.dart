@@ -6,12 +6,14 @@ import 'package:weather_app/app/router/app_router.dart';
 import 'package:weather_app/app/splash_remover.dart';
 import 'package:weather_app/app/theme/app_theme.dart';
 import 'package:weather_app/app/theme/tokens/app_durations.dart';
+import 'package:weather_app/app/view/offline_banner_host.dart';
 import 'package:weather_app/core/config/app_config.dart';
 import 'package:weather_app/core/config/app_info.dart';
 import 'package:weather_app/core/di/injection.dart';
 import 'package:weather_app/core/l10n/l10n.dart';
 import 'package:weather_app/core/monitoring/app_logger.dart';
 import 'package:weather_app/core/widgets/flavor_banner.dart';
+import 'package:weather_app/features/connectivity/presentation/cubit/connectivity_cubit.dart';
 import 'package:weather_app/features/settings/domain/entities/app_language.dart';
 import 'package:weather_app/features/settings/domain/entities/app_settings.dart';
 import 'package:weather_app/features/settings/domain/entities/app_theme_mode.dart';
@@ -22,8 +24,9 @@ import 'package:weather_app/features/settings/presentation/cubit/app_settings_cu
 /// Uses the Atmos light and dark themes and the English and Hindi strings,
 /// with the theme and language from [AppSettingsCubit]. Exposes [config],
 /// [appInfo] (Settings → About) and [logger] (the dev log viewer) to widgets
-/// (`context.read<AppConfig>()`), draws the DEV ribbon in the dev flavor, and
-/// removes the native splash once the start route is drawn.
+/// (`context.read<AppConfig>()`), draws the DEV ribbon in the dev flavor,
+/// follows connectivity for the offline strip, and removes the native splash
+/// once the start route is drawn.
 class App extends StatefulWidget {
   /// Creates the root widget.
   const new({
@@ -112,8 +115,19 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         RepositoryProvider<AppInfo>.value(value: widget.appInfo),
         RepositoryProvider<AppLogger>.value(value: widget.logger),
       ],
-      child: BlocProvider(
-        create: (_) => getIt<AppSettingsCubit>(param1: widget.initialSettings),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                getIt<AppSettingsCubit>(param1: widget.initialSettings),
+          ),
+          // App-wide and eager: the status is known before the first route
+          // needs it (F9).
+          BlocProvider(
+            create: (_) => getIt<ConnectivityCubit>()..start(),
+            lazy: false,
+          ),
+        ],
         child: BlocBuilder<AppSettingsCubit, AppSettings>(
           builder: (context, settings) => MaterialApp.router(
             routerConfig: _routerConfig,
@@ -131,10 +145,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
             themeAnimationCurve: AppDurations.baseCurve,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            // Above the navigator, so the ribbon stays put across routes. The
-            // router always supplies the navigator child.
-            builder: (context, child) =>
-                FlavorBanner(flavor: widget.config.flavor, child: child!),
+            // Above the navigator, so the ribbon and the offline strip stay
+            // put across routes and above sheets; the ribbon draws over the
+            // strip. The router always supplies the navigator child.
+            builder: (context, child) => FlavorBanner(
+              flavor: widget.config.flavor,
+              child: OfflineBannerHost(child: child!),
+            ),
           ),
         ),
       ),

@@ -37,6 +37,10 @@ import 'package:weather_app/core/storage/preferences/preferences_store.dart'
     as _i963;
 import 'package:weather_app/core/utils/clock.dart' as _i178;
 import 'package:weather_app/core/utils/system_clock.dart' as _i807;
+import 'package:weather_app/features/connectivity/domain/usecases/watch_connectivity_use_case.dart'
+    as _i989;
+import 'package:weather_app/features/connectivity/presentation/cubit/connectivity_cubit.dart'
+    as _i420;
 import 'package:weather_app/features/favorites/data/datasources/favorites_local_data_source.dart'
     as _i952;
 import 'package:weather_app/features/favorites/data/repositories/favorites_repository_impl.dart'
@@ -229,6 +233,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i326.AppLogger>(),
       ),
     );
+    gh.factory<_i989.WatchConnectivity>(
+      () => _i989.WatchConnectivity(gh<_i866.NetworkInfo>()),
+    );
     gh.lazySingleton<_i361.Dio>(
       () => registerModule.dio(gh<_i411.AppConfig>(), gh<_i326.AppLogger>()),
     );
@@ -327,6 +334,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1040.UpdateThemeMode>(),
         gh<_i101.UpdateLocale>(),
       ),
+    );
+    gh.factory<_i420.ConnectivityCubit>(
+      () => _i420.ConnectivityCubit(gh<_i989.WatchConnectivity>()),
     );
     gh.factory<_i119.CompleteOnboarding>(
       () => _i119.CompleteOnboarding(gh<_i318.OnboardingRepository>()),
