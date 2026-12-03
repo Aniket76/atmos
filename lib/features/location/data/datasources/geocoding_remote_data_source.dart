@@ -13,6 +13,9 @@ class GeocodingRemoteDataSource {
   /// One result is enough: the nearest place names the position.
   static const reverseLimit = 1;
 
+  /// OpenWeather's maximum for direct geocoding (spec Open question 2).
+  static const directLimit = 5;
+
   final GeocodingApi _api;
 
   /// The place at [lat], [lon]. Throws a [NotFoundException] when there is
@@ -24,4 +27,9 @@ class GeocodingRemoteDataSource {
     return results.firstOrNull ??
         (throw const NotFoundException('No place at these coordinates'));
   }
+
+  /// Places matching [query]. An empty list is a valid answer, not a
+  /// [NotFoundException].
+  Future<List<CityDto>> search(String query) =>
+      guardRequest(() => _api.direct(query, directLimit));
 }

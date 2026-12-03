@@ -20,4 +20,9 @@ class GeocodingRepositoryImpl implements GeocodingRepository {
     () async =>
         (await _remote.cityAt(coordinates.lat, coordinates.lon)).toEntity(),
   );
+
+  @override
+  Future<Result<List<City>>> search(String query) => guardResult(
+    () async => [for (final dto in await _remote.search(query)) dto.toEntity()],
+  );
 }
