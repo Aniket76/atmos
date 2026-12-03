@@ -371,13 +371,13 @@ Shared widgets live in `lib/core/widgets/` (cross-feature) or `features/<f>/pres
  
 | Widget | Spec |
 |---|---|
-| `SettingsSection` | `SectionHeader` + card (`radius-lg`) containing `SettingsTile`s divided by inset `border` dividers (inset 56). |
-| `SettingsTile` | `ListTile` min height 56: leading icon in 36 `surface-2` circle, `title` label, trailing current value (`body` muted) + chevron. Tapping opens `OptionSheet`. |
+| `SettingsSection` | `SectionHeader` + card (`radius-lg`) containing `SettingsTile`s divided by inset `border` dividers (inset 56). An optional `badge` string draws the `DEV` chip next to the header (`dev-ribbon` fill, `on-dev-ribbon` text, `overline`, `radius-full`); header and chip read as one node, "Developer, DEV". |
+| `SettingsTile` | `ListTile` min height 56: leading icon in 36 `surface-2` circle, `title` label, the current value (`body` muted) sits in the title row, at the trailing edge, and from text scale 1.6 moves under the label. A chevron shows only on rows that open a page or sheet; informational rows (Version, Flavor) and dev actions (Force crash, Clear cache) have none. Force crash uses `danger`. Tapping opens `OptionSheet`. The merged label is "Units, Metric (°C)". Sheets: Units rows "Metric" (°C · km/h · hPa · km) and "Imperial" (°F · mph · inHg · mi); Theme rows "System default" (Follows your device setting), "Light", "Dark"; Language rows are endonyms (English, हिन्दी), with a subtitle in the UI language only when it differs. |
 | Sections | **Preferences**: Units (Metric °C, km/h / Imperial °F, mph), Theme (System / Light / Dark), Language (English / हिन्दी). **Location**: Home city (value = city name or "Not set"). **About**: Version "1.0.0 (12)", Flavor "dev" / "prod", Open-source licences (→ `showLicensePage`). **Developer** (dev flavor only, with a `DEV` chip in the header): Logs (→ `/dev/logs`), Force crash (`danger` text, confirm dialog), Clear cache (confirm dialog → snackbar "Cache cleared"). |
  
 ### 5.6 Dev tools
  
-`LogsPage` = `TalkerScreen` themed with Atmos: bg `bg`, cards `surface`, monospace `JetBrains Mono` **not bundled** → use `fontFamily: 'monospace'` platform default for log text only.
+`LogsPage` = `TalkerScreen` themed with Atmos: bg `bg`, cards `surface`, monospace `JetBrains Mono` **not bundled** → use `fontFamily: 'monospace'` platform default for log text only, applied through the text theme around `TalkerScreen`. Log colours: error, critical, exception and http-error `danger`; warning `warning`; info `ink`; debug and verbose `ink-muted`; http request and response and route `primary`; Bloc `success`.
  
 ---
  
@@ -421,9 +421,9 @@ Phone frame reference: 390 × 844 (iPhone 14/15). Every screen below is drawn on
 ### 6.8 Favourites `/favorites`
 - Large title header "Favourites" + counter; list of `FavoriteCityTile`s; pull to refresh refreshes all; empty state; snackbar with Undo after delete. A search action sits in the app bar while the list isn't empty (the empty state has its own button). New favourites are added at the end of the list. Tiles show cached weather first; the tab fetches only missing or stale cities on open. On medium and expanded widths the list is one centred 640 column.
 ### 6.9 Settings `/settings`
-- Large title "Settings"; sections §5.5. Each picker opens `OptionSheet`. Changes apply instantly with `motion-base` cross-fade.
+- Large title "Settings" (no app bar; it scrolls with the content); sections §5.5. Each picker opens `OptionSheet`. Changes apply instantly with a `motion-base` cross-fade, skipped under reduce motion. On medium and expanded widths the sections are one centred 640 column.
 ### 6.10 Logs `/dev/logs` (dev only)
-- Talker screen, Atmos-themed (§5.6), app bar "Logs" with share and clear actions.
+- Talker screen, Atmos-themed (§5.6), app bar "Logs" with share and clear actions. No guard (reachable only from the dev-only section); TalkerScreen's own strings stay English.
 ### 6.11 Screen inventory (canvas artboards)
  
 | Artboard | Screen / state | DESIGN.md |
@@ -569,3 +569,4 @@ Each in light + dark, phone (390×844) + tablet (1194×834) where relevant, text
 - **v1.8 (2026-12-03):** F5 Day detail. §5.2: `DayDetailSlotTile` chips and layouts (the one-line layout also needs a card at least 560 × text scale wide), `DaySummaryHeader` details. §6.6: "Today" title, app bar grows with text scale, summary only for an empty day, one centred column on medium and expanded. §7: Day summary and Day slot labels. §8.2: `everyThreeHours`, `daySummarySemanticLabel` and `daySlotSemanticLabel` are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review. The artboards (`DayDetail`, `DayDetailToday`, `DayDetailTablet`) were not compared.
 - **v1.9 (2026-12-03):** F6 Search. §5.3: `CitySearchField` (64 row, `onBack`), `CityResultTile` (prefix 700 / rest 400, ISO code, chip, min height 64), `RecentSearchTile` (no trailing icon), the new `SearchOfflineNotice`, the pick-mode header copy, and the error state using `AppErrorView` in the search context with no compact variant. §6.7: offline state, one centred 640 column, clear-failure snackbar. §8.2: 14 new keys are in `app_en.arb` and `app_hi.arb`; the Hindi drafts need native review. §8.3: `FailureContext.search`. The artboards were read from the canvas by the spec author, not compared as PNGs.
 - **v1.10 (2026-12-03):** F7 Favourites. §3.4: new `temp-tile` style (Anek 28/32, `AppTextStyles.tempTile`); `temp-lg` no longer names the favourite tile. §5.4: tile padding, the five statuses and their lines, the header's limit icon and large-text wrap, the merged semantics. §6.8: the app bar search action and the open-time refresh rule. §8.2: the F7 strings are in `app_en.arb` and `app_hi.arb` (including `favoriteTileStatusSemanticLabel`); the Hindi drafts need native review. The dark artboards (`FavoritesDark`, `FavoritesInteractDark`) were not compared.
+- **v1.11 (2026-12-04):** F8 Settings. §5.5: `SettingsTile` and `SettingsSection` details (value in the title row, under the label from 1.6, no chevron on informational and dev-action rows, the `badge`), and the sheet copy. §5.6: the log colour map and the monospace text theme. §6.9, §6.10: no app bar, centred 640 column, reduce motion skips the theme fade, no `/dev/logs` guard. §8.2: the F8 strings are in `app_en.arb` and `app_hi.arb` (including `settingsValueSemanticLabel`); the Hindi drafts need native review. The `ThemeSheetDark` artboard was not compared.

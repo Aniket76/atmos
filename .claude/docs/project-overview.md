@@ -92,7 +92,7 @@ This is a production-grade weather app built on the OpenWeather free APIs. It al
 - **Language:** English or Hindi. Instant, with no refetch (D3).
 - **Home city:** shows the current one; tap to change it (opens Search).
 - **About:** version, build number, flavor, open-source licenses.
-- **Developer section (dev flavor only):** Talker log viewer, "Force crash" (to test Crashlytics), "Clear cache".
+- **Developer section (dev flavor only):** Talker log viewer, "Force crash" (throws a test error through the global handlers to `CrashReporter`; Crashlytics records it once Firebase lands), "Clear cache" (deletes the weather cache only).
 ### F9. Cross-cutting
 - **Connectivity:** a global `ConnectivityCubit` drives an app-wide offline banner.
 - **Shared UI states:** `AppLoader` (skeletonizer), `AppErrorView` (message plus retry), `EmptyStateView`.
@@ -189,7 +189,7 @@ Main shell (AutoTabsRouter) ←────────────────�
 |---|---|
 | onboarding | `GetOnboardingStatus`, `CompleteOnboarding` |
 | location | `CheckLocationPermission` (only if a phase needs it), `RequestLocationPermission`, `GetCurrentPosition`, `GetCityFromCoordinates`, `OpenAppSettings`, `OpenLocationSettings` |
-| weather | `GetCachedWeather`, `FetchWeather` (current + forecast + AQI in parallel, then cached), `AggregateDailyForecast`, `ResolveWeatherLocation` (GPS, then home city) |
+| weather | `GetCachedWeather`, `FetchWeather` (current + forecast + AQI in parallel, then cached), `AggregateDailyForecast`, `ResolveWeatherLocation` (GPS, then home city), `ClearWeatherCache` (Settings → Developer; clears `cached_weather` only) |
 | search | `SearchCities`, `GetRecentSearches`, `SaveRecentSearch`, `ClearRecentSearches` |
 | favorites | `WatchFavorites`, `WatchIsFavorite`, `WatchFavoritesCount` (F4, for the star's limit look), `AddFavorite` (returns `AddFavoriteOutcome`: `added` or `limitReached`; owns `maxFavorites = 10`, D6), `RemoveFavorite`, `ReorderFavorites`, `RestoreFavorite` (Undo: puts a removed favourite back at its old place with its old `addedAt`, and enforces D6 like `AddFavorite`), `RefreshFavoritesWeather` (composes weather's `FetchWeather` for every favourite in parallel) |
 | settings | `GetSettings`, `UpdateUnits`, `UpdateThemeMode`, `UpdateLocale`, `GetHomeCity`, `SetHomeCity` |
@@ -200,7 +200,8 @@ Main shell (AutoTabsRouter) ←────────────────�
  
 | Bloc/Cubit | Scope | Type | Notes |
 |---|---|---|---|
-| `AppSettingsCubit` | App-wide | Cubit | Theme, units, locale |
+| `AppSettingsCubit` | App-wide | Cubit | Theme, units, locale; the update methods emit at once, then save (`UpdateUnits` / `UpdateThemeMode` / `UpdateLocale`) |
+| `SettingsCubit` | Settings tab | Cubit | Home city tile (re-read when the tab becomes active), saving a picked home city, dev Clear cache; uses `GetHomeCity`, `SetHomeCity`, `ClearWeatherCache` |
 | `ConnectivityCubit` | App-wide | Cubit | Offline banner |
 | `OnboardingCubit` | Onboarding | Cubit | Permission flow |
 | `WeatherBloc` | Home, City weather | Bloc (takes a `WeatherTarget`: `currentLocation` for Home, `city` for City weather; the Home-only events are ignored for a city) | `WeatherRequested` (restartable), `WeatherRefreshed` (droppable); Home only: `LocationAccessRequested` (droppable), `HomeCityPicked`, `AppSettingsRequested`, `LocationSettingsRequested`. Emits cached data, then fresh |
@@ -248,7 +249,7 @@ F4 writes v1 `favorites` rows. The v1 → v2 step (F7) adds `sortOrder` and back
 
 `homeCity` is stored as `{"name", "country", "lat", "lon", "state"}` through settings' own `HomeCityDto`; `state` may be null. Never rename its fields.
 
-The keys are the `PreferenceKey` enum. `SharedPreferencesWithCache` loads them before `runApp` (allowlist = the enum), and data sources read and write through `PreferencesStore` (P3.1–P3.3).
+The keys are the `PreferenceKey` enum. `SharedPreferencesWithCache` loads them before `runApp` (allowlist = the enum), and data sources read and write through `PreferencesStore` (P3.1–P3.3). `units`, `themeMode` and `locale` are written as enum names; a failed write keeps the value for the session and is logged.
  
 ---
  
