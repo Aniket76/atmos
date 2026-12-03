@@ -54,6 +54,16 @@ void main() {
         }
       });
 
+      test('the focus ring (primary) is ≥ 3:1 on bg and surface', () {
+        expectRatio(scheme.primary, scheme.surface, 3, 'focus ring on bg');
+        expectRatio(
+          scheme.primary,
+          scheme.surfaceContainerLowest,
+          3,
+          'focus ring on surface',
+        );
+      });
+
       test('control outlines (border-strong) are ≥ 3:1 on bg', () {
         expectRatio(scheme.outline, scheme.surface, 3, 'border-strong on bg');
       });

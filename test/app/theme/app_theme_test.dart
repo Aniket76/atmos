@@ -303,4 +303,52 @@ void main() {
       });
     });
   });
+
+  group('focus ring (DESIGN.md §7)', () {
+    for (final (name, theme) in [
+      ('light', AppTheme.light()),
+      ('dark', AppTheme.dark()),
+    ]) {
+      final scheme = theme.colorScheme;
+      const focused = {WidgetState.focused};
+
+      void expectRing(BorderSide? side) {
+        expect(side, isNotNull, reason: name);
+        expect(side!.color, scheme.primary, reason: name);
+        expect(side.width, AppTheme.focusRingWidth, reason: name);
+        expect(side.strokeAlign, BorderSide.strokeAlignOutside, reason: name);
+      }
+
+      test('$name button themes draw a 2 dp primary ring when focused', () {
+        final sides = [
+          theme.filledButtonTheme.style!.side!,
+          theme.outlinedButtonTheme.style!.side!,
+          theme.textButtonTheme.style!.side!,
+          theme.iconButtonTheme.style!.side!,
+        ];
+        for (final side in sides) {
+          expectRing(side.resolve(focused));
+        }
+      });
+
+      test('$name filled, text and icon buttons have no side when idle', () {
+        expect(theme.filledButtonTheme.style!.side!.resolve(_idle), isNull);
+        expect(theme.textButtonTheme.style!.side!.resolve(_idle), isNull);
+        expect(theme.iconButtonTheme.style!.side!.resolve(_idle), isNull);
+      });
+
+      test('$name outlined button keeps its 1 dp outline when idle', () {
+        final side = theme.outlinedButtonTheme.style!.side!.resolve(_idle)!;
+        expect(side.color, scheme.outline);
+        expect(side.width, 1);
+      });
+
+      test('$name focusColor is primary at the focus overlay opacity', () {
+        expect(
+          theme.focusColor,
+          scheme.primary.withValues(alpha: AppTheme.focusOverlayOpacity),
+        );
+      });
+    }
+  });
 }

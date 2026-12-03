@@ -105,6 +105,28 @@ abstract final class AppTheme {
   /// Size of the navigation indicator pill.
   static const Size navigationIndicatorSize = Size(64, 32);
 
+  /// Opacity of the focus overlay on list tiles, cards and other ink
+  /// (DESIGN.md §7).
+  static const double focusOverlayOpacity = 0.12;
+
+  /// Width of the keyboard focus ring (DESIGN.md §7).
+  static const double focusRingWidth = 2;
+
+  // DESIGN.md §7: a visible 2 dp primary ring on keyboard focus, drawn
+  // outside the shape so it never covers the label.
+  static WidgetStateProperty<BorderSide?> _focusSide(
+    ColorScheme scheme, {
+    BorderSide? otherwise,
+  }) => WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.focused)
+        ? BorderSide(
+            color: scheme.primary,
+            width: focusRingWidth,
+            strokeAlign: BorderSide.strokeAlignOutside,
+          )
+        : otherwise,
+  );
+
   static ThemeData _build({
     required ColorScheme scheme,
     required AppColors colors,
@@ -122,6 +144,7 @@ abstract final class AppTheme {
       textTheme: text,
       scaffoldBackgroundColor: scheme.surface,
       canvasColor: scheme.surface,
+      focusColor: scheme.primary.withValues(alpha: focusOverlayOpacity),
       dividerColor: scheme.outlineVariant,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       iconTheme: IconThemeData(color: scheme.onSurface, size: 24),
@@ -141,17 +164,22 @@ abstract final class AppTheme {
           padding: buttonPadding,
           shape: const StadiumBorder(),
           textStyle: text.labelLarge,
-        ),
+        ).copyWith(side: _focusSide(scheme)),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: minTapTarget,
-          padding: buttonPadding,
-          shape: const StadiumBorder(),
-          side: BorderSide(color: scheme.outline),
-          foregroundColor: scheme.primary,
-          textStyle: text.labelLarge,
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              minimumSize: minTapTarget,
+              padding: buttonPadding,
+              shape: const StadiumBorder(),
+              foregroundColor: scheme.primary,
+              textStyle: text.labelLarge,
+            ).copyWith(
+              side: _focusSide(
+                scheme,
+                otherwise: BorderSide(color: scheme.outline),
+              ),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -160,7 +188,10 @@ abstract final class AppTheme {
           shape: const StadiumBorder(),
           foregroundColor: scheme.primary,
           textStyle: text.labelLarge,
-        ),
+        ).copyWith(side: _focusSide(scheme)),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(side: _focusSide(scheme)),
       ),
       cardTheme: CardThemeData(
         color: scheme.surfaceContainerLowest,
